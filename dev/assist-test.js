@@ -120,7 +120,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
     setTab('backup');const A=()=>document.getElementById('app').innerHTML;r.set=A().includes("asOpen('settings')")&&A().includes('changePin()');
     setTab('stamp');r.home=A().includes('부모 PIN 변경')===false;return r;});
   ok(tabs.nav.length===5&&/우리집$/.test(tabs.nav[0]),'하단/왼쪽 메뉴 5개, 첫 번째가 우리집: '+tabs.nav.join(','));
-  ok(tabs.cal[0]==='events'&&tabs.cal[1]==='cal'&&tabs.cal[2]===2,'옛 탭 cal → 일정 탭의 달력(전환 막대 2개)');
+  ok(tabs.cal[0]==='events'&&tabs.cal[1]==='cal'&&tabs.cal[2]===3,'옛 탭 cal → 일정 탭의 달력(전환 막대 3개)');
   ok(tabs.stats[0]==='list'&&tabs.stats[1]==='stats','옛 탭 stats → 수행평가 탭의 통계');
   ok(tabs.evl[0]==='events'&&tabs.evl[1]==='list','일정 탭에서 목록으로 전환');
   ok(tabs.set,'설정 탭에 음성·AI·날씨 설정과 부모 PIN 변경이 있음');

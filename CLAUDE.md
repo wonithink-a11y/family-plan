@@ -33,6 +33,7 @@
 - 데이터: Firebase Firestore compat SDK 10.12.2. 프로젝트 `family-plan-11d44`. 가족 코드로 공유 (`families/{코드}/...`).
 - 배포: GitHub Pages. 주소 `https://wonithink-a11y.github.io/family-plan/` (경로에 저장소 이름이 붙는다).
 - `functions/` — FCM 푸시용 Cloud Function(`notifyPrep`). **미배포** (Blaze 요금제 필요).
+- `android-lumi/` — 빅스비로 앱을 열기 위한 작은 안드로이드 앱 "루미"(`?lumi=1` 주소만 연다). 서명키·APK는 커밋하지 않는다.
 - `dev/` — 테스트 스크립트, `docs/` — 스크린샷과 문서.
 
 ### index.html 안 블록 찾기 (줄 번호는 바뀌므로 주석 제목으로 검색)

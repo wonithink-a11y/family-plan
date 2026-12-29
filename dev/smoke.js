@@ -33,5 +33,12 @@ fs.writeFileSync(path.join(tmp,'index.html'),html);
     const r=await p.evaluate(()=>({stampCount:window.__store['families/TEST/meta/reward'].stampCount,rtStamps:Object.keys(window.__store).filter(k=>k.includes('/stamps/rt_')).length}));
     console.log('루틴 완료 결과(기대: stampCount 8, rtStamps 1):',JSON.stringify(r));
   });
+  // 시계·배터리 줄: 색이 화면과 같고, 태블릿만 전체 화면 설치 정보를 쓴다
+  const bar=[]; const look=n=>async p=>{bar.push([n,...await p.evaluate(()=>{const q=s=>document.querySelector(s),c=t=>{S.theme=t;applyPrefs();return q('meta[name=theme-color]').content;};S.tab='stamp';render();const r=[q('link[rel=manifest]').getAttribute('href'),c('light'),c('dark')];if(!KIOSK){setTab('events');r.push(q('meta[name=theme-color]').content);}return r;})].join());};
+  await open(base,TABLET,'bar_tablet',look('태블릿')); await open(base,{width:390,height:844},'bar_phone',look('폰')); await open(base+'?view=wall',TABLET,'bar_wall',look('벽걸이'));
+  const sys=[]; await open(base,TABLET,'bar_auto',async p=>{await p.evaluate(()=>{S.theme='auto';setTab('stamp');}); for(const m of['light','dark','light']){await p.emulateMedia({colorScheme:m}); await p.waitForTimeout(200); sys.push(await p.evaluate(()=>document.querySelector('meta[name=theme-color]').content));}});
+  const want=['태블릿,manifest.json,#F5F4FF,#12162D,#1E2133','폰,manifest-phone.json,#F5F4FF,#12162D,#1E2133','벽걸이,manifest.json,#060811,#060811'];
+  const disp=f=>JSON.parse(fs.readFileSync(path.join(__dirname,'..',f),'utf8')).display, barOk=bar.join('|')===want.join('|')&&sys.join()==='#F5F4FF,#12162D,#F5F4FF'&&disp('manifest.json')==='fullscreen'&&disp('manifest-phone.json')==='standalone';
+  console.log('위아래 줄:',barOk?'정상':'틀림 '+bar.join(' | ')+' 자동 '+sys); if(!barOk||errs.length)process.exitCode=1;
   console.log('페이지 오류:',errs.length?errs:'없음'); await browser.close();
 })();

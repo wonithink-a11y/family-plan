@@ -1,7 +1,7 @@
-const CACHE_NAME = 'family-plan-v45';
+const CACHE_NAME = 'family-plan-v46';
 const BASE = '/family-plan';
 const SCOPE = self.registration.scope; // 예: https://user.github.io/family-plan/
-const urlsToCache = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png']
+const urlsToCache = ['./', 'index.html', 'manifest.json', 'manifest-phone.json', 'icon-192.png', 'icon-512.png']
   .map(p => new URL(p, SCOPE).href);
 
 // ── 푸시 알림(FCM) ──

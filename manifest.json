@@ -4,9 +4,9 @@
   "description": "가족 수행평가 관리 앱",
   "start_url": "/family-plan/",
   "scope": "/family-plan/",
-  "display": "standalone",
-  "background_color": "#5B7FFF",
-  "theme_color": "#5B7FFF",
+  "display": "fullscreen",
+  "background_color": "#0A0E1F",
+  "theme_color": "#0A0E1F",
   "icons": [
     {
       "src": "icon-192.png",

@@ -226,6 +226,14 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
   ok(gm.stBelowRt,'칭찬 도장 카드가 오늘 아침 루틴 바로 아래(같은 세로줄)에 있음');
   ok(gm.lmBottomEqSt&&gm.lmUnderWx&&gm.lmTallerThanWx,'루미에게 말해 보세요 카드가 날씨 아래에서 맨 아래 줄 끝까지 길게 이어짐 '+JSON.stringify(gm));
   ok(gm.page,'기능별 배치도 한 화면에 들어감');
+  await page.setViewportSize({width:1138,height:712}); await page.waitForTimeout(300);
+  const wd=await ev(()=>{const bad=[],seen=new Set(),D=Date; for(let i=0;i<30;i++){const w=wordsToday(new D(2027,0,1+i));[...w.hanja,...w.idiom].forEach(x=>seen.add(x.c));
+      const o=wordsToday; window.wordsToday=()=>w; render(); window.wordsToday=o; const c=document.querySelector('.wd-card'), t=[...c.querySelectorAll('.wd-h span,.wd-i>div,.wd-i p')];
+      if(c.scrollHeight>c.clientHeight+1||t.some(e=>e.scrollWidth>e.clientWidth+1||e.offsetHeight>24))bad.push(i);} render();
+    const a=wordsToday(new D(2027,0,1,23,59)).hanja[0].c, b=wordsToday(new D(2027,0,2,0,1)).hanja[0].c, c=wordsToday(new D(2027,0,1,0,1)).hanja[0].c;
+    return{bad,seen:seen.size,turn:a!==b&&a===c,n:[document.querySelectorAll('.wd-h').length,document.querySelectorAll('.wd-i').length].join()};});
+  ok(wd.n==='3,3','오늘의 한자 3개·사자성어 3개가 보임'); ok(wd.seen===180&&wd.turn,'자정에 바뀌고 30일 동안 겹치지 않음'); ok(!wd.bad.length,'1138×712에서 30일치 모두 잘리거나 줄이 꺾이지 않음 '+wd.bad);
+  await page.setViewportSize({width:1280,height:800}); await page.waitForTimeout(300);
   await page.screenshot({path:path.join(tmp,'mb_home_function.png')});
   await ev(()=>{window.__briefN=0;const o=asBrief;window.asBrief=function(){window.__briefN++;return o.apply(this,arguments);};S.theme='auto';applyPrefs();render();});
   const seq=[]; for(let i=0;i<3;i++){ await page.locator('.hh-right .hh-ic').first().click(); await page.waitForTimeout(150); seq.push(await ev(()=>S.theme+'|'+document.querySelector('.hh-right .hh-ic').getAttribute('aria-label'))); }

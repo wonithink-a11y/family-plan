@@ -49,7 +49,7 @@ const MOCK=`
       if(url.includes('/interactions'))return J({steps:[{type:'model_output',content:[{type:'audio',data:btoa(b)}]}]});
       return J({candidates:[{content:{parts:[{inlineData:{mimeType:'audio/wav',data:btoa(b)}}]}}]});
     }
-    if(url.includes('generativelanguage')){const body=JSON.parse(opt.body);window.__gemLog.push(body);return J(window.__gemHandler(body));}
+    if(url.includes('generativelanguage')){const body=JSON.parse(opt.body),m=/models[/]([^:]+)/.exec(url)[1];(window.__gemModels=window.__gemModels||[]).push(m);if((window.__gemFail||{})[m])return J({error:{message:'x'}},window.__gemFail[m]);window.__gemLog.push(body);return J(window.__gemHandler(body));}
     return real(url,opt);
   };
   // 음성 인식: 한 번짜리는 __sayQ 에서 꺼내 말하고, continuous(호출어)는 테스트가 직접 결과를 밀어 넣는다
@@ -126,6 +126,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   ok((await ev(()=>asTool('list_preps',{}))).preps.length===2,'준비물 목록 조회(시드 2건)');
 
   console.log('\n[3] 대화(글자) + 함수 호출 루프');
+  await ev(()=>{window.__local=asLocal;asLocal=async()=>null;});   // 여기부터 [6]까지는 Gemini 를 거치는 길만 시험한다
   await ev(()=>{asOpen();});
   const send=async t=>{await page.fill('#lm-in',t);await page.press('#lm-in','Enter');await page.waitForFunction(()=>!A.busy&&A.stat==='',null,{timeout:8000});await page.waitForTimeout(80);};
   await send('오늘 수행평가 뭐 있어?');
@@ -177,6 +178,32 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   ok(await ev(()=>A.msgs.some(m=>m.r==='a'&&/다음에/.test(m.t))),'"그만" 하면 인사하고 끝냄');
   await page.screenshot({path:path.join(tmp,'lumi_chat.png')});
   await ev(()=>asClose());
+
+  console.log('\n[6b] 앱이 직접 답하기(AI·키 없이)');
+  await ev(()=>{asLocal=window.__local;asClose();A.pending=null;A.loc=null;
+    const d=n=>asYmd(asAddDays(new Date(),n)); window.__keepEv=S.events;
+    S.events=[{id:'q1',title:'회의',startDate:d(0),date:d(0),allDay:false,startTime:'15:00',person:'아빠'},{id:'q2',title:'치과',startDate:d(1),date:d(1),allDay:false,startTime:'10:30',person:'엄마'},{id:'q3',title:'출장',startDate:d(-1),endDate:d(1),date:d(-1),person:'아빠'},{id:'q4',title:'가족 외식',startDate:d(2),date:d(2),person:''}];});
+  const L=q=>ev(q=>asLocal(q),q), g6=await ev(()=>window.__gemLog.length);
+  let a=await L('아빠 오늘 일정 알려줘'); ok(/오후 3시 회의/.test(a)&&/출장/.test(a)&&!/치과/.test(a),'아빠 오늘 일정(여러 날 일정 포함): '+a);
+  a=await L('엄마는?'); ok(/엄마/.test(a)&&/치과/.test(a),'이어서 "엄마는?": '+a); a=await L('그럼 내일은?'); ok(/엄마 내일/.test(a)&&/오전 10시 30분 치과/.test(a),'이어서 "그럼 내일은?": '+a);
+  a=await L('아빠 언제 와?'); ok(/적혀 있지 않아요/.test(a)&&/회의/.test(a),'앱에 없는 것은 없다고 하고 일정을 알려 줌: '+a);
+  a=await L('치과 언제야'); ok(/엄마 치과는 내일/.test(a),'일정 이름으로 찾기: '+a); a=await L('모레 가족 일정 뭐 있어?'); ok(/가족 외식/.test(a),'가족 일정: '+a);
+  ok(/영어/.test(await L('오늘 수행평가 뭐 있어?')),'수행평가'); ok(/도예요/.test(await L('오늘 날씨 어때')),'날씨'); ok(/개학은/.test(await L('개학 언제야')),'개학'); ok(/도장은 \d+개/.test(await L('도장 몇 개야')),'도장'); ok(/요일이에요/.test(await L('오늘 무슨 요일이야')),'요일');
+  const nul=await ev(async()=>{const o=[];for(const q of ['이차방정식이 뭐야','비가 왜 와','일석이조 뜻이 뭐야','광합성 설명해 줘','영어 수행평가 완료했어','오늘 배운 거 요약하는 방법','수학 수행평가 다음 주 금요일까지 서술형 풀이 등록해 줘','내일 리코더 준비물 등록해 줘'])if(await asLocal(q))o.push(q);return o;}); ok(!nul.length,'공부 질문·바꾸는 말은 건드리지 않음 '+nul);
+  const tms=await ev(()=>['오후 3시 반','세 시에','저녁 7시','오전 9시 20분','낮 12시','열한 시','3시간'].map(t=>(asParseTime(t)||{}).time||'-').join()); ok(tms==='15:30,15:00,19:00,09:20,12:00,11:00,-','시각 알아듣기 '+tms);
+  await ev(()=>{asOpen();A.msgs=[];A.hist=[];}); const e0=await ev(()=>S.events.length); await send('엄마 모레 오후 2시 반에 학부모 상담 등록해줘');
+  ok(await ev(()=>A.pending&&A.pending.payload.person==='엄마'&&A.pending.payload.time==='14:30'&&A.pending.payload.title==='학부모 상담'&&A.pending.payload.date===asYmd(asAddDays(new Date(),2)))&&await ev(()=>S.events.length)===e0,'말로 일정 등록: 확인 카드만, 아직 저장 안 됨 '+await ev(()=>A.pending&&A.pending.summary));
+  await send('응'); ok(await ev(()=>S.events.some(e=>e.title==='학부모 상담'&&e.person==='엄마'&&e.startTime==='14:30')),'"응" 뒤에 저장'); await send('엄마 일정 알려줘');
+  ok(await ev(()=>window.__gemLog.length)===g6&&await ev(()=>!/치과|회의/.test(JSON.stringify(A.hist))),'Gemini 를 한 번도 부르지 않고, 가족 일정이 AI 기록에도 안 남음');
+  await ev(()=>{asSetCfg({lumiMode:'readonly'});}); ok(await L('아빠 내일 오후 3시 회의 등록해줘')===null,'조회 전용이면 등록하지 않음'); await ev(()=>{asSetCfg({lumiMode:'full'});});
+  console.log('\n[6c] 모델 바꿔 부르기 · 키 없음');
+  await ev(()=>{Object.keys(_gemCool).forEach(k=>delete _gemCool[k]);window.__gemModels=[];window.__gemFail={'gemini-4-hydrogen':429,'gemini-3.8-flash':404};}); await send('광합성이 뭐야');
+  ok(await ev(()=>window.__gemModels.join())==='gemini-4-hydrogen,gemini-3.8-flash,gemini-3.6-flash'&&!await ev(()=>A.err),'한도·없는 모델이면 다음 무료 모델로'); await send('세포가 뭐야'); ok(await ev(()=>window.__gemModels.slice(3).join())==='gemini-3.6-flash','막힌 모델은 잠시 건너뜀');
+  ok(await ev(()=>{const c=window.__gemLog[window.__gemLog.length-1].generationConfig;return c.thinkingConfig.thinkingLevel==='low'&&c.temperature===undefined&&!c.thinkingConfig.thinkingBudget;}),'새 모델 요청 형식'); 
+  await ev(()=>{G_MODELS.forEach(m=>window.__gemFail[m]=429);}); await send('원자가 뭐야'); ok(/무료 사용량 한도/.test(await ev(()=>A.err)),'모두 한도면 안내: '+await ev(()=>A.err)); await send('아빠 오늘 일정'); ok(/아빠 오늘 일정/.test(await ev(()=>A.msgs[A.msgs.length-1].t))&&!await ev(()=>A.err),'한도에 걸려도 가족 질문은 답함');
+  await ev(()=>{window.__gemFail={};Object.keys(_gemCool).forEach(k=>delete _gemCool[k]);window.__gk=geminiKey;geminiKey=()=>'';}); await send('원자가 뭐야'); ok(/Gemini 키가 필요/.test(await ev(()=>A.msgs[A.msgs.length-1].t)),'키가 없으면 안내'); await send('내일 리코더 가져가야 돼'); ok(await ev(()=>A.pending&&A.pending.kind==='add_prep'),'키가 없어도 준비물 등록은 확인 카드로'); await send('아니');
+  await ev(()=>{asClose();asOpen();}); await page.fill('#as-text','아빠 오늘 일정 알려줘'); await ev(()=>asRun()); await page.waitForTimeout(200); ok(/아빠 오늘 일정은/.test(await ev(()=>document.querySelector('.lm-msgs').textContent)),'키 없는 첫 화면에서도 바로 답함');
+  await ev(()=>{geminiKey=window.__gk;S.events=window.__keepEv;A.msgs=[];A.hist=[];A.pending=null;A.loc=null;asClose();});
 
   console.log('\n[7] 실시간(Live) 대화');
   await ev(()=>{window.__wsReject=['gemini-3.8-live|flat'];asOpen();});

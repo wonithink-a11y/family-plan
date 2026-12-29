@@ -1215,6 +1215,27 @@ button.tg-c{align-items:center;color:var(--ask-sub)}button.tg-c:active,.tg-i:act
 .st-xs{padding:12px 0}.st-xs+.st-xs{border-top:1px solid var(--border)}.st-x1{display:flex;gap:8px;margin-bottom:8px}.st-x1 .f-input{flex:1;min-width:0}
 button.td-t{text-align:left;min-height:44px}
 @media (max-width:767px){.st-cols{grid-template-columns:minmax(0,1fr)}}
+/* 방학 하루 그림. 색은 종류를 돕는 표시이고, 아이콘과 글자가 늘 함께 있다 */
+:root{--pk-study:#257de0;--pk-meal:#f47230;--pk-sport:#00b894;--pk-rest:#f2a600;--pk-ready:#ee7fac;--pk-sleep:#A9AFCB;--pk-ink:#0A0E1F}
+:root[data-theme=dark]{--pk-study:#338ced;--pk-meal:#e76624;--pk-sport:#00a888;--pk-rest:#d28e05;--pk-ready:#e24d8b;--pk-sleep:#7B83A8}
+.pk-study{--pk:var(--pk-study)}.pk-meal{--pk:var(--pk-meal)}.pk-sport{--pk:var(--pk-sport)}.pk-rest{--pk:var(--pk-rest)}.pk-ready{--pk:var(--pk-ready)}.pk-sleep{--pk:var(--pk-sleep)}
+.pl-day .st-side .sec{margin:0}.tg-i[class*=pk-]{background:color-mix(in srgb,var(--pk) 26%,transparent)}
+.pb-l{display:grid;gap:4px}
+.pb{display:flex;align-items:center;gap:4px;border-radius:14px;background:color-mix(in srgb,var(--pk) 16%,transparent);padding:0 4px 0 0}
+.pb.now{box-shadow:inset 0 0 0 2px var(--pk)}
+.pb-b{flex:1;min-width:0;align-self:stretch;min-height:56px;display:flex;align-items:center;gap:12px;padding:6px 8px;text-align:left;color:var(--text)}
+.pb-i{flex:none;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--pk);color:var(--pk-ink)}
+.pb-t{min-width:0}.pb-t b{display:block;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.pb-t small{font-size:13px;color:var(--ask-sub);font-variant-numeric:tabular-nums}
+.pb.on b{text-decoration:line-through;color:var(--ask-sub)}
+.pb-gap{min-height:44px;border-radius:14px;border:1.5px dashed var(--ask-dot);color:var(--ask-sub);font-size:13px;display:flex;align-items:center;justify-content:center;gap:4px}
+.pc{position:relative;max-width:360px;margin:0 auto}.pc>svg{display:block;width:100%;height:auto}
+.pc text{font-size:13px;font-weight:700;text-anchor:middle;fill:var(--ask-sub)}
+.pc-0{fill:rgba(127,135,170,.16);cursor:pointer}.pc-s{cursor:pointer}.pc-s>path{fill:var(--pk);stroke:var(--card);stroke-width:2}.pc-s svg{fill:none;stroke:var(--pk-ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.pc-s.cur>path{stroke:var(--text);stroke-width:2.5}.pc-k{stroke:var(--ask-dot);stroke-width:1.5}.pc-now{stroke:var(--text);stroke-width:3;stroke-linecap:round;pointer-events:none}
+.pc-m{position:absolute;left:50%;top:50%;width:42%;transform:translate(-50%,-50%);text-align:center;color:var(--text);pointer-events:none}
+.pc-m small,.pc-m span{display:block;font-size:13px;color:var(--ask-sub)}.pc-m b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;font-weight:700;line-height:1.35;word-break:keep-all}
+.pk-c{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.pk-c button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:14px;font-size:13px;color:var(--ask-sub)}.pk-c .sel{background:var(--ask-key);box-shadow:inset 0 0 0 2px var(--ask-pri);color:var(--text)}
+@media (max-width:767px){.pl-day .st-side{order:-1;display:contents}.pl-day .pc-c{order:-1}.pc{max-width:300px}.pb .pl-go span{display:none}.pb .pl-go{padding:0 12px}}
 /* 라디오 화면: 식탁에서 멀리 봐도 읽히게 큰 글자 */
 .rd-ov{position:fixed;inset:0;z-index:940;background:var(--ask-sheet);color:var(--ask-t);display:flex;flex-direction:column;padding:calc(12px + var(--safe-top)) 24px calc(16px + var(--safe-bot));overflow-y:auto}
 .rd-hd{display:flex;align-items:center;gap:12px;flex:none}
@@ -1355,6 +1376,8 @@ const PRI_ICON=['','⭐','⭐⭐','⭐⭐⭐'];   // 공유 텍스트(fmtItem)�
 const PRI_NAME=['','낮음','보통','높음'];
 /* ── 선 아이콘 세트(화면에서 이모지 대신 쓴다. currentColor, 두께 1.8) ── */
 const UI_ICO={
+  meal:'<path d="M7 3v7M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 10v11M17 3c-2 1.5-3 4-3 7v3h3M17 3v18"/>',
+  rest:'<path d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M9 3v3M13 3v3"/>',
   chevL:'<path d="m15 5-7 7 7 7"/>',
   chevR:'<path d="m9 5 7 7-7 7"/>',
   cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -2163,7 +2186,7 @@ function todoToday(max){
   let l=[]; if(N){const from=N.cur||N.next; if(from)l=rows.slice(rows.indexOf(from)).map(r=>({s:r.s,text:r.text,r,now:r===N.cur}));}
   else if(!vac&&S.school){const y=todayStr(), w=now.getDay()%6?schWeek(asYmd(asMonday(now))):null, on=w&&!schOff(w,y), c=on&&!schNewYear()?schTT(w,y).map(x=>x[1]).join(' · '):'', m=on?schMeal(w,y).join(', '):'';
     if(c)l.push({s:'수업',text:c,wrap:true}); if(m)l.push({s:'점심',text:m,wrap:true});}
-  const st=stOn(todayStr()), sl=st.filter(t=>!t.done);   // 공부는 한 줄로: 하나를 마치면 다음 공부가 나온다
+  const st=stOn(todayStr()), sl=st.filter(t=>!t.done&&t.k!=='radio');   // 공부는 한 줄로: 하나를 마치면 다음 공부가 나온다
   l=sl.length?ev.concat([{s:'공부',text:stName(sl[0])+(sl.length>1?' 외 '+(sl.length-1)+'개':''),st:sl[0]}],l):ev.concat(l,st.length?[{s:'공부',text:'오늘 공부 '+st.length+'개를 마쳤어요',ok:true}]:[]);
   return{vac,rows:l.slice(0,max||99),more:max?Math.max(0,l.length-max):0,n:rows.filter(planDone).length,total:rows.length};
 }
@@ -4275,7 +4298,7 @@ function watchStudy(){
 const stAll=()=>Object.values(S.stM||{}).flatMap(o=>Object.values(o)).filter(t=>t&&t.id&&t.d);
 const ST_ORD={study:0,review:1,final:2}, stSort=l=>l.sort((a,b)=>a.d.localeCompare(b.d)||(ST_ORD[a.k]||0)-(ST_ORD[b.k]||0)||(a.c||0)-(b.c||0));
 const stOn=d=>stSort(stAll().filter(t=>t.d===d));
-const stLate=()=>{const td=todayStr(), from=addDays(td,-14); return stSort(stAll().filter(t=>!t.done&&t.d<td&&t.d>=from));};
+const stLate=()=>{const td=todayStr(), from=addDays(td,-14); return stSort(stAll().filter(t=>!t.done&&t.k!=='radio'&&t.d<td&&t.d>=from));};
 const stName=t=>t.s+(t.t?' '+t.t:'');
 const stExams=()=>{const td=todayStr();return (S.exams||[]).filter(x=>stExamEnd(x)>=td);};
 const stExamEnd=x=>(x.subs||[]).reduce((m,s)=>(s.d||x.d)>m?(s.d||x.d):m,x.d);
@@ -4293,6 +4316,13 @@ function stWrite(rows,meta){
   const by={}, del=firebase.firestore.FieldValue.delete(); rows.forEach(([t,x])=>{const m=stMon(t.d); (by[m]=by[m]||{})[t.id]=x?del:t;});
   const b=db.batch(); Object.entries(by).forEach(([m,items])=>b.set(routineDayRef('study-'+m),{items},{merge:true})); if(meta)b.set(stMetaRef(),{exams:meta(del)},{merge:true});
   return b.commit().catch(e=>notify('공부 계획을 저장하지 못했어요. 인터넷 연결을 확인해 주세요. ('+(e.code||e.message||e)+')',{kind:'error'}));
+}
+// 아침 라디오: 들을 수 있는 기기에서는 오늘 공부에 한 줄이 저절로 있고, 라디오를 마치면 체크된 기록으로 남는다(날짜로 만든 id라 두 번 들어도 하나)
+const ST_RD={sj:'사자성어 5개 듣기',my:'신화 1편 듣기'}, stRdId=(k,d)=>'rd-'+k+'-'+d;
+function stRadioDone(k,d){if(ST_RD[k])stWrite([[{...stNew({d,s:'라디오',t:ST_RD[k],m:10,k:'radio'}),id:stRdId(k,d),done:Date.now()}]]);}
+function stDay(d){
+  const l=stOn(d), dn=(S.planDay||{}).sj; if(d!==todayStr()||l.some(t=>t.id===stRdId('sj',d))||!(dn||(S.radio&&S.radio.key)))return l;
+  return[{id:stRdId('sj',d),d,s:'라디오',t:ST_RD.sj,m:10,k:'radio',done:dn?dn.ts||1:0,auto:1},...l];
 }
 const stFind=id=>stAll().find(t=>t.id===id);
 const stMoveRows=(t,d)=>stMon(t.d)===stMon(d)?[[{...t,d}]]:[[t,true],[{...t,d}]];
@@ -4320,7 +4350,8 @@ function stSpread(x,from,done){
 
 /* 화면 */
 const stCk=t=>`<button class="pl-ck${t.done?' on':''}" onclick="stToggle('${esc(t.id)}')" aria-pressed="${!!t.done}" aria-label="${esc(stName(t))} 마침"><i>${t.done?uiIco('check',16):''}</i></button>`;
-const stRow=t=>{const x=t.x&&(S.exams||[]).find(e=>e.id===t.x);
+const stRow=t=>{if(t.auto)return`<div class="st-row${t.done?' on':''}"><span class="pl-ck${t.done?' on':''}" role="img" aria-label="${t.done?'마침':'아직'}"><i>${t.done?uiIco('check',16):''}</i></span><div class="st-tx"><span class="st-sj"><i style="background:var(--ask-pri)"></i>${t.s}</span><b>${t.t}</b><small>${stTime(t.m)}${t.done?'':' · 마치면 저절로 체크돼요'}</small></div>${t.done?'':planGoBtn('sj')}</div>`;
+  const x=t.x&&(S.exams||[]).find(e=>e.id===t.x);
   return`<div class="st-row${t.done?' on':''}">${stCk(t)}<button class="st-tx" onclick="stForm('${esc(t.id)}')" aria-label="${esc(stName(t))} 고치기"><span class="st-sj"><i style="background:${getColor(t.s).accent}"></i>${esc(t.s)}</span><b>${esc(t.t||'공부')}</b><small>${stTime(t.m)}${t.k==='review'||t.k==='final'?' · 복습':''}${x?' · '+esc(x.n):''}</small></button></div>`;};
 function stWeek(mon){
   const td=todayStr(), sel=S.stDay||td, ds=[0,1,2,3,4,5,6].map(i=>addDays(mon,i)), sum=l=>l.reduce((a,t)=>a+(+t.m||0),0);
@@ -4341,12 +4372,12 @@ function stExamCard(){
     :`<div class="no-data">시험 날짜와 범위를 적으면<br>날마다 할 공부와 복습을 나눠 드려요</div><div class="pl-acts"><button class="pl-go" onclick="stExam('')">${uiIco('plus',18)} 시험 추가</button></div>`}</div>`;
 }
 function buildStudyView(){
-  const td=todayStr(), day=S.stDay||td, l=stOn(day), k=l.filter(t=>t.done).length, late=day===td?stLate():[], lab=day===td?'오늘':day===addDays(td,1)?'내일':fmtDay(day);
+  const td=todayStr(), day=S.stDay||td, l=stDay(day), k=l.filter(t=>t.done).length, late=day===td?stLate():[], lab=day===td?'오늘':day===addDays(td,1)?'내일':fmtDay(day);
   return`<header><div class="hd-row"><div><div class="hd-sub">${uiIco('book',15)} ${fmtDay(td)}</div><div class="hd-title">공부 플래너</div></div><div class="hd-right">${syncBadge()}</div></div></header>
 <div class="screen"><div class="st-cols"><div class="sec st-day"><div class="sec-h"><div class="sec-t">${lab} 공부</div><span class="hf-pe">${l.length?`<span class="sec-pill${k===l.length?' ok':''}">${k}/${l.length}</span>`:''}${day!==td?`<button class="sec-btn" onclick="setState({stDay:null})">오늘로</button>`:''}</span></div>
 ${late.length?`<div class="st-late"><span>지난 공부 ${late.length}개가 남아 있어요</span><button class="sec-btn" onclick="stCatch()">오늘로 옮기기</button></div>`:''}
 <div class="st-list">${l.length?l.map(stRow).join(''):`<div class="no-data">${day<td?'이날 넣은 공부가 없어요':'할 공부를 넣어 보세요'}</div>`}</div>
-<div class="pl-acts"><button class="pl-go pri" onclick="stForm('')">${uiIco('plus',18)} 공부 추가</button><button class="pl-go" onclick="planGo('exam')">${uiIco('book',18)} 문제은행</button></div></div>
+<div class="pl-acts"><button class="pl-go pri" onclick="stForm('')">${uiIco('plus',18)} 공부 추가</button><button class="pl-go" onclick="planGo('exam')">${uiIco('book',18)} 문제은행</button>${vacNear()?`<button class="pl-go" onclick="S.planSeg='plan';openPlan()">${uiIco('clock',18)} 방학 시간표</button>`:''}</div></div>
 <div class="st-side">${stWeek(asYmd(asMonday(new Date(day+'T00:00:00'))))}${stExamCard()}</div></div></div>`;
 }
 
@@ -4488,7 +4519,7 @@ function planGrid(dows,ed){
   const h0=Math.min(8,...all.map(r=>H(r.s))), h1=Math.max(21,...all.map(r=>H(r.s)));
   const cell=(d,L,h)=>{
     const it=L.filter(r=>H(r.s)===h), cov=L.filter(r=>r.s<HH(h)&&r.e>HH(h)).pop();
-    if(it.length)return`<div class="tg-c">${it.map(r=>{const c=`<small>${esc(r.s)}${r.e?'~'+esc(r.e):''}</small>${esc(r.text)}`;return ed?`<button class="tg-i" onclick="planForm('${esc(r.id)}')" aria-label="${esc(r.s)} ${esc(r.text)} 고치기">${c}</button>`:`<div class="tg-i">${c}</div>`;}).join('')}</div>`;
+    if(it.length)return`<div class="tg-c">${it.map(r=>{const c=`<small>${esc(r.s)}${r.e?'~'+esc(r.e):''}</small>${esc(r.text)}`;return ed?`<button class="tg-i pk-${planKind(r)}" onclick="planForm('${esc(r.id)}')" aria-label="${esc(r.s)} ${esc(r.text)} 고치기">${c}</button>`:`<div class="tg-i pk-${planKind(r)}">${c}</div>`;}).join('')}</div>`;
     if(cov&&cov.e>=(h===23?'23:59':HH(h+1)))return ed?`<button class="tg-c cont" onclick="planForm('${esc(cov.id)}')" aria-label="${esc(cov.text)} 고치기">이어서</button>`:'<div class="tg-c cont">이어서</div>';
     const s=cov?cov.e:HH(h); return ed?`<button class="tg-c" onclick="planForm('',${d},'${esc(s)}')" aria-label="${AS_DOW[d]}요일 ${esc(s)}에 적기">${uiIco('plus',16)}</button>`:'<div class="tg-c"></div>';
   };
@@ -4496,20 +4527,64 @@ function planGrid(dows,ed){
   for(let i=h0;i<=h1;i++)h+=`<div class="tg-t">${i}시</div>`+dows.map((d,k)=>cell(d,by[k],i)).join('');
   return`<div class="tg" style="grid-template-columns:44px repeat(${dows.length},minmax(0,1fr))">${h}</div>`;
 }
+/* ── 방학 하루 그림: 색 블록 시간표(적고 체크) + 원형 생활계획표(하루를 한눈에) ──
+   정확히 읽고 적는 일은 세로로 늘어놓은 쪽이 쉬워 블록을 앞에 두고, 원은 하루의 모양을 보는 그림으로 옆에 둔다(허남원님 요청 2026-12-29). */
+const PK={study:['공부','book'],meal:['식사','meal'],sport:['운동','ball'],rest:['쉬기','rest'],ready:['준비','sun'],sleep:['잠','moon']};
+function planKind(r){
+  if(PK[r.k])return r.k; const t=r.text||''; if(r.go)return'study';
+  return /잠|취침/.test(t)?'sleep':/공부|예습|복습|숙제|문제|국어|영어|수학|과학|사회|역사|한자|단어|독해|책|독서|읽기|학원|인강|강의/.test(t)?'study':/운동|산책|체육|농구|축구|야구|수영|배드민턴|자전거|줄넘기|스트레칭|헬스/.test(t)?'sport':/밥|아침|점심|저녁|식사|간식/.test(t)?'meal':/일어|기상|씻|정리|준비|확인|청소/.test(t)?'ready':'rest';
+}
+const pmin=s=>+s.slice(0,2)*60+ +s.slice(3), phm=m=>asPad(Math.floor(m/60)%24)+':'+asPad(m%60), pdur=m=>stTime(Math.round(m));
+// 시작·끝을 분으로. 끝을 안 적은 칸은 다음 칸까지, 마지막이면 자정까지. 마지막 칸이 잠이면 다음 날 첫 칸까지 이어 그린다
+function planSpans(rows){
+  return rows.map((r,i)=>{const s=pmin(r.s), n=rows.slice(i+1).find(x=>x.s>r.s), k=planKind(r); let e=r.e?pmin(r.e):n?pmin(n.s):1440; if(e===1439)e=1440;
+    return{r,k,s,e,wrap:!n&&k==='sleep'&&e===1440&&rows.length>1&&rows[0].s<'12:00'?pmin(rows[0].s):0};});
+}
+const PCX=170, pcPt=(m,r)=>{const a=m/1440*2*Math.PI;return(PCX+r*Math.sin(a)).toFixed(1)+' '+(PCX-r*Math.cos(a)).toFixed(1);};
+function pcArc(s,e,o,i){e=Math.min(e,s+1439.9);const b=e-s>720?1:0;return`M${pcPt(s,o)}A${o} ${o} 0 ${b} 1 ${pcPt(e,o)}L${pcPt(e,i)}A${i} ${i} 0 ${b} 0 ${pcPt(s,i)}Z`;}
+function planClock(rows,dow,isT,now){
+  const sp=planSpans(rows), t=now.getHours()*60+now.getMinutes(), cur=isT?sp.filter(x=>(x.s<=t&&t<x.e)||t<x.wrap).pop():null, nx=isT?sp.find(x=>x.s>t):null, O=140, I=80;
+  const seg=x=>{const e=x.wrap?1440+x.wrap:x.e, d=e-x.s, c=pcPt((x.s+e)/2,110).split(' '); return`<g class="pc-s pk-${x.k}${cur===x?' cur':''}" onclick="planForm('${esc(x.r.id)}')"><path d="${pcArc(x.s,e,O,I)}"/>${d>=50?`<svg x="${c[0]-10}" y="${c[1]-10}" width="20" height="20" viewBox="0 0 24 24">${UI_ICO[PK[x.k][1]]}</svg>`:''}</g>`;};
+  const hrs=[0,3,6,9,12,15,18,21].map(h=>{const c=pcPt(h*60,157).split(' ');return`<text x="${c[0]}" y="${+c[1]+4.5}">${h}</text>`;}).join(''), tick=Array.from({length:24},(_,h)=>h%3?`<path class="pc-k" d="M${pcPt(h*60,143)}L${pcPt(h*60,146)}"/>`:'').join('');
+  const mid=isT?(cur?['지금',cur.r.text,cur.wrap?'':phm(cur.e%1440)+'까지']:nx?['다음',nx.r.text,nx.r.s+' 시작']:['지금','빈 시간','']):[AS_DOW[dow]+'요일',rows.length?rows.length+'가지':'비어 있어요',''];
+  return`<div class="pc"><svg viewBox="0 0 340 340" role="img" aria-label="하루 생활계획표 그림. 자세한 내용은 시간표에 있어요">
+<path class="pc-0" d="${pcArc(0,1439.9,O,I)}" onclick="planRing(event,${dow})"/>${sp.map(seg).join('')}${tick}${hrs}${isT?`<path class="pc-now" d="M${pcPt(t,I-4)}L${pcPt(t,O+4)}"/>`:''}</svg>
+<div class="pc-m"><small>${mid[0]}</small><b>${esc(mid[1])}</b>${mid[2]?`<span>${esc(mid[2])}</span>`:''}</div></div>`;
+}
+// 원의 빈 곳을 누르면 그 시각(30분 단위)에 적는다
+function planRing(ev,dow){const b=ev.currentTarget.ownerSVGElement.getBoundingClientRect(), x=ev.clientX-b.left-b.width/2, y=ev.clientY-b.top-b.height/2, m=Math.floor(((Math.atan2(x,-y)/(2*Math.PI)+1)%1)*48)*30; planGap(dow,m);}
+const planGroup=d=>PLAN_WD.includes(d)?PLAN_WD.slice():[0,6];
+// 빈 시간에 적기: 앞뒤 칸과 겹치지 않게 최대 한 시간으로 시작해 둔다
+function planGap(dow,m){
+  const sp=planSpans(planRows(dow)); sp.forEach(x=>{if(x.s<=m&&m<x.e)m=x.e;}); if(m>=1440)m=1380; const n=sp.find(x=>x.s>m), e=Math.min(m+60,n?n.s:1440);
+  S.pf={kind:'row',id:'',s:phm(m),e:e===1440?'23:59':phm(e),text:'',go:'',k:'',days:planGroup(dow)}; setState({overlay:'plan'});
+}
+function planBlocks(rows,dow,act,N){
+  let h='', end=null;
+  planSpans(rows).forEach(x=>{
+    const r=x.r, on=act&&planDone(r), cur=N&&N.cur&&N.cur.id===r.id, d=x.e-x.s;
+    if(end!==null&&x.s-end>=15)h+=`<button class="pb-gap" onclick="planGap(${dow},${end})" aria-label="${phm(end)}부터 ${pdur(x.s-end)} 빈 시간에 적기">${uiIco('plus',16)} 빈 시간 ${pdur(x.s-end)}</button>`;
+    h+=`<div class="pb pk-${x.k}${on?' on':''}${cur?' now':''}" style="min-height:${Math.round(Math.min(112,Math.max(56,40+d*.5)))}px"><button class="pb-b" onclick="planForm('${esc(r.id)}')" aria-label="${esc(r.s)} ${esc(r.text)} 고치기"><span class="pb-i">${uiIco(PK[x.k][1],22)}</span><span class="pb-t"><b>${esc(r.text)}</b><small>${esc(r.s)}${r.e?' ~ '+esc(r.e)+' · '+pdur(d):'부터'}${cur?' · 지금':''}</small></span></button>${PLAN_GO[r.go]?planGoBtn(r.go):''}${act?planCk(r):''}</div>`;
+    end=Math.max(end||0,x.e);
+  });
+  return h;
+}
+const planKinds=f=>{const c=planKind(f);return`<div class="pk-c" id="pf-k" role="group" aria-label="그림">${Object.keys(PK).map(k=>`<button class="pk-${k}${c===k?' sel':''}" aria-pressed="${c===k}" onclick="S.pf.k='${k}';planKindSync()"><span class="pb-i">${uiIco(PK[k][1],22)}</span>${PK[k][0]}</button>`).join('')}</div>`;};
+function planKindSync(){const e=document.getElementById('pf-k'); if(e)e.outerHTML=planKinds(S.pf);}   // 고르기 전에는 적은 글에 맞춰 저절로 바뀐다
+const vacNear=()=>{const t=todayStr(), z=addDays(t,21);return vacList().some(v=>v.to>=t&&v.from<=z);};   // 방학 중이거나 3주 안에 시작: 미리 적을 수 있게
 const vacHead=()=>{const y=todayStr(), l=vacList().filter(v=>v.to>=y).sort((a,b)=>a.from.localeCompare(b.from));return l.length?l.slice(0,2).map(v=>fmt(v.from)+' ~ '+fmt(v.to)).join(' / '):'방학 기간을 정해 주세요';};
 function buildPlanView(){
   if(planSeg()==='school')return buildSchoolView();
   const now=new Date(), p=S.plan, has=!!(p&&(p.from||p.periods)), dow=S.planDow==null?now.getDay():S.planDow, isT=dow===now.getDay(), act=isT&&planOn(todayStr()), ed=!!S.planEdit, wide=innerWidth>=768, wk=wide&&(ed||!!S.planWeek);
   const rows=has?planRows(dow):[], N=act?planNow(now):null, n=act?rows.filter(planDone).length:0;
-  const row=r=>`<div class="pl-row${act&&planDone(r)?' on':''}${N&&N.cur&&N.cur.id===r.id?' now':''}"><span class="pl-time">${esc(r.s)}${r.e?`<small>${esc(r.e)}</small>`:''}</span><div class="pl-txt">${esc(r.text)}</div>${PLAN_GO[r.go]?planGoBtn(r.go):''}${act?planCk(r):''}</div>`;
   const list=!has?`<div class="no-data">아직 시간표가 없어요.<br>빈 칸에 직접 적거나, 예시 시간표를 우리 집에 맞게 고칠 수 있어요.</div><div class="pl-acts"><button class="pl-go pri" onclick="planCreate(true)">${uiIco('edit',18)} 빈 칸에 적기</button><button class="pl-go" onclick="planCreate()">예시로 시작</button></div>`
     :`<div class="sec-h"><div class="sec-t">${wk?'한 주':isT?'오늘':AS_DOW[dow]+'요일'} 시간표</div>${act&&rows.length&&!ed?`<span class="sec-pill${n===rows.length&&n?' ok':''}">${n}/${rows.length} 완료</span>`:''}</div>
 ${ed?`<div class="note" style="margin-bottom:8px">빈 칸을 누르면 그 시각에 할 일을 적어요. 적은 칸을 누르면 고치거나 지울 수 있어요.</div>`:isT&&!isVac()?`<div class="note" style="margin-bottom:8px">지금은 학기 중이에요. 방학이 되면 이 시간표가 저절로 켜져요.</div>`:''}
 ${wk?'':`<div class="pl-days">${[1,2,3,4,5,6,0].map(i=>`<button class="${i===dow?'sel':''}${i===now.getDay()?' today':''}" onclick="setState({planDow:${i}})" aria-label="${AS_DOW[i]}요일" aria-pressed="${i===dow}">${AS_DOW[i]}</button>`).join('')}</div>`}
-${wk?planGrid([1,2,3,4,5,6,0],ed):ed?planGrid([dow],true):rows.length?rows.map(row).join(''):'<div class="no-data">이 요일에는 정한 일이 없어요</div>'}
-<div class="pl-acts">${ed?`<button class="pl-go" onclick="planForm('')">${uiIco('plus',18)} 칸 추가</button><button class="pl-go" onclick="planPeriod()">${uiIco('cal',18)} 방학 기간</button><button class="pl-go" onclick="planReset()">${uiIco('refresh',18)} 예시로 바꾸기</button><button class="pl-go pri" onclick="setState({planEdit:false})">고치기 끝내기</button>`:`${wide?`<button class="pl-go" onclick="setState({planWeek:${!wk}})">${uiIco('cal',18)} ${wk?'하루 보기':'한 주 보기'}</button>`:''}<button class="pl-go" onclick="planEdit()">${uiIco('edit',18)} 시간표 고치기</button>`}</div>`;
+${wk?planGrid([1,2,3,4,5,6,0],ed):ed?planGrid([dow],true):rows.length?`<div class="pb-l">${planBlocks(rows,dow,act,N)}</div>`:'<div class="no-data">이 요일에는 정한 일이 없어요.<br>원의 빈 곳이나 칸 추가를 눌러 적어 보세요</div>'}
+<div class="pl-acts">${ed?`<button class="pl-go" onclick="planForm('')">${uiIco('plus',18)} 칸 추가</button><button class="pl-go" onclick="planPeriod()">${uiIco('cal',18)} 방학 기간</button><button class="pl-go" onclick="planReset()">${uiIco('refresh',18)} 예시로 바꾸기</button><button class="pl-go pri" onclick="setState({planEdit:false})">고치기 끝내기</button>`:`${wide?`<button class="pl-go" onclick="setState({planWeek:${!wk}})">${uiIco('cal',18)} ${wk?'하루 보기':'한 주 보기'}</button>`:''}<button class="pl-go" onclick="planEdit()">${uiIco('edit',18)} 시간표 고치기</button><button class="pl-go pri" onclick="planForm('')">${uiIco('plus',18)} 칸 추가</button>`}</div>`;
   return`<header><div class="hd-row"><div><div class="hd-sub">${uiIco('cal',15)} ${esc(vacHead())}</div><div class="hd-title">방학 시간표</div></div><div class="hd-right">${syncBadge()}</div></div></header>
-<div class="screen">${planSegBar()}${wk?`<div class="sec">${list}</div>`:`<div class="pl-cols"><div class="sec">${list}</div>${radioCard()}</div>`}</div>`;
+<div class="screen">${planSegBar()}${wk?`<div class="sec">${list}</div>`:`<div class="pl-cols pl-day"><div class="sec">${list}</div><div class="st-side">${has?`<div class="sec pc-c">${planClock(rows,dow,isT,now)}</div>`:''}${radioCard()}</div></div>`}</div>`;
 }
 /* 편집: 딸이 직접 적으므로 PIN을 묻지 않는다(허남원님 결정 2026-12-29). 학교 고르기는 PIN 유지 */
 function planEdit(){setState({planEdit:true});}
@@ -4550,7 +4625,8 @@ function buildPlanSheet(){
   const btn=`<div class="form-btns"><button class="cancel-btn" onclick="closeOverlay()">취소</button><button class="save-btn" style="background:var(--ask-pri);color:var(--ask-pri-t)" onclick="planSave()">저장</button></div>`;
   if(f.kind==='period')return`<div class="drag-handle"></div><div class="form-title" style="font-size:16px">방학 기간</div><div class="note">방학에는 방학 시간표와 방학 루틴이, 개학하면 학교 시간표와 학기 중 루틴이 저절로 나와요.${S.planNew?(S.planNew.length?' 저장하면 예시 시간표가 만들어져요.':' 저장하면 빈 칸이 나와요.'):''}</div>${f.list.map((v,i)=>`<div class="vac-r"><div class="f-label">${esc(v.n||'방학 '+(i+1))}</div><div class="pl-2"><div><label class="f-label" for="vf-${i}">시작</label><input class="f-input" id="vf-${i}" type="date" value="${esc(v.from)}" oninput="S.pf.list[${i}].from=this.value"></div><div><label class="f-label" for="vt-${i}">마지막 날</label><input class="f-input" id="vt-${i}" type="date" value="${esc(v.to)}" oninput="S.pf.list[${i}].to=this.value"></div>${f.list.length>1?`<button class="vac-x" onclick="vacDel(${i})" aria-label="${esc(v.n||'방학 '+(i+1))} 빼기">${uiIco('trash',18)}</button>`:''}</div></div>`).join('')}${f.list.length<4?`<div class="pl-acts"><button class="pl-go" onclick="vacAdd()">${uiIco('plus',18)} 방학 추가</button></div>`:''}${btn}`;
   return`<div class="drag-handle"></div><div class="form-title" style="font-size:16px">${f.id?'칸 고치기':'칸 추가'}</div>
-<label class="f-label" for="pf-text">할 일</label>${inp('pf-text','text','text','maxlength="40" placeholder="예: 책 읽기"')}
+<label class="f-label" for="pf-text">할 일</label>${inp('pf-text','text','text','maxlength="40" placeholder="예: 책 읽기"').replace('this.value"','this.value;planKindSync()"')}
+<div class="f-label">그림</div>${planKinds(f)}
 <div class="pl-2"><div><label class="f-label" for="pf-s">시작</label>${inp('pf-s','s','time')}</div><div><label class="f-label" for="pf-e">끝 (선택)</label>${inp('pf-e','e','time')}</div></div>
 <div class="f-label">요일</div><div class="pl-fs" id="pf-days">${[1,2,3,4,5,6,0].map(i=>`<button class="${f.days.includes(i)?'sel':''}" onclick="planFlip(${i},this)" aria-pressed="${f.days.includes(i)}">${AS_DOW[i]}</button>`).join('')}</div>
 <div class="pl-fs"><button onclick="planDays(PLAN_WD)">평일 모두</button><button onclick="planDays(PLAN_ALL)">매일</button></div>
@@ -4567,7 +4643,7 @@ async function planSave(){
     if(add){S.planEdit=!add.length;S.planSeg='plan';} S.planNew=null; closeOverlay(); return;
   }
   if(!formCheck([{id:'pf-text',bad:!text,msg:'할 일을 적어 주세요.'},{id:'pf-s',bad:!f.s,msg:'시작 시각을 골라 주세요.'},{id:'pf-e',bad:!!f.e&&f.e<=f.s,msg:'끝 시각은 시작보다 뒤여야 해요.'},{id:'pf-days',bad:!f.days.length,msg:'요일을 하나 이상 골라 주세요.'}]))return;
-  const r={id:f.id||newId(),s:f.s,e:f.e||'',text:text.slice(0,40),days:f.days.slice().sort(),go:PLAN_GO[f.go]?f.go:''};
+  const r={id:f.id||newId(),s:f.s,e:f.e||'',text:text.slice(0,40),days:f.days.slice().sort(),go:PLAN_GO[f.go]?f.go:'',...(PK[f.k]?{k:f.k}:{})};
   if(await planWrite(p=>({...p,rows:planSort(p.rows.filter(x=>x.id!==r.id).concat(r))})))closeOverlay();
 }
 
@@ -4890,7 +4966,8 @@ async function rdFinish(set,r){
     const s=await tx.get(ref), m=await tx.get(radioRef()), day=Object.assign({done:{}},s.exists?s.data():{}), pos=Object.assign({sj:0,my:0},m.exists?m.data():{});
     tx.set(ref,{...day,date,[set.kind]:{from:set.from,n:set.items.length,...(r?{first:r.first,total:r.total}:{}),ts:Date.now()}});
     if((pos[set.kind]||0)%len===set.from)tx.set(radioRef(),{...pos,[set.kind]:pos[set.kind]+set.items.length});
-  });}catch(e){notify('완료를 저장하지 못했어요. 인터넷 연결을 확인하고 문제를 다시 풀어 주세요.',{kind:'error'});}
+  });}catch(e){notify('완료를 저장하지 못했어요. 인터넷 연결을 확인하고 문제를 다시 풀어 주세요.',{kind:'error'});return;}
+  stRadioDone(set.kind,date);
 }
 async function rdMark(kind){   // 문제은행에서 돌아왔을 때, 또는 직접 "다 들었어요"
   const date=todayStr(), ref=planDayRef(date);
@@ -5780,7 +5857,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.48', APP_CACHE='family-plan-v57'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.49', APP_CACHE='family-plan-v58'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

@@ -41,9 +41,9 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   await ev(()=>{window.__askAuto=k=>k==='confirm'?true:'1234';return rewardRef().set({pinHash:null},{merge:true});});
   ok(/오늘의 사자성어 5개/.test(await ev(()=>document.querySelector('.pl-strip').textContent)),'시간표가 없으면 우리집 띠에 아침 라디오만');
   await ev(()=>openPlan()); ok(await ev(()=>/아직 시간표가 없어요/.test(document.body.innerText)),'일정 탭 > 시간표: 없을 때 만들기 단추');
-  await ev(()=>planCreate()); await page.waitForTimeout(100);
-  await ev(()=>{S.pf.to='2000-01-01';render();return planSave();}); ok(await ev(()=>!!document.querySelector('.f-err'))&&!await store(ev,'meta/plan'),'끝 날짜가 앞서면 입력칸 아래 오류, 저장 안 함');
-  await ev(()=>{S.pf.to=asYmd(asAddDays(new Date(),40));return planSave();}); await page.waitForTimeout(400);
+  await ev(()=>{VAC_DEF.length=0;return planCreate();}); await page.waitForTimeout(100);   // 정해 둔 방학이 없을 때는 기간부터 묻는다
+  await ev(()=>{S.pf.list[0].to='2000-01-01';render();return planSave();}); ok(await ev(()=>!!document.querySelector('.f-err'))&&!await store(ev,'meta/plan'),'끝 날짜가 앞서면 입력칸 아래 오류, 저장 안 함');
+  await ev(()=>{S.pf.list[0].to=asYmd(asAddDays(new Date(),40));return planSave();}); await page.waitForTimeout(400);
   const p=await store(ev,'meta/plan'); ok(p&&p.rows.length===16&&p.rows.every(r=>r.id),'예시 시간표 16칸 저장');
   await ev(()=>planForm('')); await ev(()=>Object.assign(S.pf,{text:'새 할 일',s:'00:00',e:'23:59',days:[0,1,2,3,4,5,6],go:'hist'})); await ev(()=>planSave()); await page.waitForTimeout(400);
   ok(await ev(()=>S.plan.rows.length===17&&S.plan.rows[0].text==='새 할 일'),'칸 추가, 시간순 정렬');
@@ -103,7 +103,7 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   console.log('\n[9] 화면 (가짜 서버 기준 캡처)');
   await Promise.all([[1138,712],[1280,800],[390,844]].map(async([w,h])=>{
     let {ctx,page,ev,until}=await open('',{width:w,height:h});
-    await ev(()=>{window.__askAuto=()=>'1234';window.__hold=true;_pinUntil=Date.now()+1e7;asSetCfg({radioMic:false});return planRef().set({from:'2000-01-01',to:'2099-01-01',rows:PLAN_SAMPLE.map(([s,e,text,days,go],i)=>({id:'r'+i,s,e,text,days:PLAN_ALL,go:go||''})).concat({id:'n',s:'00:00',e:'23:59',text:'문제은행에서 역사 교과서 소리 내어 읽기',days:PLAN_ALL,go:'hist'})});});
+    await ev(()=>{window.__askAuto=()=>'1234';window.__hold=true;_pinUntil=Date.now()+1e7;asSetCfg({radioMic:false});return planRef().set({periods:[{from:'2000-01-01',to:'2099-01-01'}],rows:PLAN_SAMPLE.map(([s,e,text,days,go],i)=>({id:'r'+i,s,e,text,days:PLAN_ALL,go:go||''})).concat({id:'n',s:'00:00',e:'23:59',text:'문제은행에서 역사 교과서 소리 내어 읽기',days:PLAN_ALL,go:'hist'})});});
     for(const th of ['dark','light']){
       await ev(t=>{S.theme=t;applyPrefs();S.tab='stamp';render();},th); await page.waitForTimeout(250);
       const shot=async n=>{await page.screenshot({path:path.join(tmp,`radio_${n}_${w}_${th}.png`)});const o=await ev(()=>{const r=document.querySelector('.rd-ov')||document.querySelector('.sheet')||document.getElementById('app');const out=[...r.querySelectorAll('button,.pl-txt,.rd-e,.rd-q')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.right>innerWidth+1||b.left<-1);}).length;return{out,sc:r.classList.contains('rd-ov')&&r.scrollHeight>r.clientHeight+1};});ok(!o.out&&!(o.sc&&w>=1000),`${n} ${w}×${h} ${th}: 옆으로 안 넘침${w>=1000?', 라디오는 스크롤 없음':''}`);};
@@ -112,7 +112,7 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
       await ev(()=>radioOpen({})); await shot('rdhome'); await ev(()=>{rdRun({kind:'sj'});}); await until(()=>R.phase==='play'&&!!R.end); await shot('rdplay'); await ev(()=>rdMove(9)); await until(()=>R.phase==='quiz'&&!!R.ans); await page.waitForTimeout(60); await shot('rdquiz'); await ev(()=>rdClose());
     }
     await ctx.close();
-    if(w>=1000){({ctx,page,ev,until}=await open('?view=wall',{width:w,height:h})); await ev(()=>{asSetCfg({awakeMode:'always'});return planRef().set({from:'2000-01-01',to:'2099-01-01',rows:[{id:'n',s:'00:00',e:'23:59',text:'아침 먹으며 사자성어 듣기',days:PLAN_ALL,go:'radio'}]});}); await page.waitForTimeout(200);
+    if(w>=1000){({ctx,page,ev,until}=await open('?view=wall',{width:w,height:h})); await ev(()=>{asSetCfg({awakeMode:'always'});return planRef().set({periods:[{from:'2000-01-01',to:'2099-01-01'}],rows:[{id:'n',s:'00:00',e:'23:59',text:'아침 먹으며 사자성어 듣기',days:PLAN_ALL,go:'radio'}]});}); await page.waitForTimeout(200);
       for(const l of ['lanes','cards']){await ev(l=>{asSetCfg({wallLayout:l});render();},l); await page.screenshot({path:path.join(tmp,`radio_wall_${l}_${w}.png`)}); ok(await ev(()=>{const b=innerHeight;return [...document.querySelectorAll('.wall .w-card')].every(e=>e.getBoundingClientRect().bottom<=b+1&&e.scrollHeight<=e.clientHeight+2);}),`벽걸이 ${l} ${w}×${h}: 카드가 화면 안에 있고 내용이 안 잘림`);} await ctx.close();}
   }));
 

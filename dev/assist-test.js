@@ -274,8 +274,8 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
   ok(hm.sameSize,'시간 칸이 날짜 칸보다 크고 색이 다름')
   ok(hm.stampH>0&&hm.stampH<=130,'도장 카드가 낮은 한 줄 구성(높이 '+hm.stampH+'px)');
   ok(hm.dots===10&&hm.dotsOn===hm.cnt,'도장 동그라미 10개 중 '+hm.cnt+'개가 채워짐: '+hm.dotsOn+'/'+hm.dots);
-  ok(hm.stampBtn&&hm.noTicket&&!hm.hero,'도장 카드에는 도장 찍기 버튼만 있고 구입권 사용하기는 보이지 않음');
-  ok(hm.sheet&&hm.closed,'도장 동그라미를 누르면 구입권 시트(사용하기)가 열리고 닫힘');
+  ok(hm.stampBtn&&hm.noTicket&&!hm.hero,'도장 카드에는 도장 찍기 버튼만 있고 보상 사용하기는 보이지 않음');
+  ok(hm.sheet&&hm.closed,'도장 동그라미를 누르면 보상 시트(사용하기)가 열리고 닫힘');
 
   console.log('\n[7f] 일정·수행평가 화면 A안 스타일');
   const st=await page.evaluate(async()=>{const r={};document.documentElement.setAttribute('data-theme','dark');

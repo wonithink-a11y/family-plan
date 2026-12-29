@@ -39,6 +39,7 @@
 | `말하는 도우미` | 기상청 날씨, 아침 브리핑, TTS, 음성 입력, 수행평가 말로 등록 (`fetchWeather`, `asBriefing`, `asSpeak`, `asParse`) |
 | `가족 구성원(아빠·엄마·딸)` | `MB_DEF`, 구성원별 목소리, 3칸 벽화면 |
 | `루미 1단계` / `2단계` / `3단계` | 대화·도구 호출 / Gemini Live / 호출어·푸시 |
+| `학교 시간표·급식` | `neis`(나이스 요청), `sch*`, 우리집 띠 `schStrip`. **열쇠 없이는 한 번에 앞 5줄만 오고 `pIndex`도 안 들으므로** '월~금 × 한 교시'로 나눠 묻는다 |
 | `방학 시간표 · 아침 라디오` | `plan*`(시간표), `rd*`/`R`(라디오), `radioCmd`(말 알아듣기), `rdLink`(`?done=`·`?radio=`) |
 | `가족코드 Firebase 백업/복원` | 삼성 One UI의 localStorage 삭제 대응 |
 | `메인 렌더` (`render`, `setTab`, `subSeg`) | 5탭(우리집·일정·수행평가·가이드·설정) 전환, 일정(달력/목록)·수행평가(목록/통계) 하위 전환, 가로 태블릿 왼쪽 메뉴 |
@@ -47,11 +48,11 @@
 상태는 전역 `S` 하나로 관리하고 `setState` → `render` 로 다시 그린다. 도장 +1과 구입권 발급은 `db.runTransaction`(`applyStamp`) 안에서만 처리한다.
 
 ### Firestore 컬렉션 (`families/{코드}/` 아래)
-`items`(수행평가), `events`(일정), `meta/reward`, `meta/routine`, `meta/members`, `meta/plan`(방학 시간표), `meta/radio`(다음에 들을 자리), `routine/{날짜}`, `routine/plan-{날짜}`(시간표·라디오 하루 기록), `stamps`, `coupons`, `preps`, `devices`(푸시 켤 때만).
+`items`(수행평가), `events`(일정), `meta/reward`, `meta/routine`, `meta/members`, `meta/plan`(방학 시간표), `meta/radio`(다음에 들을 자리), `meta/school`(고른 학교·학년·반), `routine/{날짜}`, `routine/plan-{날짜}`(시간표·라디오 하루 기록), `stamps`, `coupons`, `preps`, `devices`(푸시 켤 때만).
 새 컬렉션을 추가하면 Firestore 규칙 허용이 필요하다. **규칙은 허남원님이 직접 고치므로** 컬렉션을 추가한 작업은 결과에 "규칙 추가 필요"를 반드시 적는다.
 
 ## 지켜야 할 규칙 (과거에 실제로 사고가 난 것들)
-1. **`sw.js`의 `CACHE_NAME`을 올린다.** 화면이 바뀌는 변경은 캐시 이름을 올려야 설치된 앱에 반영된다. 지금 `family-plan-v40`.
+1. **`sw.js`의 `CACHE_NAME`을 올린다.** 화면이 바뀌는 변경은 캐시 이름을 올려야 설치된 앱에 반영된다. 지금 `family-plan-v41`.
 2. **날짜는 `toISOString()`으로 만들지 않는다.** UTC로 바뀌어 한국에서 하루 일찍 표시된다. 로컬 연·월·일을 직접 꺼내 쓴다.
 3. **`KR_HOL`(공휴일 2025–2031)과 `EVT_CATS` 상수를 지우지 않는다.** 통계 화면을 리팩터링하다 지워서 흰 화면이 난 적이 있다.
 4. **중요한 기록은 localStorage에만 두지 않는다.** 삼성 One UI의 기기 관리가 Chrome 저장소를 주기적으로 지운다. 도장·루틴·구성원은 Firestore, 가족 코드는 Firestore 백업/복원 경로를 쓴다.
@@ -86,6 +87,7 @@ node dev/members-test.js   # 가족별 3칸·구성원별 목소리
 node dev/ask-test.js       # 입력·확인·토스트·목록 시트, 폼 검증, 화면 이모지 검사
 node dev/shop-test.js      # 구입권 종류 고르기·편집
 node dev/radio-test.js     # 방학 시간표·아침 라디오(듣기→문제→완료, 말 알아듣기, 주소 신호)
+node dev/school-test.js    # 방학 시간표 칸·학교 시간표·급식(가짜 나이스 응답)
 node functions/test.js     # 푸시 서버 로직
 ```
 - 기능을 바꾸면 관련 테스트를 돌리고, 새 동작에는 테스트를 추가한다.

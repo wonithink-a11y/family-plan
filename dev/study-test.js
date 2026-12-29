@@ -1,0 +1,80 @@
+// 자녀 플래너(공부 추가·완료·복습·시험 나누기·이번 주·루미·백업) 테스트: PLAYWRIGHT_PATH=... node dev/study-test.js  (가짜 Firestore, 외부 연결 없음)
+const fs=require('fs'),path=require('path');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH||'playwright');
+const root=path.join(__dirname,'..'), tmp=path.join(root,'.tmp'); fs.mkdirSync(tmp,{recursive:true});
+let html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/<script src="https:\/\/www\.gstatic\.com\/firebasejs\/[^"]+"><\/script>/g,'');
+html=html.replace('<style>','<script>'+fs.readFileSync(path.join(__dirname,'firestore-stub.js'),'utf8')+'</script>\n<style>');
+fs.writeFileSync(path.join(tmp,'index_study.html'),html);
+let fails=0; const errs=[], ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox','--allow-file-access-from-files']});
+  const ctx=await browser.newContext({viewport:{width:1138,height:712}});
+  await ctx.addInitScript(()=>{localStorage.setItem('fc','TEST');window.fetch=()=>Promise.resolve(new Response('{}',{status:500}));});
+  const page=await ctx.newPage(); page.on('pageerror',e=>errs.push(e.message)); page.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
+  await page.clock.setFixedTime(new Date(2027,0,6,16,0));   // 수요일, 달이 바뀌는 계획도 보이는 날짜
+  await page.goto('file://'+path.join(tmp,'index_study.html')); await page.waitForTimeout(800);
+  const ev=(f,a)=>page.evaluate(f,a), W=ms=>page.waitForTimeout(ms||150), save=async()=>{await page.click('.save-btn');await W(450);};
+  await ev(()=>{S.showBanner=false;render();});
+
+  console.log('\n[1] 공부 추가·마침·고치기');
+  await page.click('.nav-btn:has-text("공부")'); await W();
+  ok(await ev(()=>S.lsSub)==='study'&&/할 공부를 넣어/.test(await page.innerText('.st-list')),'공부 탭의 첫 화면은 플래너, 빈 상태 안내');
+  await page.click('.st-day .pl-go.pri'); await W(); await page.click('.save-btn'); await W();
+  ok(/무엇을 공부할지/.test(await page.innerText('.sheet')),'내용이 비면 저장하지 않고 안내');
+  await page.selectOption('#sf-s','영어'); await page.fill('#sf-t','단어 20개'); await page.click('.sheet .pl-fs button:has-text("3일·7일 뒤")'); await save();
+  let r=await ev(()=>stAll().map(t=>[t.d,t.s,t.t,t.m,t.k].join('|')).sort());
+  ok(r.join()==='2027-01-06|영어|단어 20개|30|study,2027-01-09|영어|단어 20개 복습|15|review,2027-01-13|영어|단어 20개 복습|15|review','복습이 3일·7일 뒤에 저절로 들어감(PIN 없이) '+r.length);
+  ok(await ev(()=>Object.keys(window.__store).filter(k=>/routine\/study-/.test(k)).join())==='families/TEST/routine/study-2027-01','달마다 문서 하나(새 컬렉션 없음)');
+  await page.click('.st-row .pl-ck'); await W(); ok(await ev(()=>!!stOn(todayStr())[0].done)&&/1\/1/.test(await page.innerText('.st-day .sec-h'))&&/30분/.test(await page.innerText('.st-sum')),'체크하면 마침, 이번 주 시간에 더해짐');
+  await page.click('.st-row .pl-ck'); await W(); ok(await ev(()=>!stOn(todayStr())[0].done),'다시 누르면 취소');
+  await page.click('.st-tx'); await W(); await page.fill('#sf-d','2027-02-01'); await page.fill('#sf-t','단어 40개'); await save();
+  ok(await ev(()=>stAll().length===3&&stOn('2027-02-01')[0].t==='단어 40개'&&!stOn('2027-01-06').length&&S.stDay==='2027-02-01'),'다른 달로 옮겨도 하나만 남고 그날이 보임');
+  await page.click('.st-tx'); await W(); await ev(()=>{window.__askAnswer=[true];}); await page.click('.sheet button:has-text("지우기")'); await W(450); ok(await ev(()=>stAll().length)===2,'지우기');
+
+  console.log('\n[2] 시험 범위를 날짜별로 나누기');
+  await ev(()=>{setTab('study');stWrite(stAll().map(t=>[t,true]));}); await W(); await page.click('.st-ex .pl-go'); await W();
+  await page.click('.save-btn'); await W(); ok(/시험 이름을/.test(await page.innerText('.sheet'))&&/석 달 안/.test(await page.innerText('.sheet')),'이름·날짜가 없으면 안내');
+  await page.fill('#xf-n','중간고사'); await page.fill('#xf-d','2027-02-03'); await page.fill('#xu-0','1단원, 2단원, 3단원'); await page.fill('#xu-1','1단원, 2단원, 3단원, 4단원'); await page.fill('#xd-2','2027-02-04'); await save();
+  r=await ev(()=>{const l=stAll(),g=k=>l.filter(t=>t.k===k),n={};l.forEach(t=>n[t.d]=(n[t.d]||0)+1);return{s:g('study').length,r:g('review').length,f:g('final').length,max:Math.max(...Object.values(n)),out:l.filter(t=>t.d<'2027-01-06'||t.d>=(t.s==='영어'?'2027-02-04':'2027-02-03')).length,order:g('study').filter(t=>t.s==='수학').sort((a,b)=>a.d.localeCompare(b.d)).map(t=>t.u).join(),rv:g('review').every(t=>l.some(s=>s.k==='study'&&s.s===t.s&&s.u===t.u&&addDays(s.d,3)<=t.d)),fin:g('final').every(t=>l.every(s=>s.s!==t.s||s.d<=t.d)),x:S.exams.length};});
+  ok(r.s===8&&r.f===3&&r.r>=7&&!r.out&&r.x===1,'단원 8개·과목별 전체 복습 3개, 모두 오늘부터 시험 전날까지 '+JSON.stringify(r)); ok(r.max<=3,'하루에 몰리지 않음(최대 '+r.max+'개)'); ok(r.order==='1단원,2단원,3단원,4단원'&&r.rv&&r.fin,'단원 순서대로, 복습은 사흘 뒤, 전체 복습은 맨 뒤');
+  ok(/중간고사/.test(await page.innerText('.st-ex'))&&/수학/.test(await page.innerText('.st-ex')),'시험 칸에 과목별 진도');
+  await page.click('.st-row .pl-ck'); await W(); const dn=await ev(()=>stAll().filter(t=>t.done).map(t=>t.id+t.u).join());
+  await page.click('.st-eh .sec-btn'); await W(); await page.fill('#xf-d','2027-01-20'); await page.fill('#xd-2',''); await page.click('#pf-days button:has-text("일")'); await save();
+  r=await ev(()=>{const l=stAll();return{dn:l.filter(t=>t.done).map(t=>t.id+t.u).join(),dup:new Set(l.map(t=>t.s+t.u+t.k)).size===l.length,sun:l.some(t=>!t.done&&new Date(t.d+'T00:00').getDay()===0),late:l.some(t=>t.d>='2027-01-20'),s:l.filter(t=>t.k==='study').length};});
+  ok(r.dn===dn&&r.dup&&!r.sun&&!r.late&&r.s===8,'시험을 고치면 마친 것은 두고 남은 것만 다시 나눔(쉬는 요일 제외) '+JSON.stringify(r));
+  ok(await ev(()=>{const x={id:'t',d:'2027-01-07',m:30,rv:true,days:[0],subs:[{s:'수학',d:'',u:['가','나','다']}]};const l=stSpread(x,todayStr(),[]);return l.length>=4&&l.every(t=>t.d==='2027-01-06');}),'시험이 내일이어도 빠지는 단원이 없음');
+
+  console.log('\n[3] 밀린 공부·이어서 한 날·이번 주');
+  await ev(()=>{const D=n=>addDays(todayStr(),n),d=(n,o)=>[{...stNew({d:D(n),s:'국어',t:'독서'}),...o}];stWrite([d(-1,{done:1}),d(-3,{done:1}),d(-3,{}),d(-5,{}),d(-6,{done:1})]);}); await W();
+  ok(await ev(()=>stStreak())===3,'계획이 없던 날은 건너뛰고 이어서 셈'); ok(/2개가 남아/.test(await page.innerText('.st-late')),'지난 공부 안내'); await page.click('.st-late button'); await W(); ok(await ev(()=>!stLate().length&&stOn(todayStr()).filter(t=>t.t==='독서').length===2),'오늘로 옮기기(지난달 것도)');
+  await page.click('.st-b:nth-child(5)'); await W(); ok(await ev(()=>S.stDay)==='2027-01-08'&&/금요일/.test(await page.innerText('.st-day .sec-t')),'막대를 누르면 그날 계획'); await page.click('[aria-label="다음 주"]'); await W(); ok(await ev(()=>S.stDay)==='2027-01-15','다음 주로');
+
+  console.log('\n[4] 우리집·일정·브리핑');
+  r=await ev(()=>{setTab('stamp');const t=todoToday();return{rows:t.rows.filter(x=>x.s==='공부').length,txt:document.querySelector('.td-row button.td-t').textContent,kid:mbEvents('kid',20).some(e=>e.title==='중간고사 국어·수학·영어'),on:asEventsOn('2027-01-20').some(e=>e.id==='exam')};});
+  ok(r.rows===1&&/외 \d+개/.test(r.txt)&&r.kid&&r.on,'오늘 할 일에 공부 한 줄, 시험 날은 딸 일정에 저절로 '+r.txt);
+  const n0=await ev(()=>stOn(todayStr()).filter(t=>!t.done).length); await page.click('.td-row:has(button.td-t) .pl-ck'); await W(); ok(await ev(()=>stOn(todayStr()).filter(t=>!t.done).length)===n0-1,'우리집에서 바로 마침'); await page.click('.td-row button.td-t'); await W(); ok(await ev(()=>S.tab+S.lsSub)==='liststudy','누르면 플래너로');
+  await ev(()=>{setTab('cal');}); await W(); ok(await ev(()=>[...document.querySelectorAll('.cal-holi-chip')].some(e=>e.textContent==='시험')),'달력에도 시험 표시');
+
+  console.log('\n[5] 루미');
+  const L=q=>ev(q=>asLocal(q),q); let a=await L('오늘 공부 뭐야'); ok(/오늘 할 공부는/.test(a),a); a=await L('시험 언제야'); ok(/중간고사는 .*1월 20일.*14일 남/.test(a),a); a=await L('수학 시험 범위 알려줘'); ok(/수학 1단원, 2단원, 3단원, 4단원/.test(a),a);
+  a=await L('내일 과학 3단원 문제 풀기 1시간 공부 계획에 넣어 줘'); r=await ev(()=>A.pending&&A.pending.payload); ok(r&&r.subject==='과학'&&r.text==='3단원 문제 풀기'&&r.minutes===60&&r.date==='2027-01-07'&&!(await ev(()=>stOn('2027-01-07').some(t=>t.s==='과학'))),'말로 넣기는 확인을 기다림: '+a);
+  await ev(()=>asConfirmPending(true)); await W(); ok(await ev(()=>stOn('2027-01-07').some(t=>t.s==='과학'&&t.m===60)),'확인하면 저장');
+  a=await L('국어 공부 다 했어'); await ev(()=>asConfirmPending(true)); await W(); ok(await ev(()=>stOn(todayStr()).filter(t=>t.s==='국어').every(t=>t.done)),'말로 마침 표시: '+a);
+  ok(await L('이차방정식 공부하는 방법 알려줘')===null&&await L('공부하기 싫어')===null,'공부 고민·질문은 건드리지 않음');
+  a=await L('딸 매주 화요일 오후 5시 영어 학원 등록해 줘'); r=await ev(()=>A.pending.payload); ok(r.repeat==='weekly'&&r.title==='영어 학원'&&r.time==='17:00'&&r.date==='2027-01-12','매주 일정도 말로: '+a); await ev(()=>asConfirmPending(true)); await W(); ok(/영어 학원/.test(await L('딸 1월 26일 일정 알려줘')),'다음 회차에도 나옴');
+  await ev(()=>asSetCfg({lumiMode:'readonly'})); ok(await L('내일 과학 공부 넣어 줘')===null,'조회 전용이면 넣지 않음'); await ev(()=>asSetCfg({lumiMode:'full'}));
+
+  console.log('\n[6] 백업에서 되살리기');
+  r=await ev(async()=>{const c=JSON.parse(JSON.stringify(await bkRead())), n=stAll().length, lost=stOn(todayStr()).slice(0,2), x=S.exams[0]; await stWrite(lost.map(t=>[t,true]),del=>({[x.id]:del})); await stWrite([[stNew({d:todayStr(),s:'도덕',t:'새로 넣은 것'})]]); await new Promise(r=>setTimeout(r,50)); const mid=stAll().length; await bkRestore(c,'fill'); await new Promise(r=>setTimeout(r,50)); const f=stAll().length; await bkRestore(c,'over'); await new Promise(r=>setTimeout(r,50)); return{n,mid,f,o:stAll().length,ex:S.exams.length,keep:stAll().some(t=>t.s==='도덕')};});
+  ok(r.mid===r.n-1&&r.f===r.n+1&&r.o===r.n+1&&r.ex===1&&r.keep,'지워진 공부·시험만 채우고 새로 넣은 것은 남음 '+JSON.stringify(r));
+
+  console.log('\n[7] 화면 (가짜 서버 기준 캡처)');
+  for(const [w,h,th] of [[1138,712,'dark'],[1138,712,'light'],[1280,800,'dark'],[390,844,'dark'],[390,844,'light']]){
+    await page.setViewportSize({width:w,height:h}); await ev(t=>{S.theme=t;applyPrefs();setTab('study');},th); await W(300);
+    const m=await ev(()=>{const s=document.querySelector('.screen');return{x:s.scrollWidth-s.clientWidth,small:[...document.querySelectorAll('.st-cols button')].filter(b=>b.getBoundingClientRect().height<43.5||b.getBoundingClientRect().width<40).length,cut:[...document.querySelectorAll('.st-cols .sec *')].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').length,fold:Math.round(document.querySelector('.st-week').getBoundingClientRect().bottom)};});
+    ok(m.x<=0&&!m.small&&!m.cut,`${w}×${h} ${th} 넘침·작은 단추 없음 `+JSON.stringify(m)); await page.screenshot({path:path.join(tmp,`study_${w}_${th}.png`)});
+    await ev(()=>stExam(S.exams[0].id)); await W(400); ok(await ev(()=>{const b=document.querySelector('.overlay .sheet');return b.scrollWidth<=b.clientWidth+1;}),'시험 시트가 옆으로 넘치지 않음'); await page.screenshot({path:path.join(tmp,`study_sheet_${w}_${th}.png`)}); await ev(()=>closeOverlay()); await W(400);
+  }
+  console.log(errs.length?'\n페이지 오류:\n  '+errs.join('\n  '):'\n페이지 오류: 없음'); await browser.close();
+  console.log(fails||errs.length?'\n실패 있음':'\n모든 검사 통과'); process.exit(fails||errs.length?1:0);
+})().catch(e=>{console.error(e);process.exit(1);});

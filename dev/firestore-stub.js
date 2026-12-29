@@ -20,8 +20,9 @@
   Object.assign(store,JSON.parse(JSON.stringify(seed)));
   const fire=()=>listeners.slice().forEach(l=>l());
   const snapDocs=prefix=>Object.keys(store).filter(k=>k.startsWith(prefix+'/')&&!k.slice(prefix.length+1).includes('/')).map(k=>({id:k.split('/').pop(),data:()=>JSON.parse(JSON.stringify(store[k]))}));
+  const DEL={__del:1}, plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v), deep=(a,b)=>{const r=Object.assign({},plain(a)?a:{});for(const k in b){if(b[k]===DEL)delete r[k];else r[k]=plain(b[k])?deep(r[k],b[k]):b[k];}return r;};   // 실제 서버처럼 안쪽까지 합친다
   const mkDoc=path=>({path,collection:c=>mkCol(path+'/'+c),
-    set:async(d,o)=>{store[path]=o&&o.merge?Object.assign({},store[path],d):d;fire();},
+    set:async(d,o)=>{store[path]=o&&o.merge?deep(store[path],d):d;fire();},
     update:async d=>{store[path]=Object.assign({},store[path],d);fire();},
     delete:async()=>{delete store[path];fire();},
     get:async()=>({exists:store[path]!==undefined,data:()=>store[path]&&JSON.parse(JSON.stringify(store[path]))}),
@@ -31,6 +32,6 @@
     get:async()=>({docs:snapDocs(path)})};return q;};
   const db={collection:c=>mkCol(c),batch:()=>{const w=[];return{set:(r,d,o)=>w.push(()=>r.set(d,o)),delete:r=>w.push(()=>r.delete()),commit:async()=>{if(window.__batchFail)throw new Error('offline');window.__batches=(window.__batches||0)+1;for(const f of w)await f();}};},enablePersistence:()=>Promise.resolve(),
     runTransaction:async fn=>{const w=[];const tx={get:async ref=>({exists:store[ref.path]!==undefined,data:()=>store[ref.path]}),set:(ref,d,o)=>w.push([ref,d,o]),update:(ref,d)=>w.push([ref,d,{merge:true}])};await fn(tx);for(const [ref,d,o] of w)await ref.set(d,o);}};
-  window.firebase={initializeApp(){},firestore:()=>db,auth:()=>({signInAnonymously:()=>Promise.resolve({})})};
+  window.firebase={initializeApp(){},firestore:Object.assign(()=>db,{FieldValue:{delete:()=>DEL}}),auth:()=>({signInAnonymously:()=>Promise.resolve({})})};
   window.__store=store;
 })();

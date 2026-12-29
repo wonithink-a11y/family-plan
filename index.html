@@ -3941,27 +3941,25 @@ ${wk?planGrid([1,2,3,4,5,6,0],ed):ed?planGrid([dow],true):rows.length?rows.map(r
   return`<header><div class="hd-row"><div><div class="hd-sub">${uiIco('cal',15)} ${has?fmt(p.from)+' ~ '+fmt(p.to):'하루 계획'}</div><div class="hd-title">방학 시간표</div></div><div class="hd-right">${syncBadge()}</div></div></header>
 <div class="screen">${planSegBar()}${wk?`<div class="sec">${list}</div>`:`<div class="pl-cols"><div class="sec">${list}</div>${radioCard()}</div>`}</div>`;
 }
-/* 편집: 부모 PIN 뒤에만 */
-async function planEdit(){if(await parentAuth())setState({planEdit:true});}
+/* 편집: 딸이 직접 적으므로 PIN을 묻지 않는다(허남원님 결정 2026-12-29). 학교 고르기와 라디오 열쇠는 PIN 유지 */
+function planEdit(){setState({planEdit:true});}
 async function planWrite(fn){
   try{await db.runTransaction(async tx=>{const s=await tx.get(planRef()), p=Object.assign({from:'',to:'',rows:[]},s.exists?s.data():{}); tx.set(planRef(),fn({...p,rows:(p.rows||[]).slice()}));}); return true;}
   catch(e){notify('시간표를 저장하지 못했어요. 인터넷 연결을 확인해 주세요.\n'+(e.code||e.message),{kind:'error'});return false;}
 }
 async function planCreate(blank){
-  if(!await parentAuth())return;
   const now=new Date(), y=now.getFullYear()+(now.getMonth()>=8?1:0), summer=now.getMonth()>=4&&now.getMonth()<8;   // 겨울방학은 2월 말, 여름방학은 8월 중순까지를 기본으로
   const to=summer?y+'-08-15':asYmd(new Date(y,2,0)), from=todayStr();
   S.planNew=blank?[]:PLAN_SAMPLE.map(([s,e,text,days,go])=>({id:newId(),s,e,text,days,go:go||''}));
   S.pf={kind:'period',from,to:to<from?asYmd(asAddDays(now,30)):to}; setState({overlay:'plan'});
 }
-async function planPeriod(){if(!await parentAuth())return; S.planNew=null; S.pf={kind:'period',from:S.plan.from,to:S.plan.to}; setState({overlay:'plan'});}
+async function planPeriod(){S.planNew=null; S.pf={kind:'period',from:S.plan.from,to:S.plan.to}; setState({overlay:'plan'});}
 async function planForm(id,d,s){
-  if(!await parentAuth())return;
   const r=S.plan.rows.find(x=>x.id===id), dow=S.planDow==null?new Date().getDay():S.planDow;
   S.pf=r?{kind:'row',...r,days:(r.days||PLAN_ALL).slice()}:s?{kind:'row',id:'',s,e:s>='23'?'23:59':asPad(+s.slice(0,2)+1)+s.slice(2),text:'',go:'',days:[d]}:{kind:'row',id:'',s:'',e:'',text:'',go:'',days:PLAN_WD.includes(dow)?PLAN_WD.slice():[0,6]}; setState({overlay:'plan'});
 }
 async function planDel(id){
-  if(!await parentAuth())return; const r=S.plan.rows.find(x=>x.id===id); if(!r)return;
+  const r=S.plan.rows.find(x=>x.id===id); if(!r)return;
   if(!await askConfirm({title:'이 칸을 지울까요?',desc:r.s+' '+r.text+'\n표시된 모든 요일에서 지워져요.',ok:'지우기',danger:true}))return;
   if(await planWrite(p=>({...p,rows:p.rows.filter(x=>x.id!==id)}))){if(S.overlay==='plan')closeOverlay();else render();}
 }
@@ -5147,7 +5145,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.32';
+const APP_VER='v4.33';
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

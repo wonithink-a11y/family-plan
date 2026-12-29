@@ -34,6 +34,7 @@ const SCH={office:'B10',code:'1234567',name:'시험중학교',kind:'중학교',g
 
   console.log('\n[1] 방학 시간표 칸');
   let {ctx,page,ev,run,strip}=await open('2026-12-29T10:00:00',null,{school:false});
+  await ev(()=>{_pinUntil=0;window.__pin=0;const f=parentAuth;parentAuth=async()=>{window.__pin++;return false;};window.__pinBack=()=>{parentAuth=f;};});   // PIN을 물으면 막히게 해 둔다
   ok(/사자성어/.test(await strip()),'학교도 시간표도 없으면 띠는 예전 그대로');
   await ev(()=>openPlan()); await page.click('text=빈 칸에 적기'); await run(); await ev(()=>planSave()); await run();
   ok(await ev(()=>S.plan.rows.length===0&&!!S.planEdit&&document.querySelectorAll('button.tg-c').length===7*14),'빈 칸으로 시작: 7일 × 14시간 칸이 바로 나옴');
@@ -43,7 +44,9 @@ const SCH={office:'B10',code:'1234567',name:'시험중학교',kind:'중학교',g
   let p=await store(ev,'meta/plan'); ok(p.rows.length===1&&p.rows[0].days.join()==='1,2,3,4,5'&&p.rows[0].text==='피아노','평일 모두로 저장');
   ok(await ev(()=>document.querySelectorAll('button.tg-i').length===5&&document.querySelectorAll('.tg-c.cont').length===5&&!!document.querySelector('[aria-label="월요일 16:30에 적기"]')),'두 시간 반짜리: 다음 칸은 이어서, 남은 반 시간은 16:30부터 적기');
   await page.click('button.tg-i'); await run(); await page.click('text=이 칸 지우기'); await run(); await run(); ok((await store(ev,'meta/plan')).rows.length===0&&await ev(()=>S.overlay===null),'시트에서 지우기');
-  await page.click('[aria-label="월요일 21:00에 적기"]'); await run(); await page.fill('#pf-text','일기'); await ev(()=>planSave()); await run(); await page.click('text=고치기 끝내기'); await page.click('text=한 주 보기'); ok(await ev(()=>!document.querySelector('button.tg-c,button.tg-i')&&document.querySelectorAll('.tg-i').length===1),'한 주 보기는 읽기만'); await ctx.close();
+  await page.click('[aria-label="월요일 21:00에 적기"]'); await run(); await page.fill('#pf-text','일기'); await ev(()=>planSave()); await run(); await page.click('text=고치기 끝내기'); await page.click('text=한 주 보기'); ok(await ev(()=>!document.querySelector('button.tg-c,button.tg-i')&&document.querySelectorAll('.tg-i').length===1),'한 주 보기는 읽기만');
+  await page.click('text=시간표 고치기'); await page.click('text=기간'); await run(); ok(await ev(()=>S.pf.kind==='period'&&window.__pin===0),'만들기·적기·지우기·기간까지 PIN을 묻지 않음'); await ev(()=>closeOverlay()); await run();
+  await ev(()=>schPick()); ok(await ev(()=>window.__pin===1&&S.overlay===null),'학교 고르기는 PIN 유지'); await ctx.close();
 
   console.log('\n[2] 학교 고르기');
   ({ctx,page,ev,run,strip}=await open('2026-12-29T08:00:00',null,{school:false})); await ev(()=>openPlan()); await page.click('.pl-seg >> text=학교'); await page.click('.save-btn >> text=학교 고르기'); await run();

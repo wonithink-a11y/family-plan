@@ -494,3 +494,9 @@
 - 루미 답이 나빴던 이유: 첫 모델 `gemini-2.5-flash`가 2026-12-01부터 `gemini-3.5-flash-lite`로 돌려지고, 다음 후보 `gemini-2.0-flash`는 종료됨. 한도(429)면 다음 모델을 시도하지 않고 바로 실패했다.
 - `G_MODELS`: gemini-4-hydrogen → 3.8-flash → 3.6-flash → 3.5-flash-lite(모두 구글 가격표에 무료 등급 있음). `thinkingLevel:'low'`, temperature 제거, functionResponse 에 id. 실제 Gemini 서버로는 확인하지 못했다(가짜 응답 기준).
 - 알아 둘 것(구글 Gemini API 약관): 사용자는 18세 이상이어야 하고, 18세 미만이 쓸 가능성이 있는 앱에 쓰지 말라고 되어 있다. 무료 등급의 문답은 제품 개선에 쓰이고 사람이 볼 수 있다. 허남원님께 알렸다.
+
+## 2026-12-29 반복 일정이 빠지던 문제 · 전체 백업 (v4.47, 캐시 v56)
+- 반복 일정은 규칙 하나만 저장되는데 루미 답·브리핑·우리집·벽걸이가 첫 날짜만 보고 있어서 둘째 회차부터 빠졌다. `mbEvents`(다가오는 일정, 반복은 다음 회차 하나)와 새 `mbRange(mid,from,to)`(기간의 모든 회차)로 나누고 `asEventsOn`·`ddayList`·AI 도구도 `occurrences`를 쓰게 했다.
+- 백업 파일은 수행평가만 담고 있었다. 이제 items·events·preps·stamps·coupons·routine·images와 meta·config 전부를 **서버에서 직접 읽어** 담는다(오프라인이면 파일을 만들지 않고 알림). 라디오 열쇠·PIN 해시·`devices`는 넣지 않는다. 새 컬렉션을 만들면 `BK_COLS`/`BK_DOCS`에도 추가한다.
+- 되살리기: '지워진 것만' / '같은 기록도 백업 내용으로'. 둘 다 지금 있는 기록을 지우지 않고, 전체 백업 파일은 부모 PIN을 묻는다(도장·보상이 들어 있어서). 예전 파일(수행평가만)도 읽는다.
+- 가짜 서버 기준 확인. 실제 Firestore에서의 읽기·쓰기와 태블릿 파일 저장은 실기기 확인 필요(K22·K23).

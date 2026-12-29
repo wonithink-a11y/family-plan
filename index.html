@@ -1619,8 +1619,10 @@ const isOldRoutine=items=>items.length===OLD_ROUTINE.length&&items.every((x,i)=>
 const VAC_ROUTINE=['정한 시간에 일어나기','오늘 할 일 확인','첫 공부 시작하기'];
 /* 방학 기간. 날짜만 보고 방학 ↔ 학기 화면이 저절로 바뀐다. 시간표를 안 만들어도 적용된다.
    앱에서 기간을 고치면 meta/plan.periods 가 먼저고, 고친 적이 없으면 아래 기본값(허남원님이 알려 준 2026학년도 일정)을 쓴다. */
-const VAC_DEF=[{n:'겨울방학',from:'2026-12-31',to:'2027-01-31'},{n:'봄방학',from:'2027-02-13',to:'2027-03-01'}];
-const vacList=()=>{const l=S.plan&&S.plan.periods;return Array.isArray(l)&&l.length?l:VAC_DEF;};
+const VAC_DEF=[{n:'겨울방학',from:'2026-12-30',to:'2027-01-31'},{n:'봄방학',from:'2027-02-13',to:'2027-03-01'}];
+// 방학이 하루 당겨졌다(12/30). 시간표를 만들 때 예전 기본값(12/31~1/31)이 그대로 저장된 가족도 새 날짜로 본다
+const vacFix=v=>v.from==='2026-12-31'&&v.to==='2027-01-31'?{...v,from:'2026-12-30'}:v;
+const vacList=()=>{const l=S.plan&&S.plan.periods;return Array.isArray(l)&&l.length?l.map(vacFix):VAC_DEF;};
 const vacOf=d=>vacList().find(v=>v.from<=d&&d<=v.to)||null;
 const isVac=()=>!!vacOf(todayStr());
 const vacName=v=>v.n||'방학', vacBack=v=>addDays(v.to,1);   // 개학일 = 방학 마지막 날의 다음 날
@@ -5857,7 +5859,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.49', APP_CACHE='family-plan-v58'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.50', APP_CACHE='family-plan-v59'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

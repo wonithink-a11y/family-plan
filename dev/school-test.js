@@ -24,7 +24,7 @@ const SCH={office:'B10',code:'1234567',name:'시험중학교',kind:'중학교',g
         else if(ep==='SchoolSchedule')r=[['20261230','학생회장단선거','해당없음'],['20270101','신정','공휴일'],['20270108','겨울방학','휴업일']].filter(x=>x[0]>=q.AA_FROM_YMD&&x[0]<=q.AA_TO_YMD).map(x=>({AA_YMD:x[0],EVENT_NM:x[1],SBTR_DD_SC_NM:x[2]}));
         r=r.slice(0,5);   // 열쇠가 없으면 쪽 번호와 상관없이 앞 5줄만
         return new Response(JSON.stringify(r.length?{[ep]:[{head:[{list_total_count:r.length},{RESULT:{CODE:'INFO-000'}}]},{row:r}]}:{RESULT:{CODE:'INFO-200',MESSAGE:'해당하는 데이터가 없습니다.'}}));};
-    },{seed:o.school===false?{}:{'families/TEST/meta/school':SCH,...(o.seed||{})}});
+    },{seed:o.school===false?(o.seed||{}):{'families/TEST/meta/school':SCH,...(o.seed||{})}});
     const page=await ctx.newPage(); page.on('pageerror',e=>errs.push(e.message));
     await page.goto('file://'+file+(o.q||'')); await ctx.clock.runFor(1500); await page.waitForTimeout(150);
     const ev=(f,a)=>page.evaluate(f,a); await ev(()=>{_pinUntil=Date.now()+1e10;window.__askAuto=()=>true;});
@@ -49,7 +49,7 @@ const SCH={office:'B10',code:'1234567',name:'시험중학교',kind:'중학교',g
   await ev(()=>schPick()); ok(await ev(()=>window.__pin===1&&S.overlay===null),'학교 고르기는 PIN 유지'); await ctx.close();
 
   console.log('\n[2] 학교 고르기');
-  ({ctx,page,ev,run,strip}=await open('2026-12-29T08:00:00',null,{school:false})); await ev(()=>openPlan()); await page.click('.pl-seg >> text=학교'); await page.click('.save-btn >> text=학교 고르기'); await run();
+  ({ctx,page,ev,run,strip}=await open('2026-12-29T08:00:00',null,{school:false,seed:{'families/TEST/meta/plan':{periods:[{n:'겨울방학',from:'2026-12-31',to:'2027-01-30'}],rows:[]}}})); await ev(()=>openPlan()); await page.click('.pl-seg >> text=학교'); await page.click('.save-btn >> text=학교 고르기'); await run();
   await page.click('.save-btn >> text=찾기'); ok(await ev(()=>!!document.querySelector('.f-err')&&!window.__req.length),'이름이 비면 입력칸 아래 오류');
   await page.fill('#sf-q','없는곳'); await page.click('.save-btn >> text=찾기'); await run(); ok(await ev(()=>/찾는 학교가 없어요/.test(document.querySelector('.sheet').textContent)),'결과 없음 안내');
   await page.selectOption('#sf-area','B10'); await page.fill('#sf-q','시험 중'); await page.press('#sf-q','Enter'); await run(); ok(await ev(()=>window.__req.at(-1).ATPT_OFCDC_SC_CODE==='B10'&&document.querySelectorAll('.sc-res button').length===1),'지역과 이름으로 찾기'); await page.screenshot({path:path.join(tmp,'school_find.png')});
@@ -68,8 +68,8 @@ const SCH={office:'B10',code:'1234567',name:'시험중학교',kind:'중학교',g
   console.log('\n[4] 우리집 띠');
   const st=async(at,o)=>{const x=await open(at,null,o); const r=await x.strip(); await x.ctx.close(); return r;};
   const plan=(f,t)=>({seed:{'families/TEST/meta/plan':{periods:[{from:f,to:t}],rows:[{id:'a',s:'00:00',e:'23:59',text:'방학 숙제',days:[0,1,2,3,4,5,6],go:''}]}}});
-  const [a,b,c,d,e,f,g]=await Promise.all([st('2026-12-29T08:00:00'),st('2026-12-29T11:00:00'),st('2026-12-29T16:00:00'),st('2026-12-31T16:00:00',plan('2027-01-20','2027-02-28')),st('2026-12-29T11:00:00',plan('2026-12-28','2027-02-28')),st('2026-12-29T11:00:00',plan('2027-01-08','2027-02-28')),st('2027-01-20T11:00:00')]);
-  ok(/오늘 시간표진로와 직업 · 사회/.test(a),'아침: 오늘 시간표'); ok(/오늘 점심보리밥, 우거지순대국/.test(b),'점심 전: 오늘 점심'); ok(/내일 시간표체육 · 국어/.test(c),'하교 뒤: 내일 시간표'); ok(/월요일 시간표기술·가정/.test(d),'쉬는 날과 주말을 건너뛰어 월요일 '+d);
+  const [a,b,c,d,e,f,g]=await Promise.all([st('2026-12-29T08:00:00'),st('2026-12-29T11:00:00'),st('2026-12-29T16:00:00',plan('2026-12-31','2027-01-30')),st('2026-12-31T16:00:00',plan('2027-01-20','2027-02-28')),st('2026-12-29T11:00:00',plan('2026-12-28','2027-02-28')),st('2026-12-29T11:00:00',plan('2027-01-08','2027-02-28')),st('2027-01-20T11:00:00')]), c2=await st('2026-12-29T16:00:00');
+  ok(/오늘 시간표진로와 직업 · 사회/.test(a),'아침: 오늘 시간표'); ok(/오늘 점심보리밥, 우거지순대국/.test(b),'점심 전: 오늘 점심'); ok(/내일 시간표체육 · 국어/.test(c),'하교 뒤: 내일 시간표'); ok(!/내일 시간표|체육 · 국어/.test(c2),'방학식 전날에는 내일 수업을 안 보여 줌 '+c2); ok(/월요일 시간표기술·가정/.test(d),'쉬는 날과 주말을 건너뛰어 월요일 '+d);
   ok(/방학 숙제/.test(e)&&!/점심/.test(e),'방학 기간이면 방학 시간표'); ok(/오늘 점심/.test(f),'방학 시작 전이면 학교'); ok(/사자성어/.test(g),'학교 자료가 없으면 라디오 띠');
 
   console.log('\n[4b] 방학 루틴·오늘 할 일');
@@ -91,15 +91,16 @@ const SCH={office:'B10',code:'1234567',name:'시험중학교',kind:'중학교',g
 
   console.log('\n[4c] 방학·개학 자동 전환');
   const look=async at=>{const x=await open(at); await x.ev(()=>planRef().set({from:'2026-12-29',to:'2027-02-28',rows:planSample()})); await x.run(); const r=await x.ev(()=>({vac:isVac(),rt:/방학 아침 루틴/.test(document.querySelector('.home-cols').innerText),td:document.querySelector('.home-cols>:nth-child(2)').innerText,kid:mbEvents('kid',30).filter(e=>e.id==='vac').map(e=>e.from+e.title).join('|'),strip:document.querySelector('.pl-now').textContent})); await x.ctx.close(); return r;};
-  const D=await Promise.all(['2026-12-30T09:00:00','2026-12-31T09:00:00','2027-01-31T19:00:00','2027-02-01T09:00:00','2027-02-12T16:00:00','2027-02-13T09:00:00','2027-03-01T09:00:00','2027-03-02T09:00:00'].map(look));
-  ok(D.map(x=>+x.vac).join('')==='01100110'&&D.every(x=>x.vac===x.rt),'12/30 학기, 12/31~1/31 방학, 2/1~2/12 학기, 2/13~3/1 방학, 3/2 학기 '+D.map(x=>+x.vac).join(''));
-  ok(/12월 31일부터 겨울방학/.test(D[0].td)&&/1월 31일까지 · 2월 1일 개학/.test(D[1].td)&&/3월 1일까지 · 3월 2일 개학/.test(D[5].td),'우리집 안내 한 줄'); ok(D[0].kid==='2026-12-31겨울방학 시작'&&D[3].kid==='2027-02-01개학|2027-02-13봄방학 시작|2027-03-02개학'&&/종일\s*개학/.test(D[3].td),'딸 일정에 방학 시작·개학 '+D[3].kid); ok(!/시간표체육|내일 시간표/.test(D[4].strip),'방학 전날에는 내일 시간표를 안 보여 줌 '+D[4].strip);
+  const D=await Promise.all(['2026-12-29T09:00:00','2026-12-30T09:00:00','2027-01-31T19:00:00','2027-02-01T09:00:00','2027-02-12T16:00:00','2027-02-13T09:00:00','2027-03-01T09:00:00','2027-03-02T09:00:00'].map(look));
+  ok(D.map(x=>+x.vac).join('')==='01100110'&&D.every(x=>x.vac===x.rt),'12/29 학기, 12/30~1/31 방학, 2/1~2/12 학기, 2/13~3/1 방학, 3/2 학기 '+D.map(x=>+x.vac).join(''));
+  ok(/12월 30일부터 겨울방학/.test(D[0].td)&&/1월 31일까지 · 2월 1일 개학/.test(D[1].td)&&/3월 1일까지 · 3월 2일 개학/.test(D[5].td),'우리집 안내 한 줄'); ok(D[0].kid==='2026-12-30겨울방학 시작'&&D[3].kid==='2027-02-01개학|2027-02-13봄방학 시작|2027-03-02개학'&&/종일\s*개학/.test(D[3].td),'딸 일정에 방학 시작·개학 '+D[3].kid); ok(!/시간표체육|내일 시간표/.test(D[4].strip),'방학 전날에는 내일 시간표를 안 보여 줌 '+D[4].strip);
   ({ctx,page,ev,run,strip}=await open('2026-12-29T10:00:00')); await ev(()=>{S.calY=2027;S.calM=1;}); 
   ok(await ev(async()=>asTool('get_today_info',{}).then(r=>r.schoolStatus==='학기 중'&&r.vacations[1].backToSchool==='2027-03-02')),'루미가 개학일을 앎');
   await ev(()=>openPlan()); await page.click('.pl-seg >> text=방학'); await page.click('text=예시로 시작'); await run(); ok(await ev(()=>S.plan.rows.length===16&&S.plan.periods.length===2&&S.overlay===null),'기간을 묻지 않고 바로 만들어짐');
   await page.click('text=시간표 고치기'); await page.click('text=방학 기간'); await run(); await page.waitForTimeout(500); await page.screenshot({path:path.join(tmp,'school_period.png')}); await page.setViewportSize({width:390,height:844}); await page.emulateMedia({colorScheme:'dark'}); await page.waitForTimeout(400); await page.screenshot({path:path.join(tmp,'school_period_390.png')}); ok(await ev(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('.sheet').scrollWidth<=innerWidth),'폰에서 기간 시트가 옆으로 안 넘침'); await page.setViewportSize({width:1138,height:712});
   await page.fill('#vf-1','2027-01-20'); await ev(()=>planSave()); ok(await ev(()=>/겹쳐요/.test(document.querySelector('.sheet').textContent)),'겹치는 기간은 오류'); await page.fill('#vf-1','2027-02-14'); await page.click('text=방학 추가'); await run(); ok(await page.inputValue('#vf-1')==='2027-02-14','추가해도 적은 날짜가 남음'); await page.click('[aria-label="방학 3 빼기"]'); await ev(()=>planSave()); await run();
-  ok((await store(ev,'meta/plan')).periods.map(v=>v.n+v.from).join()==='겨울방학2026-12-31,봄방학2027-02-14','고친 기간 저장');
+  ok((await store(ev,'meta/plan')).periods.map(v=>v.n+v.from).join()==='겨울방학2026-12-30,봄방학2027-02-14','고친 기간 저장');
+  ok(await ev(()=>{const p=S.plan,f=l=>{S.plan={periods:l,rows:[]};return vacList()[0].from;};const r=[f([{n:'겨울방학',from:'2026-12-31',to:'2027-01-31'}]),f([{n:'겨울방학',from:'2026-12-31',to:'2027-01-20'}])];S.plan=p;return r.join();})==='2026-12-30,2026-12-31','예전 기본값이 저장돼 있어도 12/30부터, 직접 고친 날짜는 그대로');
   await Promise.all([['light',1138,712],['dark',390,844]].map(async([th,w,h])=>{const c=await open('2027-02-10T10:00:00',{width:w,height:h}); await c.page.emulateMedia({colorScheme:th}); await c.ev(()=>{setState({tab:'events',evSub:'cal',calYear:2027,calMonth:1,calDate:'2027-02-15'});}); await c.run(); await c.page.screenshot({path:path.join(tmp,`school_cal_${w}.png`)});
     ok(await c.ev(()=>document.querySelectorAll('.cal-cell.vac').length===16&&/개학/.test(document.querySelector('.cal-grid').textContent)&&/방학 시작/.test(document.querySelector('.cal-grid').textContent)&&/봄방학 · 2월 13일 ~ 3월 1일/.test(document.querySelector('.cal-popup').textContent)),'달력에 방학·개학 '+w); await c.ctx.close();}));
   await ev(()=>{S.events.push({id:'m',title:'중학교 개학식',startDate:'2027-02-01'});}); ok(await ev(()=>!mbEvents('kid',60).some(e=>e.id==='vac'&&e.from==='2027-02-01')),'직접 적은 개학 일정이 있으면 겹치지 않음'); await ctx.close();

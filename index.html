@@ -437,8 +437,8 @@ header{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.07);flex-shrink:0;
   .nav-btn{font-size:12px;padding:10px 0 8px}
   .nav-ico{font-size:24px}
   .home-cols{column-count:2;column-gap:20px}
-  .home-cols>*,.home-r>*{break-inside:avoid}
-  .home-r{display:contents}
+  .home-cols>*,.home-r>*,.home-m>*{break-inside:avoid}
+  .home-r,.home-m{display:contents}
   .sec{padding:20px}
   .rt-row{padding:14px 2px}.rt-txt{font-size:16px}.rt-chk{width:28px;height:28px}
   .prep-t,.ticket-t{font-size:15px}
@@ -487,15 +487,14 @@ header.hh,[data-theme=dark] header.hh{display:flex;align-items:flex-end;justify-
 .bf-chip{font-size:13px;font-weight:500;color:#2E3A78;background:rgba(91,127,255,.1);border-radius:16px;padding:6px 12px}
 .bf-chip.rain{color:#fff;background:#3B55C8;font-weight:700}
 .lm-card{display:flex;align-items:center;gap:14px}
-.wd-body{display:flex;flex-direction:column;gap:12px;margin-top:10px}
-.wd-hs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.wd-h{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:rgba(127,135,170,.10)}
-.wd-h b{font-size:32px;font-weight:500;line-height:1.2;color:var(--text)}
-.wd-h span{font-size:13px;font-weight:500;color:var(--wd-sub)}
-.wd-is{display:flex;flex-direction:column;gap:8px}
-.wd-i>div{display:flex;align-items:baseline;gap:8px}
-.wd-i b{font-size:15px;font-weight:700;color:var(--text)}.wd-i small{font-size:13px;color:var(--wd-sub)}
-.wd-i p{margin:1px 0 0;font-size:13px;line-height:1.4;color:var(--wd-sub)}
+.wd-hs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.wd-h{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border-radius:14px;background:rgba(127,135,170,.10);white-space:nowrap}
+.wd-h b{font-size:48px;font-weight:500;line-height:1.15;color:var(--text)}
+.wd-h span{font-size:17px;font-weight:500;color:var(--wd-sub)}
+.wd-is{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.wd-i>div{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.wd-i b{font-size:16px;font-weight:700;color:var(--text)}.wd-i small{font-size:14px;color:var(--wd-sub)}
+.wd-i p,.wd-load{margin:1px 0 0;font-size:14px;line-height:1.4;color:var(--wd-sub)}
 .orb{position:relative;width:92px;height:92px;flex-shrink:0;border-radius:50%;border:0;padding:0;background:none}
 .orb::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(107,143,175,.5)}
 .orb::after{content:"";position:absolute;inset:11px;border-radius:50%;border:1px solid rgba(107,143,175,.7)}
@@ -596,17 +595,19 @@ header,[data-theme=dark] header{background:transparent;box-shadow:none}
   .home-fit .sec::-webkit-scrollbar{display:none}
   .home-fit .sec{padding:12px 16px;border-radius:24px;display:flex;flex-direction:column}
   .home-fit .lm-card{flex-direction:row;gap:18px;padding:12px 18px}
-  .home-fit .orb{width:112px;height:112px}.home-fit .orb::after{inset:12px}.home-fit .orb-core{inset:25px}.home-fit .orb-core svg{width:58%;height:auto}
+  .home-fit .orb{width:88px;height:88px}.home-fit .orb::after{inset:9px}.home-fit .orb-core{inset:20px}.home-fit .orb-core svg{width:58%;height:auto}
   .home-fit .lm-t{font-size:18px}.home-fit .lm-s{font-size:14px;margin-top:2px}.home-fit .lm-act{margin-top:10px}
   header.hh{padding:10px 22px 4px}
   .home-fit .sec-h{margin-bottom:6px}
   .home-fit .note{margin-top:4px;font-size:10px;line-height:1.4}
   .home-fit .wx-hr{padding:4px 0}.home-fit .wx-hrs{margin-top:6px}.home-fit .bf-tips{margin-top:8px}
   .home-fit .home-cols>:nth-child(1){grid-column:1;grid-row:1}          /* 날씨·브리핑 */
-  .home-fit .home-cols>:nth-child(3){grid-column:1;grid-row:2 / span 2} /* 루미: 아래 끝까지 길게 */
-  .home-fit .home-cols>.wd-card{grid-column:2;grid-row:3}               /* 오늘의 한자·사자성어: 오늘 할 일 아래 */
-  .home-fit .wd-body{gap:8px;margin-top:6px}.home-fit .wd-h{gap:0;padding:4px}.home-fit .wd-h b{font-size:26px}.home-fit .wd-is{gap:4px}
-  .home-fit .home-cols>:nth-child(2){grid-column:2;grid-row:1 / span 2} /* 오늘 할 일·준비물 */
+  .home-fit .home-cols>.wd-hc{grid-column:1;grid-row:2}                /* 오늘의 한자: 날씨와 루미 사이 */
+  .home-fit .home-cols>:nth-child(3){grid-column:1;grid-row:3}          /* 루미 */
+  .home-fit .wd-hs{flex:1;min-height:0;margin-top:6px}.home-fit .wd-h{gap:0;padding:2px 4px}.home-fit .wd-h b{font-size:44px;line-height:1.05}.home-fit .wd-h span{line-height:1.25}
+  .home-fit .wd-is{gap:5px;margin-top:6px}.home-fit .wd-i p{margin:0;line-height:1.35}
+  .home-fit .home-m{grid-column:2;grid-row:1 / span 3;display:flex;flex-direction:column;gap:10px} /* 오늘 할 일·준비물 → 사자성어 */
+  .home-fit .home-m>*{margin:0!important}.home-fit .home-m>:first-child{flex:1 1 0;min-height:200px}.home-fit .home-m>.wd-ic{flex:0 1 auto;min-height:0}
   .home-fit .home-r{grid-column:3;grid-row:1 / span 3;display:flex;flex-direction:column;gap:10px} /* 수행평가 → 루틴 → 도장. 날씨 칸 높이에 끌려가지 않게 따로 묶는다 */
   .home-fit .home-r>*{margin:0!important;flex:none}.home-fit .home-r>:first-child{flex:1 1 0;min-height:0}
   .home-fit .st-card .sec-h{flex-wrap:nowrap;gap:8px}.home-fit .st-card .sec-t,.home-fit .st-card .sec-pill{white-space:nowrap}.home-fit .st-card .st-btn{padding:0 14px}
@@ -807,6 +808,18 @@ header,[data-theme=dark] header{background:transparent;box-shadow:none}
 @media (min-width:1100px){
   .w-lanes{flex:1;min-height:0;grid-template-columns:1fr 1fr 1.9fr}
   .w-kid-in{grid-template-columns:1fr 1fr}
+}
+.w-wd{--text:#EEF1FF;--wd-sub:#C9D2FF}   /* 벽걸이는 테마와 상관없이 어두운 바탕 */
+.w-wd .wd-hs{margin-top:0}
+.w-wd .wd-h{flex-direction:row;gap:12px;padding:2px 6px;background:rgba(255,255,255,.07)}
+.w-wd .wd-h b{font-size:48px}.w-wd .wd-h span{font-size:21px}
+.w-wd .wd-i b{font-size:18px}.w-wd .wd-i small{font-size:16px}.w-wd .wd-i p{font-size:16px}
+@media (min-width:1100px){
+  .w-lanes{grid-template-rows:minmax(0,1fr) auto}
+  .w-lanes>.w-kid{grid-column:3;grid-row:1 / span 2}.w-lanes>.w-wd{grid-column:1 / span 2;grid-row:2;padding:12px 20px}
+  .w-lanes>.w-lane:not(.w-kid){padding-top:10px;padding-bottom:6px}.w-lanes>.w-lane:not(.w-kid) .w-dd{padding:3px 0}.w-lane .w-more{font-size:14px;padding:6px 0 0}
+  .w-wd .wd-is{gap:2px;margin-top:8px}
+  .w-wd .wd-i{display:flex;align-items:baseline;gap:10px}.w-wd .wd-i p{margin:0;flex:1;min-width:0;line-height:1.3}
 }
 .as-mb{display:flex;gap:8px;align-items:center;margin-top:8px}
 .as-mb-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
@@ -1625,7 +1638,7 @@ function startRewardSync(code){
   },onRewardErr));
   unsubReward.push(base.collection('meta').doc('plan').onSnapshot(s=>{S.plan=s.exists?s.data():null; rewardRefresh();},onRewardErr));
   unsubReward.push(base.collection('meta').doc('school').onSnapshot(s=>{const d=s.exists?s.data():null; S.school=d&&d.code?d:null; rewardRefresh();},onRewardErr));
-  unsubReward.push(base.collection('meta').doc('radio').onSnapshot(s=>{S.radio=s.exists?s.data():null; rewardRefresh(); rdKeyUse(); if(R.open&&R.phase==='lock'&&S.radio&&S.radio.key)radioOpen({});},onRewardErr));
+  unsubReward.push(base.collection('meta').doc('radio').onSnapshot(s=>{S.radio=s.exists?s.data():null; rewardRefresh(); wdLoad(); rdKeyUse(); if(R.open&&R.phase==='lock'&&S.radio&&S.radio.key)radioOpen({});},onRewardErr));
   unsubReward.push(base.collection('stamps').orderBy('ts','desc').limit(30).onSnapshot(s=>{
     S.stamps=s.docs.map(d=>d.data()); rewardRefresh();
   },onRewardErr));
@@ -2204,11 +2217,14 @@ ${buildClockHeader(isHomeWide()?_plHtml=buildPlanStrip():'')}
   ${isHomeWide()?'':_plHtml=buildPlanStrip()}
   ${hv==='all'?buildHomeFamily({rp,rtRows,cnt,total,open,preps}):(hv==='dad'||hv==='mom')?buildHomeMember(hv):`<div class="home-cols">
   ${buildBriefCard()}
+  <div class="home-m">
   <div class="sec">
-    ${buildTodo()}${prepSec(preps,12)}
+    ${buildTodo(isHomeWide()?3:0)}${prepSec(preps,12)}
+  </div>
+  ${buildIdiomCard()}
   </div>
   ${buildLumiCard()}
-  ${buildWordsCard()}
+  ${buildHanjaCard()}
   <div class="home-r">
   ${buildAssessCard()}
   <div class="sec rt-card">
@@ -3103,10 +3119,13 @@ function buildWallLanes(){
   const evRow=x=>`<div class="w-dd"><span class="w-dd-b" style="background:${ddColor(x.d,x.color)}">${x.d===0&&x.time?esc(x.time):ddLabel(x.d)}</span><span>${esc(x.title)}</span></div>`;
   const asRow=a=>{const b=dBadge(a.d,a.done,getColor(a.subject));return`<div class="w-dd"><span class="w-dd-b" style="background:${a.d<0?'#7B83A8':b.c}">${a.d<0?'지남':b.t}</span><span>${esc(a.subject)}${a.left?' · '+esc(a.left):''}${a.done?(' '+uiIco('check',16)):''}</span></div>`;};
   const head=m=>`<div class="w-lane-h"><span class="w-lane-ic" style="background:${m.color}33">${mbIcon(m,26)}</span><span>${esc(m.name)}</span><button onclick="asSpeakMember('${m.id}')" aria-label="${esc(m.name)} 일정 듣기">${uiIco('speaker',16)}</button></div>`;
+  // 가로 벽걸이는 아래에 한자·사자성어 칸이 있어 3줄까지. 넘치면 2줄 + 남은 개수
+  const wide=matchMedia('(min-width:1100px)').matches;
   const lane=m=>{
     const evs=mbEvents(m.id,14);
     if(m.id!=='kid'){
-      return`<div class="w-card w-lane" style="--mc:${m.color}">${head(m)}<div class="w-h">오늘 · 다가오는 일정</div>${evs.length?evs.slice(0,7).map(evRow).join(''):'<div class="w-empty">예정된 일정이 없어요</div>'}</div>`;
+      const n=!wide?7:evs.length>3?2:3, more=wide?evs.length-n:0;
+      return`<div class="w-card w-lane" style="--mc:${m.color}">${head(m)}<div class="w-h">오늘 · 다가오는 일정</div>${evs.length?evs.slice(0,n).map(evRow).join('')+(more>0?`<div class="w-empty w-more">이 뒤로 ${more}개 더 있어요</div>`:''):'<div class="w-empty">예정된 일정이 없어요</div>'}</div>`;
     }
     const vac=isVac(), preps=pendingPreps().slice(0,3), asRows=[...g.today,...g.soon,...g.late].slice(0,4), evs2=evs.filter(x=>x.d>0);
     const rtRows=rp.items.map(it=>`<div class="w-rt${rp.done[it.id]?' on':''}" onclick="toggleRoutine('${esc(it.id)}')"><div class="w-chk">${rp.done[it.id]?uiIco('check',16):''}</div><div>${esc(it.text)}</div></div>`).join('');
@@ -3119,7 +3138,7 @@ ${evs2.length?`<div class="w-h" style="margin-top:12px">다가오는 일정</div
 <div class="w-h" style="margin-top:12px">칭찬 도장 <span>보상 ${openCp}개</span></div><div class="w-stamps">${slots}</div>
 </div></div></div>`;
   };
-  return`<div class="w-row">${buildPlanStrip(true)}${shared.length?`<div class="w-shared"><b>${uiIco('users',18)} 온 가족</b>${shared.map(x=>`<span><i style="background:${ddColor(x.d,x.color)}">${x.d===0&&x.time?esc(x.time):ddLabel(x.d)}</i>${esc(x.title)}</span>`).join('')}</div>`:''}</div><div class="w-lanes">${ms.map(lane).join('')}</div>`;
+  return`<div class="w-row">${buildPlanStrip(true)}${shared.length?`<div class="w-shared"><b>${uiIco('users',18)} 온 가족</b>${shared.map(x=>`<span><i style="background:${ddColor(x.d,x.color)}">${x.d===0&&x.time?esc(x.time):ddLabel(x.d)}</i>${esc(x.title)}</span>`).join('')}</div>`:''}</div><div class="w-lanes">${ms.map(lane).join('')}${buildWallWords()}</div>`;
 }
 
 /* ── 일정 폼: 담당 가족 고르기 ── */
@@ -3842,8 +3861,10 @@ function buildBriefCard(){
 </div>`;
 }
 // 루미 카드: 음성 구슬을 누르면 말하기 시작 (C안의 음성 구슬을 우리집 화면에 가져옴)
-/* 오늘의 한자 3개 · 사자성어 3개. 뜻만 보여 주는 읽기용 칸이라 누르는 것이 없다. 날짜만으로 골라 모든 기기가 같고,
-   각각 90개라 30일마다 한 바퀴 돈다. 직접 쓴 글이며, 라디오의 사자성어(잠근 파일)와는 따로다 */
+/* 오늘의 한자 3개 · 사자성어 5개. 뜻만 보여 주는 읽기용 칸이라 누르는 것이 없다.
+   - 사자성어: 아침 라디오가 오늘 들려주는 5개 그대로(rdSet). 다 맞히지 못한 날의 5개는 라디오처럼 다음 날 다시 나온다.
+     라디오 열쇠가 없거나 자료를 못 받으면 아래 IDIOM90(직접 쓴 글)에서 날짜로 5개를 고른다.
+   - 한자: 90개를 날짜로 3개씩(30일에 한 바퀴) */
 const HANJA90='學 배울 학|習 익힐 습|知 알 지|信 믿을 신|義 옳을 의|勇 날랠 용|心 마음 심|情 뜻 정|思 생각 사|天 하늘 천|地 땅 지|海 바다 해|春 봄 춘|夏 여름 하|秋 가을 추|冬 겨울 동|雪 눈 설|風 바람 풍|讀 읽을 독|書 글 서|問 물을 문|答 대답 답|話 말씀 화|語 말씀 어|友 벗 우|愛 사랑 애|和 화할 화|平 평평할 평|安 편안 안|幸 다행 행|家 집 가|族 겨레 족|孝 효도 효|力 힘 력|勝 이길 승|成 이룰 성|時 때 시|間 사이 간|朝 아침 조|夜 밤 야|星 별 성|光 빛 광|花 꽃 화|樹 나무 수|林 수풀 림|山 메 산|川 내 천|石 돌 석|音 소리 음|樂 즐거울 락|歌 노래 가|美 아름다울 미|色 빛 색|畫 그림 화|言 말씀 언|行 다닐 행|直 곧을 직|正 바를 정|善 착할 선|德 큰 덕|古 예 고|今 이제 금|新 새 신|始 비로소 시|終 마칠 종|進 나아갈 진|開 열 개|閉 닫을 폐|見 볼 견|聞 들을 문|感 느낄 감|覺 깨달을 각|强 강할 강|弱 약할 약|輕 가벼울 경|重 무거울 중|多 많을 다|少 적을 소|遠 멀 원|近 가까울 근|高 높을 고|深 깊을 심|淸 맑을 청|明 밝을 명|夢 꿈 몽|希 바랄 희|望 바랄 망|志 뜻 지|道 길 도|路 길 로'.split('|').map(x=>({c:x[0],t:x.slice(2)}));
 const IDIOM90=`일석이조|一石二鳥|한 가지 일로 두 가지 이익을 얻음
 유비무환|有備無患|미리 준비하면 걱정할 일이 없음
@@ -3935,20 +3956,26 @@ const IDIOM90=`일석이조|一石二鳥|한 가지 일로 두 가지 이익을 
 절차탁마|切磋琢磨|학문과 실력을 갈고닦음
 지피지기|知彼知己|상대를 알고 나를 앎
 촌철살인|寸鐵殺人|짧은 말로 핵심을 찌름`.split('\n').map(x=>{const[e,c,m]=x.split('|');return{e,c,m};});
-const WD_N=3;
-function wordsToday(d=new Date()){
-  const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);   // 이 기기 날짜의 순번(자정에 바뀜)
-  const pick=l=>{const i=n%(l.length/WD_N)*WD_N;return l.slice(i,i+WD_N);};
-  return{hanja:pick(HANJA90),idiom:pick(IDIOM90)};
+const wdPick=(l,n,d=new Date())=>{   // 이 기기 날짜의 순번으로 n개(자정에 바뀜)
+  const i=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%(l.length/n)*n; return l.slice(i,i+n);
+};
+const hanjaToday=d=>wdPick(HANJA90,3,d);
+let _wdErr=false;
+// 열쇠가 있으면 라디오 글을 미리 받아 둔다. 못 받으면 30초마다 다시 해 본다
+function wdLoad(){
+  if(R.data||!(S.radio&&S.radio.key))return;
+  rdLoad().then(()=>{_wdErr=false;rewardRefresh();},()=>{if(!_wdErr){_wdErr=true;rewardRefresh();}});
 }
-function buildWordsCard(){
-  const w=wordsToday();
-  return`<div class="sec wd-card">
-  <div class="sec-t">오늘의 한자 · 사자성어</div>
-  <div class="wd-body"><div class="wd-hs">${w.hanja.map(h=>`<div class="wd-h"><b>${h.c}</b><span>${h.t}</span></div>`).join('')}</div>
-  <div class="wd-is">${w.idiom.map(x=>`<div class="wd-i"><div><b>${x.e}</b><small>${x.c}</small></div><p>${x.m}</p></div>`).join('')}</div></div>
-</div>`;
+function idiomToday(){
+  if(R.data)return rdSet('sj').items.map(x=>({e:x.e,c:x.c,m:x.m.split(', 또는')[0]}));   // 뜻이 둘이면 앞의 것만
+  if(S.radio===undefined||(S.radio&&S.radio.key&&!_wdErr))return[];   // 받는 중: 다른 것을 잠깐 보였다 바꾸지 않는다
+  return wdPick(IDIOM90,RD_N);
 }
+const hanjaHtml=()=>`<div class="wd-hs">${hanjaToday().map(h=>`<div class="wd-h"><b>${h.c}</b><span>${h.t}</span></div>`).join('')}</div>`;
+const idiomHtml=()=>{const l=idiomToday();return`<div class="wd-is">${l.length?l.map(x=>`<div class="wd-i"><div><b>${esc(x.e)}</b><small>${esc(x.c)}</small></div><p>${esc(x.m)}</p></div>`).join(''):'<p class="wd-load">불러오는 중이에요</p>'}</div>`;};
+const buildHanjaCard=()=>`<div class="sec wd-card wd-hc"><div class="sec-t">오늘의 한자</div>${hanjaHtml()}</div>`;
+const buildIdiomCard=()=>`<div class="sec wd-card wd-ic"><div class="sec-t">오늘의 사자성어</div>${idiomHtml()}</div>`;
+const buildWallWords=()=>`<div class="w-card w-wd wd-card"><div class="w-h">오늘의 한자 · 사자성어</div>${hanjaHtml()}${idiomHtml()}</div>`;   // 벽걸이: 멀리서 읽히게 크게
 function buildLumiCard(){
   const nm=asName(), wake=!!asCfg().wakeWord;
   return`<div class="sec lm-card">
@@ -5395,7 +5422,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.43', APP_CACHE='family-plan-v52'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.44', APP_CACHE='family-plan-v53'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -7062,6 +7089,7 @@ window.addEventListener('popstate', () => {
 // 자정이 지나면 오늘 루틴 구독을 새 날짜로 교체, 벽걸이 화면은 시계를 갱신
 setInterval(()=>{
   if(!S.familyCode)return;
+  wdLoad();
   if(S.routineDate&&S.routineDate!==todayStr()){watchRoutineDay(); rewardRefresh();}   // 오늘의 한자·사자성어도 새 날짜로
   if(KIOSK)render();
 },30000);

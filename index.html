@@ -1235,7 +1235,27 @@ button.td-t{text-align:left;min-height:44px}
 .pc-m{position:absolute;left:50%;top:50%;width:42%;transform:translate(-50%,-50%);text-align:center;color:var(--text);pointer-events:none}
 .pc-m small,.pc-m span{display:block;font-size:13px;color:var(--ask-sub)}.pc-m b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;font-weight:700;line-height:1.35;word-break:keep-all}
 .pk-c{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.pk-c button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:14px;font-size:13px;color:var(--ask-sub)}.pk-c .sel{background:var(--ask-key);box-shadow:inset 0 0 0 2px var(--ask-pri);color:var(--text)}
-@media (max-width:767px){.pl-day .st-side{order:-1;display:contents}.pl-day .pc-c{order:-1}.pc{max-width:300px}.pb .pl-go span{display:none}.pb .pl-go{padding:0 12px}}
+.pl-two{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-pick>.pc-c{position:sticky;top:0;z-index:2}
+.tl{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tl-h{position:absolute;left:0;right:0;border-top:1px solid rgba(127,135,170,.28);text-align:left;color:var(--ask-sub);font-size:13px;font-variant-numeric:tabular-nums}.tl-h span{position:absolute;left:0;top:4px}
+.tl-b{position:absolute;left:44px;right:0;border-radius:14px;display:flex;align-items:stretch;background:linear-gradient(color-mix(in srgb,var(--pk) 24%,transparent),color-mix(in srgb,var(--pk) 24%,transparent)),var(--ask-bg,var(--card));color:var(--text)}
+.tl-b.sel{box-shadow:inset 0 0 0 2px var(--pk);z-index:2}.tl-b.sel .tl-m{touch-action:none}
+.dragging .tl-b{transition:top .16s ease-out}.tl-b.lift{z-index:5;transition:none!important;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 2px var(--pk)}
+.tl-m{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0 8px;text-align:left;color:inherit;overflow:hidden;cursor:grab}
+.tl-m .pb-i{width:36px;height:36px;border-radius:12px}.tl-m .pb-t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}.tl-m .pb-t small{display:block;line-height:1.25}
+.tl-b.sm .pb-i{display:none}.tl-b.sm .pb-t{display:flex;gap:8px;align-items:baseline}.tl-b.sm b{font-size:14px}
+.tl-g{flex:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--ask-sub);touch-action:none;cursor:grab}
+.tl-e{position:absolute;left:60%;right:44px;bottom:-8px;height:20px;touch-action:none;cursor:ns-resize;z-index:3}.tl-e::after{content:'';position:absolute;left:50%;bottom:10px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--pk)}
+.tl-b.sel .tl-e{height:30px;bottom:-14px;left:50%}.tl-b.sel .tl-e::after{bottom:15px;height:6px}
+.tl-o{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.tl-t{display:grid;grid-template-columns:repeat(4,minmax(0,1.2fr)) repeat(2,minmax(0,1fr));gap:4px;margin-top:12px}.tl-t button{min-height:44px;border-radius:12px;background:var(--ask-key);color:var(--ask-t);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pc.mv .pc-s,.pc-h{touch-action:none;cursor:grab}.pc-h circle{fill:var(--text);stroke:var(--card);stroke-width:3}.pc-h .hit{fill:transparent;stroke:none}
+.demo .pc-s,.demo .pc-0{cursor:default}
+.pk-l{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:20px;font-size:14px;color:var(--ask-sub)}.pk-l>span{display:flex;align-items:center;gap:8px}.pk-l .pb-i{width:32px;height:32px;border-radius:10px}
+.pb.off{background:none;box-shadow:inset 0 0 0 1.5px var(--ask-dot)}.pb.off .pb-i{background:rgba(127,135,170,.16);color:var(--ask-sub)}.pb.off b{color:var(--ask-sub)}
+.pp-s{flex:none;margin-left:auto;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--pk);color:var(--pk-ink)}.pb.off .pp-s{background:var(--ask-key);color:var(--ask-t)}
+.pp-e{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--ask-t)}
+@media (max-width:767px){.pl-day .st-side{order:-1;display:contents}.pl-day .pc-c{order:-1}.pc{max-width:300px}.pb .pl-go span{display:none}.pb .pl-go{padding:0 12px}.pl-two{grid-template-columns:minmax(0,1fr)}.pl-pick>.pc-c{padding:12px}.pl-pick .pc{max-width:236px}.pl-pick.dr>.pc-c{position:static}.pl-pick.dr .pc{max-width:300px}.pl-pick.dr .tl-t{position:sticky;bottom:-36px;z-index:6;padding:8px;margin:12px -8px 0;border-radius:18px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.28)}:root[data-theme=dark] .pl-pick.dr .tl-t{background:#1c2033}.pl-pick .pc-m b{font-size:14px;-webkit-line-clamp:2}}
 /* 라디오 화면: 식탁에서 멀리 봐도 읽히게 큰 글자 */
 .rd-ov{position:fixed;inset:0;z-index:940;background:var(--ask-sheet);color:var(--ask-t);display:flex;flex-direction:column;padding:calc(12px + var(--safe-top)) 24px calc(16px + var(--safe-bot));overflow-y:auto}
 .rd-hd{display:flex;align-items:center;gap:12px;flex:none}
@@ -1376,6 +1396,7 @@ const PRI_ICON=['','⭐','⭐⭐','⭐⭐⭐'];   // 공유 텍스트(fmtItem)�
 const PRI_NAME=['','낮음','보통','높음'];
 /* ── 선 아이콘 세트(화면에서 이모지 대신 쓴다. currentColor, 두께 1.8) ── */
 const UI_ICO={
+  grip:'<path d="M5 9h14M5 15h14"/>',
   meal:'<path d="M7 3v7M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 10v11M17 3c-2 1.5-3 4-3 7v3h3M17 3v18"/>',
   rest:'<path d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M9 3v3M13 3v3"/>',
   chevL:'<path d="m15 5-7 7 7 7"/>',
@@ -4544,14 +4565,15 @@ function planSpans(rows){
 }
 const PCX=170, pcPt=(m,r)=>{const a=m/1440*2*Math.PI;return(PCX+r*Math.sin(a)).toFixed(1)+' '+(PCX-r*Math.cos(a)).toFixed(1);};
 function pcArc(s,e,o,i){e=Math.min(e,s+1439.9);const b=e-s>720?1:0;return`M${pcPt(s,o)}A${o} ${o} 0 ${b} 1 ${pcPt(e,o)}L${pcPt(e,i)}A${i} ${i} 0 ${b} 0 ${pcPt(s,i)}Z`;}
-function planClock(rows,dow,isT,now){
+function planClock(rows,dow,isT,now,demo){   // demo: 아직 만들기 전 예시 미리보기
   const sp=planSpans(rows), t=now.getHours()*60+now.getMinutes(), cur=isT?sp.filter(x=>(x.s<=t&&t<x.e)||t<x.wrap).pop():null, nx=isT?sp.find(x=>x.s>t):null, O=140, I=80;
-  const seg=x=>{const e=x.wrap?1440+x.wrap:x.e, d=e-x.s, c=pcPt((x.s+e)/2,110).split(' '); return`<g class="pc-s pk-${x.k}${cur===x?' cur':''}" onclick="planForm('${esc(x.r.id)}')"><path d="${pcArc(x.s,e,O,I)}"/>${d>=50?`<svg x="${c[0]-10}" y="${c[1]-10}" width="20" height="20" viewBox="0 0 24 24">${UI_ICO[PK[x.k][1]]}</svg>`:''}</g>`;};
+  const mv=!demo&&S.planEdit, sel=mv?sp.find(x=>x.r.id===S.planSel):null;
+  const seg=x=>{const q=pcGeo(x), id=esc(x.r.id); return`<g class="pc-s pk-${x.k}${(sel?sel===x:cur===x)?' cur':''}" data-id="${id}" ${demo?'':mv?`onpointerdown="pdStart(event,'${id}','move',true)"`:`onclick="planForm('${id}')"`}><path d="${q.d}"/><svg x="${q.x}" y="${q.y}" width="20" height="20" viewBox="0 0 24 24"${q.ico?'':' style="display:none"'}>${UI_ICO[PK[x.k][1]]}</svg></g>`;};
   const hrs=[0,3,6,9,12,15,18,21].map(h=>{const c=pcPt(h*60,157).split(' ');return`<text x="${c[0]}" y="${+c[1]+4.5}">${h}</text>`;}).join(''), tick=Array.from({length:24},(_,h)=>h%3?`<path class="pc-k" d="M${pcPt(h*60,143)}L${pcPt(h*60,146)}"/>`:'').join('');
-  const mid=isT?(cur?['지금',cur.r.text,cur.wrap?'':phm(cur.e%1440)+'까지']:nx?['다음',nx.r.text,nx.r.s+' 시작']:['지금','빈 시간','']):[AS_DOW[dow]+'요일',rows.length?rows.length+'가지':'비어 있어요',''];
-  return`<div class="pc"><svg viewBox="0 0 340 340" role="img" aria-label="하루 생활계획표 그림. 자세한 내용은 시간표에 있어요">
-<path class="pc-0" d="${pcArc(0,1439.9,O,I)}" onclick="planRing(event,${dow})"/>${sp.map(seg).join('')}${tick}${hrs}${isT?`<path class="pc-now" d="M${pcPt(t,I-4)}L${pcPt(t,O+4)}"/>`:''}</svg>
-<div class="pc-m"><small>${mid[0]}</small><b>${esc(mid[1])}</b>${mid[2]?`<span>${esc(mid[2])}</span>`:''}</div></div>`;
+  const mid=demo?['예시','방학 하루',rows.length+'가지']:isT?(cur?['지금',cur.r.text,cur.wrap?'':phm(cur.e%1440)+'까지']:nx?['다음',nx.r.text,nx.r.s+' 시작']:['지금','빈 시간','']):[AS_DOW[dow]+'요일',rows.length?rows.length+'가지':'비어 있어요',''];
+  return`<div class="pc${demo?' demo':mv?' mv':''}"><svg viewBox="0 0 340 340" role="img" aria-label="하루 생활계획표 그림. 자세한 내용은 시간표에 있어요">
+<path class="pc-0" d="${pcArc(0,1439.9,O,I)}"${demo?'':` onclick="planRing(event,${dow})"`}/>${sp.map(seg).join('')}${tick}${hrs}${isT?`<path class="pc-now" d="M${pcPt(t,I-4)}L${pcPt(t,O+4)}"/>`:''}${mv?`<g class="pc-hs">${sel?pcHand(sel):''}</g>`:''}</svg>
+<div class="pc-m">${sel?pcMid(sel):`<small>${mid[0]}</small><b>${esc(mid[1])}</b>${mid[2]?`<span>${esc(mid[2])}</span>`:''}`}</div></div>`;
 }
 // 원의 빈 곳을 누르면 그 시각(30분 단위)에 적는다
 function planRing(ev,dow){const b=ev.currentTarget.ownerSVGElement.getBoundingClientRect(), x=ev.clientX-b.left-b.width/2, y=ev.clientY-b.top-b.height/2, m=Math.floor(((Math.atan2(x,-y)/(2*Math.PI)+1)%1)*48)*30; planGap(dow,m);}
@@ -4573,23 +4595,155 @@ function planBlocks(rows,dow,act,N){
 }
 const planKinds=f=>{const c=planKind(f);return`<div class="pk-c" id="pf-k" role="group" aria-label="그림">${Object.keys(PK).map(k=>`<button class="pk-${k}${c===k?' sel':''}" aria-pressed="${c===k}" onclick="S.pf.k='${k}';planKindSync()"><span class="pb-i">${uiIco(PK[k][1],22)}</span>${PK[k][0]}</button>`).join('')}</div>`;};
 function planKindSync(){const e=document.getElementById('pf-k'); if(e)e.outerHTML=planKinds(S.pf);}   // 고르기 전에는 적은 글에 맞춰 저절로 바뀐다
+/* ── 끌어서 옮기기 ── 시간 줄(세로)과 원에서 같은 계산을 쓴다. 자리 계산은 순수 함수라 화면 없이 시험할 수 있다.
+   옮기면 지나친 칸들이 빈자리로 한 칸씩 비켜나고, 늘리면 뒤 칸들이 밀린다. 그래서 그 요일 안에서는 겹치지 않는다.
+   끝을 안 적은 마지막 칸(잠)은 시작만 움직이고, 다른 칸이 넘어가지 못하는 끝 자리가 된다. */
+const PSTEP=10, PMIN=20, TLX=1.6, pclamp=(v,a,b)=>Math.max(a,Math.min(b,v)), psnap=m=>Math.round(m/PSTEP)*PSTEP;
+const planLay=rows=>planSpans(rows).map((x,i,a)=>({id:x.r.id,s:x.s,e:x.e,open:i===a.length-1&&!x.r.e}));
+const planCap=L=>{const z=L[L.length-1];return z&&z.open?z.s:1440;};
+function planMove(L,id,ns){
+  const i=L.findIndex(x=>x.id===id), A=L[i], d=A.e-A.s, O=L.map(x=>({...x}));
+  if(A.open){O[i].s=pclamp(ns,i?L[i-1].e:0,1410);return O;}
+  const cap=planCap(L); ns=pclamp(ns,0,cap-d); const mid=x=>(x.s+x.e)/2; let lo=0, hi=cap;
+  O.forEach((x,j)=>{
+    if(j===i||x.open)return; const up=j<i?mid(L[j])<=ns:mid(L[j])<ns+d;   // 이웃 칸의 절반을 지나면 자리를 바꾼다. up: 옮긴 뒤 이 칸이 앞에 온다
+    const mv=j<i?(up?0:d):(up?-d:0); x.s+=mv; x.e+=mv; if(up)lo=Math.max(lo,x.e);else hi=Math.min(hi,x.s);
+  });
+  O[i].s=Math.max(lo,Math.min(ns,hi-d)); O[i].e=O[i].s+d; return O;
+}
+function planTail(L,id,ne){
+  const i=L.findIndex(x=>x.id===id), O=L.map(x=>({...x})); if(O[i].open)return O;
+  const aft=O.slice(i+1).filter(x=>!x.open), room=planCap(L)-aft.reduce((n,x)=>n+x.e-x.s,0);
+  let p=O[i].e=Math.max(O[i].s+Math.min(PMIN,O[i].e-O[i].s),Math.min(ne,Math.max(room,O[i].e))); aft.forEach(x=>{if(x.s<p){x.e+=p-x.s;x.s=p;} p=Math.max(p,x.e);}); return O;
+}
+function planHead(L,id,ns){
+  const i=L.findIndex(x=>x.id===id), O=L.map(x=>({...x})); if(O[i].open)return planMove(L,id,ns);
+  const bef=O.slice(0,i).reverse(), room=bef.reduce((n,x)=>n+x.e-x.s,0);
+  let p=O[i].s=Math.min(O[i].e-Math.min(PMIN,O[i].e-O[i].s),Math.max(ns,Math.min(room,O[i].s))); bef.forEach(x=>{if(x.e>p){x.s-=x.e-p;x.e=p;} p=Math.min(p,x.s);}); return O;
+}
+const pend=m=>m>=1440?'23:59':phm(m), planDiff=(L,O)=>O.filter((x,i)=>x.s!==L[i].s||x.e!==L[i].e);
+// one: 이 요일만 바꾼다. 여러 요일에 걸친 칸은 둘로 나누고, 오늘 체크가 안 풀리게 오늘이 든 쪽이 원래 id를 갖는다
+function planApply(rows,ch,dow,one){
+  return planSort(rows.flatMap(r=>{const c=ch.find(x=>x.id===r.id); if(!c)return[r];
+    const n={...r,s:phm(c.s),e:c.open?'':pend(c.e)}, days=r.days||PLAN_ALL; if(!one||days.length<2)return[n];
+    const keep=dow===new Date().getDay(); return[{...n,id:keep?r.id:c.nid,days:[dow]},{...r,id:keep?c.nid:r.id,days:days.filter(d=>d!==dow)}];}));
+}
+const planClash=(rows,skip)=>PLAN_ALL.filter(d=>d!==skip&&(l=>l.some((x,i)=>i&&l[i-1].r.e&&x.s<l[i-1].e))(planSpans(planSort(rows.filter(r=>(r.days||PLAN_ALL).includes(d))))));
+const planKey=rows=>JSON.stringify(planSort(rows).map(r=>[r.id,r.s,r.e||'',r.text,(r.days||PLAN_ALL).join('')]).sort());
+// 화면을 먼저 바꾸고 저장한다. 저장이 안 되면 원래대로
+async function planCommit(ch,dow){
+  if(!ch.length){render();return;}
+  ch.forEach(c=>{c.nid=newId();}); const was=S.plan.rows, one=!!S.planOne, now=planApply(was,ch,dow,one);
+  S.plan={...S.plan,rows:now}; S.planUndo=null; render();
+  if(!await planWrite(p=>({...p,rows:planApply(p.rows,ch,dow,one)}))){S.plan={...S.plan,rows:was};render();return;}
+  S.planUndo={was,key:planKey(now)}; render();
+  const b=planClash(was,dow), a=planClash(now,dow).filter(d=>!b.includes(d)); if(a.length)notify([1,2,3,4,5,6,0].filter(d=>a.includes(d)).map(d=>AS_DOW[d]).join('·')+'요일에는 겹치는 시간이 생겼어요. 되돌리거나 ‘이 요일만’을 켜고 옮겨 보세요.',{kind:'info'});
+}
+async function planUndo(){
+  const u=S.planUndo; S.planUndo=null; let ok=true; if(!u)return;
+  await planWrite(p=>{ok=planKey(p.rows)===u.key;return ok?{...p,rows:u.was}:p;}); if(!ok)notify('그 사이 시간표가 바뀌어서 되돌리지 못했어요.',{kind:'info'}); render();
+}
+const planSel=id=>setState({planSel:S.planSel===id?null:id});
+// 끌지 않고 단추로: 앞뒤에 바로 붙은 칸이 있으면 그 칸과 자리를 바꾼다
+function planNudge(k,v){
+  const dow=S.planDow==null?new Date().getDay():S.planDow, L=planLay(planRows(dow)), i=L.findIndex(x=>x.id===S.planSel), A=L[i]; if(!A)return; let O;
+  if(k==='len')O=planTail(L,A.id,A.e+v);
+  else{O=planMove(L,A.id,A.s+v); const n=L[i+(v>0?1:-1)]; if(!planDiff(L,O).length&&n&&!n.open)O=planMove(L,A.id,v>0?n.e-(A.e-A.s):n.s);}
+  const ch=planDiff(L,O); if(!ch.length){notify(k==='len'?(v>0?'더 늘릴 자리가 없어요.':'더 줄일 수 없어요.'):'더 옮길 자리가 없어요.',{kind:'info'});return;} planCommit(ch,dow);
+}
+let PD=null;
+const pdAng=ev=>{const b=document.querySelector('.pc>svg').getBoundingClientRect();return Math.atan2(ev.clientX-b.left-b.width/2,-(ev.clientY-b.top-b.height/2))/(2*Math.PI);};
+// 손가락: 손잡이·고른 칸은 바로, 다른 칸은 꾹 누르면 들린다(그냥 밀면 화면이 움직인다). 마우스는 바로
+function pdStart(ev,id,kind,ring){
+  if(ev.button>0)return; ev.stopPropagation(); if(PD)return;
+  const dow=S.planDow==null?new Date().getDay():S.planDow, rows=planRows(dow), L=planLay(rows), A=L.find(x=>x.id===id); if(!A)return;
+  const sc=document.querySelector('.screen'), free=ring||kind!=='move'||ev.pointerType==='mouse'||ev.currentTarget.classList.contains('tl-g')||S.planSel===id;
+  PD={id,kind,ring,dow,rows,L,A,free,sc,pid:ev.pointerId,x:ev.clientX,y:ev.clientY,cy:ev.clientY,st:sc.scrollTop,root:document.querySelector('.pl-pick'),on:false,out:L,acc:0}; if(ring)PD.a=pdAng(ev);
+  if(!free)PD.t=setTimeout(pdLift,280); addEventListener('pointermove',pdMove); addEventListener('pointerup',pdUp); addEventListener('pointercancel',pdCancel);
+}
+function pdLift(){if(!PD)return; PD.on=true; if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){} PD.root.classList.add('dragging'); const b=PD.root.querySelector(`.tl-b[data-id="${PD.id}"]`); if(b)b.classList.add('lift'); if(!PD.ring)PD.raf=requestAnimationFrame(pdScroll); pdCalc();}
+function pdMove(ev){
+  if(!PD||ev.pointerId!==PD.pid)return; if(!PD.root.isConnected){pdOff();return;}
+  if(!PD.on){const d=Math.hypot(ev.clientX-PD.x,ev.clientY-PD.y); if(!PD.free){if(d>10)pdOff();return;} if(d<6)return; pdLift();}
+  PD.cy=ev.clientY; if(PD.ring){const a=pdAng(ev); let d=a-PD.a; d-=Math.round(d); PD.acc+=d; PD.a=a;} pdCalc();
+}
+function pdCalc(){
+  const dm=PD.ring?PD.acc*1440:(PD.cy-PD.y+PD.sc.scrollTop-PD.st)/TLX, f={move:planMove,tail:planTail,head:planHead}[PD.kind], v=(PD.kind==='tail'?PD.A.e:PD.A.s)+dm;
+  PD.out=f(PD.L,PD.id,psnap(v)); planPaint(PD.out,PD.rows,PD.id,PD.kind==='move'&&!PD.ring?pclamp(v,planT0(PD.L),1440-(PD.A.e-PD.A.s)):null);
+}
+function pdScroll(){   // 위아래 끝에 가까이 끌고 가면 화면이 따라 움직인다
+  if(!PD||!PD.on)return; const b=PD.sc.getBoundingClientRect(), u=b.top+70-PD.cy, d=PD.cy-(b.bottom-70), v=u>0?-Math.min(12,u/5):d>0?Math.min(12,d/5):0;
+  if(v){const t=PD.sc.scrollTop; PD.sc.scrollTop=t+v; if(PD.sc.scrollTop!==t)pdCalc();} PD.raf=requestAnimationFrame(pdScroll);
+}
+function pdOff(){if(!PD)return null; const p=PD; PD=null; clearTimeout(p.t); cancelAnimationFrame(p.raf); removeEventListener('pointermove',pdMove); removeEventListener('pointerup',pdUp); removeEventListener('pointercancel',pdCancel); p.root.classList.remove('dragging'); return p;}
+function pdUp(ev){if(!PD||ev.pointerId!==PD.pid)return; const p=pdOff(); if(!p.root.isConnected)return; if(!p.on){if(p.kind==='move')planSel(p.id);return;} S.planSel=p.id; planCommit(planDiff(p.L,p.out),p.dow);}
+function pdCancel(ev){if(PD&&ev.pointerId===PD.pid){const p=pdOff(); if(p.on)render();}}
+const planT0=L=>Math.max(0,Math.floor((Math.min(L.length?L[0].s:480,480)-60)/60)*60), tlTime=(x)=>phm(x.s)+(x.open?'부터':' ~ '+phm(x.e%1440)+' · '+pdur(x.e-x.s));
+// 끄는 동안에는 요소를 새로 만들지 않고 자리만 바꾼다(손가락이 놓치지 않게)
+function planPaint(O,rows,id,raw){
+  const root=PD.root, t0=planT0(PD.L), by=new Map(O.map(x=>[x.id,x])), sp=planSpans(planSort(rows.map(r=>{const x=by.get(r.id);return{...r,s:phm(x.s),e:x.open?'':pend(x.e)};})));
+  root.querySelectorAll('.tl-b').forEach(b=>{const x=by.get(b.dataset.id); if(!x)return; b.style.top=((b.dataset.id===id&&raw!=null?raw:x.s)-t0)*TLX+'px'; b.style.height=(x.e-x.s)*TLX-3+'px'; b.classList.toggle('sm',x.e-x.s<30); b.querySelector('small').textContent=tlTime(x);});
+  sp.forEach(x=>{const g=root.querySelector(`.pc-s[data-id="${x.r.id}"]`); if(!g)return; const q=pcGeo(x); g.querySelector('path').setAttribute('d',q.d); const v=g.querySelector('svg'); v.setAttribute('x',q.x); v.setAttribute('y',q.y); v.style.display=q.ico?'':'none';});
+  const x=sp.find(x=>x.r.id===id), m=root.querySelector('.pc-m'); if(m)m.innerHTML=pcMid(x); const h=root.querySelector('.pc-hs'); if(h)h.innerHTML=S.planSel===id?pcHand(x):'';
+}
+const pcMid=x=>`<small>${x.r.e?pdur(x.e-x.s):'시작'}</small><b>${esc(x.r.text)}</b><span>${phm(x.s)}${x.r.e?' ~ '+phm(x.e%1440):''}</span>`;
+function pcGeo(x){const e=x.wrap?1440+x.wrap:x.e, c=pcPt((x.s+e)/2,110).split(' ');return{d:pcArc(x.s,e,140,80),x:c[0]-10,y:c[1]-10,ico:e-x.s>=50};}
+// 고른 칸의 양 끝 손잡이: 시작은 안쪽, 끝은 바깥쪽에 두어 짧은 칸에서도 서로 안 겹친다
+const pcHand=x=>[['head',x.s,80]].concat(x.r.e?[['tail',x.e,140]]:[]).map(([k,m,r])=>{const c=pcPt(m,r).split(' ');return`<g class="pc-h" onpointerdown="pdStart(event,'${esc(x.r.id)}','${k}',true)"><circle class="hit" cx="${c[0]}" cy="${c[1]}" r="20"/><circle cx="${c[0]}" cy="${c[1]}" r="8"/></g>`;}).join('');
+function planLine(rows,dow){
+  const L=planLay(rows), t0=planT0(L); let h='';
+  for(let m=t0;m<1440;m+=60)h+=`<button class="tl-h" style="top:${(m-t0)*TLX}px;height:${60*TLX}px" onclick="planGap(${dow},${m})" aria-label="${m/60}시에 새로 적기"><span>${m/60}시</span></button>`;
+  rows.forEach(r=>{const x=L.find(y=>y.id===r.id), k=planKind(r), i=esc(r.id);
+    h+=`<div class="tl-b pk-${k}${x.e-x.s<30?' sm':''}${S.planSel===r.id?' sel':''}" data-id="${i}" style="top:${(x.s-t0)*TLX}px;height:${(x.e-x.s)*TLX-3}px"><button class="tl-m" onpointerdown="pdStart(event,'${i}','move')" onclick="if(!event.detail)planSel('${i}')" aria-pressed="${S.planSel===r.id}" aria-label="${esc(r.text)} 고르기"><span class="pb-i">${uiIco(PK[k][1],20)}</span><span class="pb-t"><b>${esc(r.text)}</b><small>${tlTime(x)}</small></span></button><span class="tl-g" onpointerdown="pdStart(event,'${i}','move')">${uiIco('grip',20)}</span>${x.open?'':`<span class="tl-e" onpointerdown="pdStart(event,'${i}','tail')"></span>`}</div>`;});
+  return`<div class="tl" style="height:${(1440-t0)*TLX}px" ontouchmove="if(PD&&PD.on)event.preventDefault()" oncontextmenu="return false">${h}</div>`;
+}
+const planTool=r=>`<div class="tl-t" role="group" aria-label="${esc(r.text)} 옮기기">${[["planNudge('at',-10)",'앞으로'],["planNudge('at',10)",'뒤로'],["planNudge('len',-10)",'짧게'],["planNudge('len',10)",'길게']].map(([f,n])=>`<button onclick="${f}">${n}</button>`).join('')}<button onclick="planForm('${esc(r.id)}')" aria-label="자세히 고치기">${uiIco('edit',18)}</button><button onclick="planDel('${esc(r.id)}')" aria-label="지우기">${uiIco('trash',18)}</button></div>`;
+/* 원을 보며 넣고 빼기: 예시 하루를 목록으로 늘어놓고 누르면 원에서 바로 생기고 사라진다. 예시와 내 칸은 할 일 글로 짝을 맞춘다 */
+const exRows=()=>PLAN_SAMPLE.map(([s,e,text,days,go],i)=>({id:'ex'+i,s,e,text,days,go:go||'',ex:i})), exMine=(i,dow)=>{const l=((S.plan&&S.plan.rows)||[]).filter(r=>r.text===PLAN_SAMPLE[i][2]);return l.find(r=>(r.days||PLAN_ALL).includes(dow))||l[0];};
+async function planEx(i,dow){
+  const [s,e,text,days,go]=PLAN_SAMPLE[i], r=exMine(i,dow), has=r&&(r.days||PLAN_ALL).includes(dow);
+  if(has&&(r.s!==s||(r.e||'')!==e||r.k||(r.days||PLAN_ALL).join()!==days.join())&&!await askConfirm({title:'이 칸을 뺄까요?',desc:r.s+' '+text+'\n고쳐 둔 시간과 요일도 함께 지워져요.',ok:'빼기',danger:true}))return;
+  if(await planWrite(p=>({...p,rows:planSort(has?p.rows.filter(x=>x.id!==r.id):r?p.rows.map(x=>x.id===r.id?{...x,days:[...(x.days||PLAN_ALL),dow].sort()}:x):p.rows.concat({id:newId(),s,e,text,days,go:go||''}))})))render();
+}
+function planPick(dow){
+  const mine=planRows(dow), tx=mine.map(r=>r.text), l=planSort(mine.concat(exRows().filter(x=>!tx.includes(x.text)&&x.days.includes(dow)))), sp=planSpans(mine);
+  return l.map(r=>{
+    const on=r.ex==null, k=planKind(r), i=on?PLAN_SAMPLE.findIndex(x=>x[2]===r.text):r.ex, a=pmin(r.s), z=r.e?pmin(r.e):a+1, hit=sp.find(x=>x.r.id!==r.id&&x.s<z&&a<(x.r.e?x.e:x.s+1));
+    const tap=i<0?`planDel('${esc(r.id)}')`:`planEx(${i},${dow})`;
+    return`<div class="pb pk-${k}${on?'':' off'}"><button class="pb-b" onclick="${tap}" aria-pressed="${on}" aria-label="${esc(r.text)} ${on?'빼기':'넣기'}"><span class="pb-i">${uiIco(PK[k][1],22)}</span><span class="pb-t"><b>${esc(r.text)}</b><small>${esc(r.s)}${r.e?' ~ '+esc(r.e):'부터'}${hit?' · '+esc(hit.r.text)+' 시간과 겹쳐요':''}</small></span><span class="pp-s">${uiIco(on?'check':'plus',18)}</span></button>${on?`<button class="pp-e" onclick="planForm('${esc(r.id)}')" aria-label="${esc(r.text)} 시간 고치기">${uiIco('edit',18)}</button>`:''}</div>`;}).join('');
+}
 const vacNear=()=>{const t=todayStr(), z=addDays(t,21);return vacList().some(v=>v.to>=t&&v.from<=z);};   // 방학 중이거나 3주 안에 시작: 미리 적을 수 있게
 const vacHead=()=>{const y=todayStr(), l=vacList().filter(v=>v.to>=y).sort((a,b)=>a.from.localeCompare(b.from));return l.length?l.slice(0,2).map(v=>fmt(v.from)+' ~ '+fmt(v.to)).join(' / '):'방학 기간을 정해 주세요';};
+function planPage(body){
+  return`<header><div class="hd-row"><div><div class="hd-sub">${uiIco('cal',15)} ${esc(vacHead())}</div><div class="hd-title">방학 시간표</div></div><div class="hd-right">${syncBadge()}</div></div></header>
+<div class="screen">${planSegBar()}${body}</div>`;
+}
 function buildPlanView(){
   if(planSeg()==='school')return buildSchoolView();
-  const now=new Date(), p=S.plan, has=!!(p&&(p.from||p.periods)), dow=S.planDow==null?now.getDay():S.planDow, isT=dow===now.getDay(), act=isT&&planOn(todayStr()), ed=!!S.planEdit, wide=innerWidth>=768, wk=wide&&(ed||!!S.planWeek);
+  const now=new Date(), p=S.plan, has=!!(p&&(p.from||p.periods)), dow=S.planDow==null?now.getDay():S.planDow, isT=dow===now.getDay(), act=isT&&planOn(todayStr()), ed=!!S.planEdit, wide=innerWidth>=768, wk=wide&&!!S.planWeek, pick=ed&&!S.planWeek;
   const rows=has?planRows(dow):[], N=act?planNow(now):null, n=act?rows.filter(planDone).length:0;
-  const list=!has?`<div class="no-data">아직 시간표가 없어요.<br>빈 칸에 직접 적거나, 예시 시간표를 우리 집에 맞게 고칠 수 있어요.</div><div class="pl-acts"><button class="pl-go pri" onclick="planCreate(true)">${uiIco('edit',18)} 빈 칸에 적기</button><button class="pl-go" onclick="planCreate()">예시로 시작</button></div>`
-    :`<div class="sec-h"><div class="sec-t">${wk?'한 주':isT?'오늘':AS_DOW[dow]+'요일'} 시간표</div>${act&&rows.length&&!ed?`<span class="sec-pill${n===rows.length&&n?' ok':''}">${n}/${rows.length} 완료</span>`:''}</div>
+  if(!has||(!ed&&!p.rows.length)){   // 처음: 예시 하루를 원으로 먼저 보여 준다
+    const ex=exRows().filter(r=>r.days.includes(1));
+    return planPage(`<div class="pl-cols pl-two"><div class="sec pc-c"><div class="sec-t">예시 시간표</div>${planClock(ex,1,false,now,true)}</div><div class="sec"><div class="sec-t">방학 하루 만들기</div><div class="note" style="margin:8px 0 12px">원을 보면서 할 일을 하나씩 넣고 뺄 수 있어요. 시간도 바꿀 수 있어요.</div><div class="pl-acts"><button class="pl-go pri" onclick="planCreate()">예시로 시작</button><button class="pl-go" onclick="planCreate(true)">${uiIco('edit',18)} 빈 원에 적기</button></div><div class="pk-l">${Object.keys(PK).map(k=>`<span class="pk-${k}"><i class="pb-i">${uiIco(PK[k][1],18)}</i>${PK[k][0]}</span>`).join('')}</div></div></div>`);
+  }
+  const days=`<div class="pl-days">${[1,2,3,4,5,6,0].map(i=>`<button class="${i===dow?'sel':''}${i===now.getDay()?' today':''}" onclick="setState({planDow:${i},planSel:null})" aria-label="${AS_DOW[i]}요일" aria-pressed="${i===dow}">${AS_DOW[i]}</button>`).join('')}</div>`;
+  const fin=`<button class="pl-go pri" onclick="setState({planEdit:false,planWeek:false})">고치기 끝내기</button>`;
+  const edActs=`<div class="pl-acts"><button class="pl-go" onclick="planForm('')">${uiIco('plus',18)} 직접 적기</button><button class="pl-go" onclick="setState({planWeek:${!S.planWeek}})">${uiIco('cal',18)} ${S.planWeek?'원으로 고치기':'표로 고치기'}</button><button class="pl-go" onclick="planPeriod()">${uiIco('cal',18)} 방학 기간</button><button class="pl-go" onclick="planReset()">${uiIco('refresh',18)} 예시로 바꾸기</button>${pick&&wide?'':fin}</div>`;
+  if(pick){
+    const dr=S.planPane==='drag'&&rows.length>0, sel=rows.find(r=>r.id===S.planSel), seg2=`<div class="pl-days">${[['list','넣고 빼기'],['drag','끌어서 옮기기']].map(([k,n])=>`<button class="${(k==='drag')===dr?'sel':''}" aria-pressed="${(k==='drag')===dr}" onclick="setState({planPane:'${k}'})"${rows.length?'':' disabled'}>${n}</button>`).join('')}</div>`;
+    const right=dr?`<div class="note">꾹 눌러 위아래로 끌면 자리가 바뀌고, 아래 끝을 끌면 시간이 늘어나요. 원에서도 끌 수 있어요.</div><div class="tl-o"><button class="pl-go${S.planOne?' pri':''}" aria-pressed="${!!S.planOne}" onclick="setState({planOne:${!S.planOne}})">${AS_DOW[dow]}요일만 바꾸기</button>${S.planUndo?`<button class="pl-go" onclick="planUndo()">${uiIco('refresh',18)} 되돌리기</button>`:''}</div>${planLine(rows,dow)}${sel&&!wide?planTool(sel):''}`
+      :`<div class="sec-h"><div class="sec-t">${AS_DOW[dow]}요일에 넣고 빼기</div><span class="sec-pill">${rows.length}가지</span></div><div class="note" style="margin-bottom:8px">누르면 원에 들어가고, 다시 누르면 빠져요. 연필은 시간과 요일 고치기예요.</div><div class="pb-l">${planPick(dow)}</div>`;
+    return planPage(`<div class="pl-cols pl-two pl-pick${dr?' dr':''}"><div class="sec pc-c">${days}${planClock(rows,dow,isT,now)}${sel&&(wide||!dr)?planTool(sel):wide?`<div class="pl-acts">${fin}</div>`:''}</div><div class="sec">${seg2}${right}${edActs}</div></div>`);
+  }
+  const list=`<div class="sec-h"><div class="sec-t">${wk?'한 주':isT?'오늘':AS_DOW[dow]+'요일'} 시간표</div>${act&&rows.length&&!ed?`<span class="sec-pill${n===rows.length&&n?' ok':''}">${n}/${rows.length} 완료</span>`:''}</div>
 ${ed?`<div class="note" style="margin-bottom:8px">빈 칸을 누르면 그 시각에 할 일을 적어요. 적은 칸을 누르면 고치거나 지울 수 있어요.</div>`:isT&&!isVac()?`<div class="note" style="margin-bottom:8px">지금은 학기 중이에요. 방학이 되면 이 시간표가 저절로 켜져요.</div>`:''}
-${wk?'':`<div class="pl-days">${[1,2,3,4,5,6,0].map(i=>`<button class="${i===dow?'sel':''}${i===now.getDay()?' today':''}" onclick="setState({planDow:${i}})" aria-label="${AS_DOW[i]}요일" aria-pressed="${i===dow}">${AS_DOW[i]}</button>`).join('')}</div>`}
+${wk?'':days}
 ${wk?planGrid([1,2,3,4,5,6,0],ed):ed?planGrid([dow],true):rows.length?`<div class="pb-l">${planBlocks(rows,dow,act,N)}</div>`:'<div class="no-data">이 요일에는 정한 일이 없어요.<br>원의 빈 곳이나 칸 추가를 눌러 적어 보세요</div>'}
-<div class="pl-acts">${ed?`<button class="pl-go" onclick="planForm('')">${uiIco('plus',18)} 칸 추가</button><button class="pl-go" onclick="planPeriod()">${uiIco('cal',18)} 방학 기간</button><button class="pl-go" onclick="planReset()">${uiIco('refresh',18)} 예시로 바꾸기</button><button class="pl-go pri" onclick="setState({planEdit:false})">고치기 끝내기</button>`:`${wide?`<button class="pl-go" onclick="setState({planWeek:${!wk}})">${uiIco('cal',18)} ${wk?'하루 보기':'한 주 보기'}</button>`:''}<button class="pl-go" onclick="planEdit()">${uiIco('edit',18)} 시간표 고치기</button><button class="pl-go pri" onclick="planForm('')">${uiIco('plus',18)} 칸 추가</button>`}</div>`;
-  return`<header><div class="hd-row"><div><div class="hd-sub">${uiIco('cal',15)} ${esc(vacHead())}</div><div class="hd-title">방학 시간표</div></div><div class="hd-right">${syncBadge()}</div></div></header>
-<div class="screen">${planSegBar()}${wk?`<div class="sec">${list}</div>`:`<div class="pl-cols pl-day"><div class="sec">${list}</div><div class="st-side">${has?`<div class="sec pc-c">${planClock(rows,dow,isT,now)}</div>`:''}${radioCard()}</div></div>`}</div>`;
+${ed?edActs:`<div class="pl-acts">${wide?`<button class="pl-go" onclick="setState({planWeek:${!wk}})">${uiIco('cal',18)} ${wk?'하루 보기':'한 주 보기'}</button>`:''}<button class="pl-go" onclick="planEdit()">${uiIco('edit',18)} 시간표 고치기</button><button class="pl-go pri" onclick="planForm('')">${uiIco('plus',18)} 칸 추가</button></div>`}`;
+  return planPage(`${wk?`<div class="sec">${list}</div>`:`<div class="pl-cols pl-day"><div class="sec">${list}</div><div class="st-side">${has?`<div class="sec pc-c">${planClock(rows,dow,isT,now)}</div>`:''}${radioCard()}</div></div>`}`);
 }
 /* 편집: 딸이 직접 적으므로 PIN을 묻지 않는다(허남원님 결정 2026-12-29). 학교 고르기는 PIN 유지 */
-function planEdit(){setState({planEdit:true});}
+function planEdit(){setState({planEdit:true,planWeek:false,planPane:'drag',planSel:null,planUndo:null,planOne:false});}
 async function planWrite(fn){
   try{await db.runTransaction(async tx=>{const s=await tx.get(planRef()), p=Object.assign({from:'',to:'',rows:[]},s.exists?s.data():{}); tx.set(planRef(),fn({...p,rows:(p.rows||[]).slice()}));}); return true;}
   catch(e){notify('시간표를 저장하지 못했어요. 인터넷 연결을 확인해 주세요.\n'+(e.code||e.message),{kind:'error'});return false;}
@@ -4604,7 +4758,7 @@ async function planCreate(blank){
   const to=summer?y+'-08-15':asYmd(new Date(y,2,0)), from=todayStr();
   S.planNew=blank?[]:planSample();
   const l=vacList().filter(v=>v.to>=from);   // 정해 둔 방학이 있으면 그대로 쓰고 바로 만든다
-  if(l.length){const add=S.planNew; S.planNew=null; if(await planWrite(p=>({...p,periods:p.periods||VAC_DEF,rows:p.rows.length?p.rows:add}))){S.planEdit=!add.length;S.planSeg='plan';render();} return;}
+  if(l.length){const add=S.planNew; S.planNew=null; if(await planWrite(p=>({...p,periods:p.periods||VAC_DEF,rows:p.rows.length?p.rows:add}))){S.planEdit=true;S.planWeek=false;S.planPane='list';S.planSel=null;S.planSeg='plan';render();} return;}
   S.pf={kind:'period',list:[{n:'',from,to:to<from?asYmd(asAddDays(now,30)):to}]}; setState({overlay:'plan'});
 }
 async function planPeriod(){S.planNew=null; S.pf={kind:'period',list:vacList().map(v=>({...v}))}; setState({overlay:'plan'});}
@@ -4642,7 +4796,7 @@ async function planSave(){
     if(!formCheck(l.flatMap((v,i)=>[{id:'vf-'+i,bad:!v.from,msg:'시작 날짜를 골라 주세요.'},{id:'vt-'+i,bad:!v.to||v.to<v.from,msg:'마지막 날은 시작 날짜와 같거나 뒤여야 해요.'},{id:'vf-'+i,bad:!!v.from&&!!v.to&&v.to>=v.from&&clash(i),msg:'다른 방학과 날짜가 겹쳐요.'}])))return;
     const periods=l.map(v=>({n:v.n||'',from:v.from,to:v.to})).sort((a,b)=>a.from.localeCompare(b.from));
     const add=S.planNew; if(!await planWrite(p=>({...p,periods,rows:p.rows.length?p.rows:add||[]})))return;
-    if(add){S.planEdit=!add.length;S.planSeg='plan';} S.planNew=null; closeOverlay(); return;
+    if(add){S.planEdit=true;S.planWeek=false;S.planPane='list';S.planSel=null;S.planSeg='plan';} S.planNew=null; closeOverlay(); return;
   }
   if(!formCheck([{id:'pf-text',bad:!text,msg:'할 일을 적어 주세요.'},{id:'pf-s',bad:!f.s,msg:'시작 시각을 골라 주세요.'},{id:'pf-e',bad:!!f.e&&f.e<=f.s,msg:'끝 시각은 시작보다 뒤여야 해요.'},{id:'pf-days',bad:!f.days.length,msg:'요일을 하나 이상 골라 주세요.'}]))return;
   const r={id:f.id||newId(),s:f.s,e:f.e||'',text:text.slice(0,40),days:f.days.slice().sort(),go:PLAN_GO[f.go]?f.go:'',...(PK[f.k]?{k:f.k}:{})};
@@ -5859,7 +6013,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.50', APP_CACHE='family-plan-v59'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.52', APP_CACHE='family-plan-v61'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

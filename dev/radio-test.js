@@ -40,7 +40,7 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   console.log('\n[1] 시간표 만들기·고치기');
   await ev(()=>{window.__askAuto=k=>k==='confirm'?true:'1234';return rewardRef().set({pinHash:null},{merge:true});});
   ok(/오늘의 사자성어 5개/.test(await ev(()=>document.querySelector('.pl-strip').textContent)),'시간표가 없으면 우리집 띠에 아침 라디오만');
-  await ev(()=>openPlan()); ok(await ev(()=>/아직 시간표가 없어요/.test(document.body.innerText)),'일정 탭 > 시간표: 없을 때 만들기 단추');
+  await ev(()=>openPlan()); ok(await ev(()=>/방학 하루 만들기/.test(document.body.innerText)),'일정 탭 > 시간표: 없을 때 만들기 단추');
   await ev(()=>{VAC_DEF.length=0;return planCreate();}); await page.waitForTimeout(100);   // 정해 둔 방학이 없을 때는 기간부터 묻는다
   await ev(()=>{S.pf.list[0].to='2000-01-01';render();return planSave();}); ok(await ev(()=>!!document.querySelector('.f-err'))&&!await store(ev,'meta/plan'),'끝 날짜가 앞서면 입력칸 아래 오류, 저장 안 함');
   await ev(()=>{S.pf.list[0].to=asYmd(asAddDays(new Date(),40));return planSave();}); await page.waitForTimeout(400);

@@ -2385,7 +2385,7 @@ function buildWallView(){
 const AS_CFG_KEY='fp_assist_cfg';
 const AS_EXAM_ART='https://claude.ai/artifact/3WLAoQshgPRiSaFZXvAUR2'; // 아이가 쓰는 문제은행(AI 선생님 포함)
 const AS_EXAM_PUB='https://wonithink-a11y.github.io/exam/';
-const AS_CFG_DEF={name:'',voice:'Kore',ttsMode:'auto',autoBrief:true,briefTime:'07:40',weekdaysOnly:true,leave:'08:00',awakeMode:'window',awakeFrom:'07:40',awakeTo:'08:30',kmaKey:'',geminiKey:'',examUrl:'',asName:'루미',speed:1.15,boost:2,agent:true,wakeWord:false,openTalk:false,liveModel:'',push:false,vapid:'',deviceLabel:'',wallLayout:'lanes',multiVoice:true,lumiMode:'full',homeView:'kid'};
+const AS_CFG_DEF={name:'',voice:'Kore',ttsMode:'auto',autoBrief:true,briefTime:'07:40',weekdaysOnly:true,leave:'08:00',awakeMode:'window',awakeFrom:'07:40',awakeTo:'08:30',kmaKey:'',geminiKey:'',examUrl:'',examIn:'edge',asName:'루미',speed:1.15,boost:2,agent:true,wakeWord:false,openTalk:false,liveModel:'',push:false,vapid:'',deviceLabel:'',wallLayout:'lanes',multiVoice:true,lumiMode:'full',homeView:'kid'};
 const AS_VOICES=[['Kore','Kore · 여성'],['Aoede','Aoede · 여성'],['Leda','Leda · 여성'],['Sulafat','Sulafat · 여성'],['Vindemiatrix','Vindemiatrix · 여성'],['Zephyr','Zephyr · 여성'],['Callirrhoe','Callirrhoe · 여성'],['Despina','Despina · 여성'],['Charon','Charon · 남성'],['Puck','Puck · 남성'],['Fenrir','Fenrir · 남성'],['Orus','Orus · 남성'],['Iapetus','Iapetus · 남성'],['Achird','Achird · 남성'],['Algenib','Algenib · 남성'],['Schedar','Schedar · 남성']];
 const WX_LAT=35.0226, WX_LON=126.7895; // 나주 빛가람동 (가든 앱과 같은 좌표)
 const AS_DOW='일월화수목금토';
@@ -2982,7 +2982,7 @@ function asShare(){
 }
 function asCollectSettings(){
   const v=id=>((document.getElementById(id)||{}).value||'').trim(); const c=id=>!!(document.getElementById(id)||{}).checked;
-  asSetCfg({multiVoice:c('as-s-multi'),name:v('as-s-name'),asName:v('as-s-asname')||'루미',agent:c('as-s-agent'),lumiMode:v('as-s-lmode')==='readonly'?'readonly':'full',wakeWord:c('as-s-wake'),openTalk:c('as-s-opentalk'),liveModel:v('as-s-live'),vapid:v('as-s-vapid'),deviceLabel:v('as-s-dev'),voice:v('as-s-voice')||'Kore',speed:parseFloat(v('as-s-speed'))||1.15,boost:parseFloat(v('as-s-boost'))||2,ttsMode:v('as-s-mode')||'auto',autoBrief:c('as-s-auto'),briefTime:v('as-s-btime')||'07:00',weekdaysOnly:c('as-s-wk'),leave:v('as-s-leave')||'08:00',awakeMode:v('as-s-awake')||'window',awakeFrom:v('as-s-afrom')||'07:40',awakeTo:v('as-s-ato')||'08:30',kmaKey:v('as-s-kma'),geminiKey:v('as-s-gem'),examUrl:v('as-s-exam')});
+  asSetCfg({examIn:v('as-s-examin')||'edge',multiVoice:c('as-s-multi'),name:v('as-s-name'),asName:v('as-s-asname')||'루미',agent:c('as-s-agent'),lumiMode:v('as-s-lmode')==='readonly'?'readonly':'full',wakeWord:c('as-s-wake'),openTalk:c('as-s-opentalk'),liveModel:v('as-s-live'),vapid:v('as-s-vapid'),deviceLabel:v('as-s-dev'),voice:v('as-s-voice')||'Kore',speed:parseFloat(v('as-s-speed'))||1.15,boost:parseFloat(v('as-s-boost'))||2,ttsMode:v('as-s-mode')||'auto',autoBrief:c('as-s-auto'),briefTime:v('as-s-btime')||'07:00',weekdaysOnly:c('as-s-wk'),leave:v('as-s-leave')||'08:00',awakeMode:v('as-s-awake')||'window',awakeFrom:v('as-s-afrom')||'07:40',awakeTo:v('as-s-ato')||'08:30',kmaKey:v('as-s-kma'),geminiKey:v('as-s-gem'),examUrl:v('as-s-exam')});
 }
 function asSaveSettings(){
   asCollectSettings(); mbSave();
@@ -3001,7 +3001,13 @@ function asTestVoice(){
   asCollectSettings(); A.mode='settings';asRender();
   asSpeak('오늘 브리핑은 이런 목소리로 들려 드려요. 우산은 필요 없고, 가볍게 입고 가면 좋아요.',undefined,undefined,true);
 }
-function asOpenExam(pub){window.open(pub?AS_EXAM_PUB:examUrl(),'_blank','noopener');}
+// 안드로이드는 claude.ai 주소를 클로드 앱이 가로챈다. 고른 브라우저(엣지·크롬)를 콕 집어 열고, 그 브라우저가 없으면 원래 주소로 연다
+const EXAM_IN={edge:'com.microsoft.emmx',chrome:'com.android.chrome'};
+function extUrl(u){
+  const p=EXAM_IN[asCfg().examIn]; if(!p||!/Android/i.test(navigator.userAgent)||!/^https:\/\/(www\.)?claude\.ai\//.test(u))return u;
+  return'intent://'+u.slice(8)+'#Intent;scheme=https;package='+p+';S.browser_fallback_url='+encodeURIComponent(u)+';end';
+}
+function asOpenExam(pub){window.open(extUrl(pub?AS_EXAM_PUB:examUrl()),'_blank','noopener');}
 
 function asRender(){
   if(!A.open)return;
@@ -3037,6 +3043,7 @@ ${members().map(m=>`<div class="as-mb"><span class="as-mb-ic" style="background:
 <label>기상청 API 키 <small>(${own('kmaKey','kma_api_key')})</small></label><input id="as-s-kma" value="${esc(cfg.kmaKey)}" placeholder="비워 두면 가든 앱 키 사용" autocomplete="off">
 <label>Gemini API 키 <small>(${own('geminiKey','gemini_api_key')})</small></label><input id="as-s-gem" type="password" value="${esc(cfg.geminiKey)}" placeholder="비워 두면 가든 앱 키 사용" autocomplete="off">
 <label>문제은행 주소</label><input id="as-s-exam" value="${esc(cfg.examUrl)}" placeholder="${esc(AS_EXAM_ART)}">
+<label>문제은행 여는 곳 <small>(안드로이드, 이 기기만)</small></label><select id="as-s-examin">${[['edge','엣지'],['chrome','크롬'],['app','기기 설정대로 (클로드 앱)']].map(([v,l])=>`<option value="${v}"${cfg.examIn===v?' selected':''}>${l}</option>`).join('')}</select>
 <details class="as-adv"><summary>고급 · 실시간 모델 · 푸시 알림</summary>
 <label>실시간 대화 모델 <small>(비우면 자동으로 찾아요)</small></label><input id="as-s-live" value="${esc(cfg.liveModel)}" placeholder="예: gemini-3.8-live" autocomplete="off">
 <label>이 기기 이름 <small>(푸시 알림 구분용, 선택)</small></label><input id="as-s-dev" value="${esc(cfg.deviceLabel)}" placeholder="예: 엄마 폰" maxlength="12">
@@ -4555,7 +4562,7 @@ async function planToggle(id){
 }
 const examLink=h=>{const u=examUrl();return h&&/claude\.ai/.test(u)&&!u.includes('#')?u+'#'+h:u;};
 function planGo(go){
-  if(go==='hist'||go==='exam')window.open(examLink(go==='hist'?'hist':''),'_blank','noopener');
+  if(go==='hist'||go==='exam')window.open(extUrl(examLink(go==='hist'?'hist':'')),'_blank','noopener');
   else radioOpen({kind:go==='radio'?'all':go,start:true});
 }
 const planGoBtn=(go,pri)=>`<button class="pl-go${pri?' pri':''}" onclick="planGo('${go}')" aria-label="${PLAN_GO[go][0]} 열기">${uiIco(PLAN_GO[go][1],18)}<span>${PLAN_GO[go][0]}</span></button>`;
@@ -5216,7 +5223,7 @@ function rdRender(){
     b=`<button class="rd-big" onclick="rdRun({kind:'all'})">${uiIco('speaker',24)} 이어서 모두 듣기</button>
 <div class="rd-list"><div class="rd-it">${ck(day.sj)}<div><b>사자성어 ${s.items.length}개</b><small>${s.items.map(x=>esc(x.e)).join(', ')}</small></div><button class="pl-go" onclick="rdRun({kind:'sj'})">듣기</button><button class="pl-go" onclick="rdRun({kind:'sj',quiz:true})">문제만</button></div>
 <div class="rd-it">${ck(day.my)}<div><b>신화 1편</b><small>${esc(m.items[0].e)}</small></div><button class="pl-go" onclick="rdRun({kind:'my'})">듣기</button></div>
-<div class="rd-it">${ck(day.hist)}<div><b>역사 교과서</b><small>문제은행에서 읽어 줘요</small></div><a class="pl-go" style="text-decoration:none" href="${esc(examLink('hist'))}" target="_blank" rel="noopener">열기</a>${day.hist?'':'<button class="pl-go" onclick="rdHist()">다 들었어요</button>'}</div></div>
+<div class="rd-it">${ck(day.hist)}<div><b>역사 교과서</b><small>문제은행에서 읽어 줘요</small></div><a class="pl-go" style="text-decoration:none" href="${esc(extUrl(examLink('hist')))}" target="_blank" rel="noopener">열기</a>${day.hist?'':'<button class="pl-go" onclick="rdHist()">다 들었어요</button>'}</div></div>
 ${note}${day.sj?`<div class="rd-act"><button class="pl-go" onclick="rdRun({kind:'sj',more:true})">다음 사자성어 ${RD_N}개 더 듣기</button></div>`:''}`;
   }else if(R.phase==='play'){
     const it=R.items[R.i]; ttl=R.kind==='sj'?'사자성어 '+(R.i+1)+' / '+R.items.length:'오늘의 신화';
@@ -6065,7 +6072,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.56', APP_CACHE='family-plan-v65'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.57', APP_CACHE='family-plan-v66'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -6852,7 +6859,7 @@ function buildGuideView(){
   return`
 <header>
   <div class="hd-row" style="margin-bottom:12px">
-    <div><div class="hd-sub">${uiIco('book',15)} 빛가람중학교 1학년</div><div class="hd-title">수행평가 가이드</div></div>
+    <div><div class="hd-sub">${uiIco('book',15)} 중학교 1학년</div><div class="hd-title">수행평가 가이드</div></div>
   </div>
 </header>
 <div class="screen scr-guide">

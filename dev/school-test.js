@@ -1,0 +1,93 @@
+// 방학 시간표 칸·학교 시간표·급식 테스트: PLAYWRIGHT_PATH=... CHROME_PATH=... node dev/school-test.js  (가짜 Firestore·가짜 나이스 응답. 응답 모양은 2026-12-29 실제 응답을 따름)
+const fs=require('fs'),path=require('path');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH||'playwright');
+const root=path.join(__dirname,'..'), tmp=path.join(root,'.tmp'); fs.mkdirSync(tmp,{recursive:true});
+let html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/<script src="https:\/\/www\.gstatic\.com\/firebasejs\/[^"]+"><\/script>/g,'');
+html=html.replace('<style>','<script>'+fs.readFileSync(path.join(__dirname,'firestore-stub.js'),'utf8')+'</script>\n<style>');
+const file=path.join(tmp,'index_school.html'); fs.writeFileSync(file,html);
+let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
+const SCH={office:'B10',code:'1234567',name:'시험중학교',kind:'중학교',grade:'1',cls:'3',y:2026};
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox']});
+  async function open(at,vp,o={}){   // at: 화면의 현재 시각
+    const ctx=await browser.newContext({viewport:vp||{width:1138,height:712},timezoneId:'Asia/Seoul'}); await ctx.clock.install({time:new Date(at+'+09:00')});
+    await ctx.addInitScript(d=>{
+      localStorage.setItem('fc','TEST'); window.__req=[]; window.__seed=d.seed||{};
+      const T=[['* 기술·가정','과학','수학','영어','영어','사회'],['진로와 직업','사회','동아리활동','음악','수학','영어','국어'],['체육','국어','미술','미술','수학','정보','자율·자치활동'],['수학','기술·가정','기술·가정','과학','국어','체육'],['국어','영어','체육','과학','사회','도덕']];
+      const M='보리밥 <br/>우거지순대국 (2.5.6.9.10.13)<br/>알감자조림 (1.5.6.13.18)<br/>요거트과일샐러드 (1.2.5)<br/>고기완자전/양파간장 (1.2.5)<br/>배추김치 (9)';
+      window.fetch=async u=>{u=new URL(String(u),location.href); if(u.host!=='open.neis.go.kr')return new Response('{}',{status:500});
+        const q=Object.fromEntries(u.searchParams), ep=u.pathname.split('/').pop(); window.__req.push({ep,...q}); if(window.__down||window.__down1===ep)throw new TypeError('Failed to fetch');
+        let r=[]; const days=(a)=>[0,1,2,3,4].map(i=>{const d=new Date(+a.slice(0,4),+a.slice(4,6)-1,+a.slice(6)+i);return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');});
+        if(ep==='schoolInfo')r=q.SCHUL_KND_SC_NM==='중학교'&&q.SCHUL_NM.includes('시험')?[{ATPT_OFCDC_SC_CODE:'B10',SD_SCHUL_CODE:'1234567',SCHUL_NM:'시험중학교',SCHUL_KND_SC_NM:'중학교',ORG_RDNMA:'서울특별시 시험구 시험로 1'}]:[];
+        else if(/Timetable$/.test(ep))days(q.TI_FROM_YMD).forEach((y,i)=>{const s=y==='20270101'?'신정':T[i][q.PERIO-1]; if(s&&y<'20270108')r.push({ALL_TI_YMD:y,PERIO:q.PERIO,ITRT_CNTNT:s});});   // 공휴일은 실제로도 모든 교시에 이름이 온다
+        else if(ep==='mealServiceDietInfo')r=days(q.MLSV_FROM_YMD).filter(y=>y!=='20270101'&&y<'20270108').map(y=>({MLSV_YMD:y,DDISH_NM:M,CAL_INFO:'882.5 Kcal'}));
+        else if(ep==='SchoolSchedule')r=[['20261230','학생회장단선거','해당없음'],['20270101','신정','공휴일'],['20270108','겨울방학','휴업일']].filter(x=>x[0]>=q.AA_FROM_YMD&&x[0]<=q.AA_TO_YMD).map(x=>({AA_YMD:x[0],EVENT_NM:x[1],SBTR_DD_SC_NM:x[2]}));
+        r=r.slice(0,5);   // 열쇠가 없으면 쪽 번호와 상관없이 앞 5줄만
+        return new Response(JSON.stringify(r.length?{[ep]:[{head:[{list_total_count:r.length},{RESULT:{CODE:'INFO-000'}}]},{row:r}]}:{RESULT:{CODE:'INFO-200',MESSAGE:'해당하는 데이터가 없습니다.'}}));};
+    },{seed:o.school===false?{}:{'families/TEST/meta/school':SCH,...(o.seed||{})}});
+    const page=await ctx.newPage(); page.on('pageerror',e=>errs.push(e.message));
+    await page.goto('file://'+file+(o.q||'')); await ctx.clock.runFor(1500); await page.waitForTimeout(150);
+    const ev=(f,a)=>page.evaluate(f,a); await ev(()=>{_pinUntil=Date.now()+1e10;window.__askAuto=()=>true;});
+    return{ctx,page,ev,run:async ms=>{await ctx.clock.runFor(ms||500);await page.waitForTimeout(60);},strip:()=>ev(()=>document.querySelector('.pl-strip,.w-plan').textContent)};
+  }
+  const store=(ev,k)=>ev(k=>window.__store['families/TEST/'+k]||null,k);
+
+  console.log('\n[1] 방학 시간표 칸');
+  let {ctx,page,ev,run,strip}=await open('2026-12-29T10:00:00',null,{school:false});
+  ok(/사자성어/.test(await strip()),'학교도 시간표도 없으면 띠는 예전 그대로');
+  await ev(()=>openPlan()); await page.click('text=빈 칸에 적기'); await run(); await ev(()=>planSave()); await run();
+  ok(await ev(()=>S.plan.rows.length===0&&!!S.planEdit&&document.querySelectorAll('button.tg-c').length===7*14),'빈 칸으로 시작: 7일 × 14시간 칸이 바로 나옴');
+  await page.click('[aria-label="수요일 14:00에 적기"]'); await run();
+  ok(await ev(()=>S.pf.s==='14:00'&&S.pf.e==='15:00'&&S.pf.days.join()==='3'),'빈 칸을 누르면 그 요일·시각이 채워짐');
+  await page.fill('#pf-text','피아노'); await page.click('text=평일 모두'); await page.fill('#pf-e','16:30'); await ev(()=>planSave()); await run();
+  let p=await store(ev,'meta/plan'); ok(p.rows.length===1&&p.rows[0].days.join()==='1,2,3,4,5'&&p.rows[0].text==='피아노','평일 모두로 저장');
+  ok(await ev(()=>document.querySelectorAll('button.tg-i').length===5&&document.querySelectorAll('.tg-c.cont').length===5&&!!document.querySelector('[aria-label="월요일 16:30에 적기"]')),'두 시간 반짜리: 다음 칸은 이어서, 남은 반 시간은 16:30부터 적기');
+  await page.click('button.tg-i'); await run(); await page.click('text=이 칸 지우기'); await run(); await run(); ok((await store(ev,'meta/plan')).rows.length===0&&await ev(()=>S.overlay===null),'시트에서 지우기');
+  await page.click('[aria-label="월요일 21:00에 적기"]'); await run(); await page.fill('#pf-text','일기'); await ev(()=>planSave()); await run(); await page.click('text=고치기 끝내기'); await page.click('text=한 주 보기'); ok(await ev(()=>!document.querySelector('button.tg-c,button.tg-i')&&document.querySelectorAll('.tg-i').length===1),'한 주 보기는 읽기만'); await ctx.close();
+
+  console.log('\n[2] 학교 고르기');
+  ({ctx,page,ev,run,strip}=await open('2026-12-29T08:00:00',null,{school:false})); await ev(()=>openPlan()); await page.click('.pl-seg >> text=학교'); await page.click('.save-btn >> text=학교 고르기'); await run();
+  await page.click('.save-btn >> text=찾기'); ok(await ev(()=>!!document.querySelector('.f-err')&&!window.__req.length),'이름이 비면 입력칸 아래 오류');
+  await page.fill('#sf-q','없는곳'); await page.click('.save-btn >> text=찾기'); await run(); ok(await ev(()=>/찾는 학교가 없어요/.test(document.querySelector('.sheet').textContent)),'결과 없음 안내');
+  await page.selectOption('#sf-area','B10'); await page.fill('#sf-q','시험 중'); await page.press('#sf-q','Enter'); await run(); ok(await ev(()=>window.__req.at(-1).ATPT_OFCDC_SC_CODE==='B10'&&document.querySelectorAll('.sc-res button').length===1),'지역과 이름으로 찾기'); await page.screenshot({path:path.join(tmp,'school_find.png')});
+  await page.click('.sc-res button'); await page.click('text=2학년'); await ev(()=>schSave()); ok(await ev(()=>!!document.querySelector('.f-err')),'반이 비면 오류');
+  await page.fill('#sf-cls','3반'); await page.click('text=1학년'); ok(await page.inputValue('#sf-cls')==='3반','학년을 바꿔도 적은 반이 남음'); await page.screenshot({path:path.join(tmp,'school_class.png')}); await ev(()=>schSave()); await run(); await run();
+  const s=await store(ev,'meta/school'); ok(JSON.stringify(s)===JSON.stringify(SCH),'학교·학년·반 저장 '+JSON.stringify(s));
+
+  console.log('\n[3] 시간표·점심');
+  const tt=await ev(()=>document.querySelector('.tg').innerText); ok(/기술·가정/.test(tt)&&!/\*/.test(tt)&&/자율·자치활동/.test(tt),'5줄 제한에도 7교시까지 모두 받음'); ok(await ev(()=>window.__req.filter(r=>r.ep==='misTimetable').every(r=>r.PERIO&&r.TI_TO_YMD-r.TI_FROM_YMD!==0)),'교시별로 한 주씩 요청');
+  ok(await ev(()=>{const c=[...document.querySelectorAll('.tg-s')].filter((_,i)=>i%5===4);return c[0].textContent==='신정'&&c.length===7&&c.slice(1).every(x=>!x.textContent);}),'공휴일은 이름만, 빈 8교시 줄 없음');
+  const meal=await ev(()=>document.querySelector('.sc-col .sec').innerText); ok(/오늘 점심/.test(meal)&&/우거지순대국/.test(meal)&&!/2\.5\.6/.test(meal)&&/882kcal/.test(meal.replace(/ /g,'')),'오늘 점심(알레르기 번호는 뺌)');
+  await page.click('[aria-label^="수요일"]'); ok(await ev(()=>/학생회장단선거/.test(document.querySelector('.sc-col').textContent)),'요일을 누르면 그날 점심과 학교 일정');
+  const n0=await ev(()=>window.__req.length); await ev(()=>{for(let i=0;i<5;i++)render();}); await run(); ok(await ev(()=>window.__req.length)===n0,'다시 그려도 또 받지 않음');
+  await page.click('text=다음 주'); await run(); ok(await ev(()=>/겨울방학/.test(document.querySelector('.tg').innerText)),'다음 주: 방학 시작일 표시'); await page.click('text=다음 주'); await run(); ok(await ev(()=>/아직 이 주의 시간표를/.test(document.body.innerText)),'아직 없는 주 안내'); await ctx.close();
+
+  console.log('\n[4] 우리집 띠');
+  const st=async(at,o)=>{const x=await open(at,null,o); const r=await x.strip(); await x.ctx.close(); return r;};
+  const plan=(f,t)=>({seed:{'families/TEST/meta/plan':{from:f,to:t,rows:[{id:'a',s:'00:00',e:'23:59',text:'방학 숙제',days:[0,1,2,3,4,5,6],go:''}]}}});
+  const [a,b,c,d,e,f,g]=await Promise.all([st('2026-12-29T08:00:00'),st('2026-12-29T11:00:00'),st('2026-12-29T16:00:00'),st('2026-12-31T16:00:00'),st('2026-12-29T11:00:00',plan('2026-12-28','2027-02-28')),st('2026-12-29T11:00:00',plan('2027-01-08','2027-02-28')),st('2027-01-20T11:00:00')]);
+  ok(/오늘 시간표진로와 직업 · 사회/.test(a),'아침: 오늘 시간표'); ok(/오늘 점심보리밥, 우거지순대국/.test(b),'점심 전: 오늘 점심'); ok(/내일 시간표체육 · 국어/.test(c),'하교 뒤: 내일 시간표'); ok(/월요일 시간표기술·가정/.test(d),'쉬는 날과 주말을 건너뛰어 월요일 '+d);
+  ok(/방학 숙제/.test(e)&&!/점심/.test(e),'방학 기간이면 방학 시간표'); ok(/오늘 점심/.test(f),'방학 시작 전이면 학교'); ok(/사자성어/.test(g),'학교 자료가 없으면 라디오 띠');
+
+  console.log('\n[5] 받지 못했을 때');
+  ({ctx,page,ev,run,strip}=await open('2026-12-29T08:00:00')); await ev(()=>openPlan()); await ev(()=>{window.__down=true;_schTry[schId()+'2026-12-28']=0;S.sch.w['2026-12-28'].at=0;render();}); await run(); ok(await ev(()=>/일부 자료를 받지 못했어요/.test(document.body.innerText)&&/우거지순대국/.test(document.body.innerText)),'끊겨도 받아 둔 자료는 남고 안내'); 
+  await ev(()=>{window.__down=false;}); await page.click('text=다시 받기'); await run(); ok(await ev(()=>!/받지 못했어요/.test(document.querySelector('.screen').innerText)),'다시 받기'); await ctx.close();
+
+  console.log('\n[6] 화면 (가짜 서버 기준 캡처)');
+  await Promise.all([[1138,712],[1280,800],[390,844]].map(async([w,h])=>{
+    const {ctx,page,ev,run}=await open('2026-12-29T11:00:00',{width:w,height:h});
+    const shot=async(n,th)=>{await run(350); await page.screenshot({path:path.join(tmp,`school_${n}_${w}_${th}.png`)}); const o=await ev(()=>{const r=document.querySelector('.sheet')||document.getElementById('app');return[...r.querySelectorAll('button,.tg-c,.tg-i,.sc-meal li')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.right>innerWidth+1||b.left<-1||e.scrollWidth>e.clientWidth+2);}).map(e=>e.textContent.trim().slice(0,20)).slice(0,3);}); ok(!o.length,`${n} ${w} ${th}: 넘치는 것 없음 ${o}`);};
+    for(const th of ['dark','light']){
+      await ev(t=>{S.theme=t;applyPrefs();S.tab='stamp';render();},th); await shot('home',th);
+      if(w>=1000)ok(await ev(()=>document.documentElement.scrollHeight<=innerHeight+1),`우리집 ${w}: 스크롤 없음`);
+      await ev(()=>openPlan()); await shot('week',th);
+      await ev(()=>{S.planSeg='plan';S.plan={from:'2027-01-08',to:'2027-02-28',rows:PLAN_SAMPLE.map(([s,e,text,days,go],i)=>({id:'r'+i,s,e,text,days,go:go||''}))};S.planEdit=true;render();}); await shot('edit',th);
+      await ev(()=>planForm('r1')); await shot('form',th); await ev(()=>closeOverlay()); await run(); await ev(()=>{S.planEdit=false;S.plan=null;});
+    }
+    await ctx.close();
+    if(w>=1000)for(const l of ['lanes','cards']){const x=await open('2026-12-29T11:00:00',{width:w,height:h},{q:'?view=wall'}); await x.ev(l=>{asSetCfg({wallLayout:l,awakeMode:'always'});render();},l); await x.page.screenshot({path:path.join(tmp,`school_wall_${l}_${w}.png`)});
+      ok(/오늘 점심/.test(await x.strip())&&await x.ev(()=>[...document.querySelectorAll('.wall .w-card')].every(e=>e.getBoundingClientRect().bottom<=innerHeight+1)),`벽걸이 ${l} ${w}: 점심이 나오고 카드가 화면 안`); await x.ctx.close();}
+  }));
+  console.log('\n페이지 오류:',errs.length?errs.join('\n'):'없음'); await browser.close();
+  console.log(fails||errs.length?'\n실패 '+fails:'\n모든 검사 통과'); process.exit(fails||errs.length?1:0);
+})().catch(e=>{console.error(e);process.exit(1);});

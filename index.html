@@ -9,6 +9,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#5B7FFF">
 <link rel="manifest" href="manifest.json">
+<script>
+// 태블릿은 시계·배터리 줄과 아래 버튼 줄까지 숨기는 전체 화면(manifest.json), 폰·PC는 줄을 남긴다(manifest-phone.json)
+if(Math.min(screen.width,screen.height)<600||/Windows|Macintosh|CrOS/.test(navigator.userAgent))document.querySelector('link[rel=manifest]').href='manifest-phone.json';
+</script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>패밀리 플랜</title>
 <!-- Firebase SDK (CDN - 인터넷 연결 시 자동 캐시됨) -->
@@ -5249,7 +5253,13 @@ function applyPrefs(){
   const r=document.documentElement;
   r.dataset.theme=dark?'dark':'light';
   r.style.setProperty('--fs',FS_MAP[S.fs]||1);
-  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=dark?'#1B1D2B':'#5B7FFF';
+  syncBar();
+}
+// 시계·배터리 줄 색을 지금 화면 맨 위 색과 맞춘다(줄이 보이는 폰, 전체 화면으로 다시 설치하기 전의 태블릿)
+function syncBar(){
+  const tc=document.querySelector('meta[name=theme-color]'); if(!tc)return;
+  const c=KIOSK?'#060811':document.documentElement.dataset.theme!=='dark'?'#F5F4FF':S.tab==='stamp'?'#12162D':'#1E2133';
+  if(tc.content!==c)tc.content=c;
 }
 // 화면 모드 한 번에 바꾸기: 자동(시스템) → 라이트 → 다크 → 자동. 우리집 머리 오른쪽 아이콘이 이걸 한다(브리핑은 날씨 카드·위 띠의 "브리핑 듣기")
 const THEME_NAME={auto:'자동(시스템)',light:'라이트',dark:'다크'}, THEME_ICO={auto:'contrast',light:'sun',dark:'moon'};
@@ -5286,7 +5296,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.36';
+const APP_VER='v4.37';
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -6423,6 +6433,7 @@ function render(){
   try{
   // 가족 코드 없으면 웰컴 화면
   if(!S.familyCode){document.getElementById('app').innerHTML=buildWelcome();return;}
+  syncBar();
   if(KIOSK){document.getElementById('app').innerHTML=buildWallView();return;}
   const scrollTop=document.querySelector('.screen')?.scrollTop||0;
   let main='';
@@ -6785,7 +6796,7 @@ async function batchWrite(ops,size=400){
     await b.commit();
   }
 }
-function isPWA(){return window.matchMedia('(display-mode:standalone)').matches||window.navigator.standalone===true}
+function isPWA(){return window.matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||window.navigator.standalone===true}
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    PWA 설정

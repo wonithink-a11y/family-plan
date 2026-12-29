@@ -1252,6 +1252,9 @@ button.td-t{text-align:left;min-height:44px}
 .pc.mv .pc-s,.pc-h{touch-action:none;cursor:grab}.pc-h circle{fill:var(--text);stroke:var(--card);stroke-width:3}.pc-h .hit{fill:transparent;stroke:none}
 .sec-pill.td-n{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}.td-n b{font-size:22px;font-weight:700;line-height:1}
 .w-n{font-size:44px;font-weight:300;line-height:1.2}.w-n small{font-size:20px}
+.wall .nc{--text:#ECEEF8;--ask-sub:#A9B1D6;--card:#1B2036;--ask-key:rgba(255,255,255,.1)}
+.w-ring{height:280px;margin-bottom:8px}.w-ring .nc-b{inset:0}.w-ring .pc{width:min(100cqh,100cqw)}
+@media (min-width:1000px) and (orientation:landscape){.w-kid{display:flex;flex-direction:column}.w-kid-in{flex:1}.w-ringed{display:flex;flex-direction:column;min-height:0}.w-ringed>*{flex:none}.w-ringed>.w-ring{flex:1 1 0;height:auto;min-height:0}}
 .pc-s.pop>path{stroke:var(--text);stroke-width:3;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
 .pc.home .pc-s:not(.pop){opacity:.5}.pc.home text{font-size:18px}.pc.home .pc-s,.pc.home .pc-0{cursor:inherit}
 .nc{position:relative;container-type:size;height:300px;overflow:hidden!important}
@@ -2353,7 +2356,7 @@ function buildWallView(){
   <div class="w-top"><div class="w-left"><div class="w-clock">${hh}:${mm}</div><div class="w-date">${now.getMonth()+1}월 ${now.getDate()}일 ${DOW[now.getDay()]}요일</div>${leave?`<div class="w-leave">${leave}</div>`:''}</div>${buildWallWeather()}</div>
   ${asCfg().wallLayout==='cards'?buildPlanStrip(true)+`  <div class="w-grid${isVac()&&!preps.length?' no-pr':''}">
     <div class="w-card w-c-rt"><div class="w-h">아침 루틴 <span>${rp.n} / ${rp.total}</span></div>${rtRows}${rp.all?'<div class="w-done">오늘 루틴 완료</div>':''}${wallTodo(4,1)}</div>
-    <div class="w-card w-c-as"><div class="w-h">수행평가 <span>${g.today.length?'오늘 마감 '+g.today.length+'개':''}</span></div>${asRows.length?asRows.map(asRow).join(''):'<div class="w-empty">마감이 다가오는 수행평가가 없어요</div>'}</div>
+    ${ringOn()?`<div class="w-card w-c-as nc${asRows.length?' has':''}"><div class="nc-b">${nowRing()}</div>${asRows.length?`<div class="nc-a"><span class="as-dd" style="background:${asRows[0].d<0?'#7B83A8':dBadge(asRows[0].d,asRows[0].done,getColor(asRows[0].subject)).c}">${asRows[0].d<0?'지남':dBadge(asRows[0].d,asRows[0].done,getColor(asRows[0].subject)).t}</span><span>수행평가 ${g.today.length+g.soon.length+g.late.length}</span></div>`:''}</div>`:`<div class="w-card w-c-as"><div class="w-h">수행평가 <span>${g.today.length?'오늘 마감 '+g.today.length+'개':''}</span></div>${asRows.length?asRows.map(asRow).join(''):'<div class="w-empty">마감이 다가오는 수행평가가 없어요</div>'}</div>`}
     <div class="w-card w-c-ev"><div class="w-h">다가오는 일정</div>${dd.length?dd.map(x=>ddRow(x.d,x.color,x.title)).join(''):'<div class="w-empty">예정된 일정이 없어요</div>'}</div>
     ${isVac()&&!preps.length?'':`<div class="w-card w-c-pr"><div class="w-h">챙길 준비물</div>${preps.length?preps.map(p=>ddRow(getDays(p.date),'#5B7FFF',p.text)).join(''):'<div class="w-empty">요청된 준비물이 없어요</div>'}</div>`}
     <div class="w-card w-c-st">${STAMP_ON?`<div class="w-h">칭찬 도장 <span>보상 ${openCp}개</span></div><div class="w-stamps">${slots}</div><div class="w-sub">${COUPON_TITLE}까지 ${STAMPS_PER_COUPON-cnt}개 남았어요</div>`:`<div class="w-h">오늘 완료</div><div class="w-n">${doneToday().n}<small> / ${doneToday().total}</small></div>`}<div class="w-tools"><button class="w-tool" onclick="asBrief()" title="오늘 브리핑 듣기"><span>${uiIco('sun',26)}</span><b>브리핑</b></button><button class="w-tool" onclick="asOpen('listen')" title="말로 하기"><span>${uiIco('mic',26)}</span><b>${esc(asName())}</b></button><button class="w-tool" onclick="asOpenExam(false)" title="문제은행 (AI 선생님)"><span>${uiIco('book',26)}</span><b>문제은행</b></button></div></div>
@@ -3208,12 +3211,12 @@ function buildWallLanes(){
   // 벽걸이는 딸 기준(허남원님 결정 2026-12-29). 아빠·엄마 일정은 등록해 두고 루미에게 물어본다
   const lane=m=>{
     const evs=mbEvents(m.id,14);
-    const vac=isVac(), preps=pendingPreps().slice(0,3), asRows=[...g.today,...g.soon,...g.late].slice(0,4), evs2=evs.filter(x=>x.d>0);
+    const vac=isVac(), ring=ringOn(), preps=pendingPreps().slice(0,ring?2:3), asRows=[...g.today,...g.soon,...g.late].slice(0,ring?2:4), evs2=ring&&preps.length?[]:evs.filter(x=>x.d>0);   // 원이 있으면 급한 것만 남긴다
     const rtRows=rp.items.map(it=>`<div class="w-rt${rp.done[it.id]?' on':''}" onclick="toggleRoutine('${esc(it.id)}')"><div class="w-chk">${rp.done[it.id]?uiIco('check',16):''}</div><div>${esc(it.text)}</div></div>`).join('');
     const slots=Array.from({length:STAMPS_PER_COUPON},(_,i)=>`<div class="w-stamp${i<cnt?' on':''}">${i<cnt?uiIco('check',16):''}</div>`).join('');
     return`<div class="w-card w-lane w-kid" style="--mc:${m.color}">${head(m)}<div class="w-kid-in">
 <div><div class="w-h">아침 루틴 <span>${rp.n} / ${rp.total}</span></div>${rtRows}${rp.all?'<div class="w-done">루틴 완료</div>':''}${wallTodo(vac?4:2,1)}<div class="w-tools"><button class="w-tool" onclick="asBrief()" title="오늘 브리핑 듣기"><span>${uiIco('sun',26)}</span><b>브리핑</b></button><button class="w-tool" onclick="asOpen('listen')" title="말로 하기"><span>${uiIco('mic',26)}</span><b>${esc(asName())}</b></button><button class="w-tool" onclick="asOpenExam(false)" title="문제은행"><span>${uiIco('book',26)}</span><b>문제은행</b></button></div></div>
-<div><div class="w-h">수행평가 <span>${g.today.length?'오늘 마감 '+g.today.length+'개':''}</span></div>${asRows.length?asRows.map(asRow).join(''):'<div class="w-empty">마감이 다가오는 수행평가가 없어요</div>'}
+<div class="${ring?'w-ringed':''}">${ring?`<div class="nc w-ring"><div class="nc-b">${nowRing()}</div></div>`:''}<div class="w-h">수행평가 <span>${g.today.length?'오늘 마감 '+g.today.length+'개':''}</span></div>${asRows.length?asRows.map(asRow).join(''):'<div class="w-empty">마감이 다가오는 수행평가가 없어요</div>'}
 ${preps.length||!vac?`<div class="w-h" style="margin-top:12px">챙길 준비물</div>${!preps.length?'<div class="w-empty">요청된 준비물이 없어요</div>':preps.map(p=>`<div class="w-dd"><span class="w-dd-b" style="background:${ddColor(getDays(p.date),'#5B7FFF')}">${ddLabel(getDays(p.date))}</span><span>${esc(p.text)}</span></div>`).join('')}`:''}
 ${evs2.length?`<div class="w-h" style="margin-top:12px">다가오는 일정</div>${evs2.slice(0,2).map(evRow).join('')}`:''}
 ${STAMP_ON?`<div class="w-h" style="margin-top:12px">칭찬 도장 <span>보상 ${openCp}개</span></div><div class="w-stamps">${slots}</div>`:''}
@@ -4262,6 +4265,7 @@ setInterval(fpClockTick,10000);
 function asRowHtml(a){const c=getColor(a.subject);const b=dBadge(a.d,a.done,c);return`<div class="as-row${a.done?' done':''}" onclick="openDetail('${esc(a.id)}')"><span class="as-dd" style="background:${b.c}">${b.t}</span><div class="as-ri"><div class="as-rt"><i style="background:${c.accent}"></i>${esc(a.subject)} 수행평가</div><div class="as-rs">${a.left?esc(a.left)+' · ':''}${a.n}/${a.total} 완료 · ${fmt(a.date)}</div></div></div>`;}
 // 방학 시간표가 있는 날에는 수행평가 자리에 '지금 뭐 하는 시간'을 원으로 보여 준다(허남원님 요청 2026-12-30). 수행평가는 구석 한 칸으로 줄여 남긴다
 let _ncHtml='';
+const ringOn=()=>planOn(todayStr())&&planRows(new Date().getDay()).length>0;
 const nowRing=()=>{const n=new Date();return planClock(planRows(n.getDay()),n.getDay(),true,n,'home');};
 function buildNowCard(rows){
   const a=rows[0], b=a&&dBadge(a.d,a.done,getColor(a.subject));
@@ -4269,7 +4273,7 @@ function buildNowCard(rows){
 }
 function buildAssessCard(){
   const g=asAssessGroups();
-  if(planOn(todayStr())&&planRows(new Date().getDay()).length)return buildNowCard([...g.today,...g.soon,...g.late]);
+  if(ringOn())return buildNowCard([...g.today,...g.soon,...g.late]);
   const row=asRowHtml;
   const rows=[...g.today,...g.soon,...g.late];
   return`<div class="sec">
@@ -6044,7 +6048,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.54', APP_CACHE='family-plan-v63'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.55', APP_CACHE='family-plan-v64'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

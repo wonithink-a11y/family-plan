@@ -118,6 +118,13 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
       for(const l of ['lanes','cards']){await ev(l=>{asSetCfg({wallLayout:l});render();},l); await page.screenshot({path:path.join(tmp,`radio_wall_${l}_${w}.png`)}); ok(await ev(()=>{const b=innerHeight;return [...document.querySelectorAll('.wall .w-card')].every(e=>e.getBoundingClientRect().bottom<=b+1&&e.scrollHeight<=e.clientHeight+2);}),`벽걸이 ${l} ${w}×${h}: 카드가 화면 안에 있고 내용이 안 잘림`);} await ctx.close();}
   }));
 
+  console.log('\n[9b] 우리집 "오늘의 사자성어" = 라디오가 오늘 들려주는 5개');
+  {const {ctx,page,ev,until}=await open(''); const seen=()=>ev(()=>[...document.querySelectorAll('.wd-ic .wd-i b')].map(e=>e.textContent).join()), set=()=>ev(()=>rdSet('sj').items.map(x=>x.e).join());
+    await until(()=>!!R.data); await page.waitForTimeout(100); const a=await seen(); ok(a===W.slice(0,5).join()&&a===await set(),'앱을 열면 저절로 오늘의 5개가 나옴: '+a);
+    await ev(()=>rdFinish(rdSet('sj'),{first:5,total:5})); await page.waitForTimeout(200); ok(await seen()===a&&await ev(()=>S.radio.sj)===5,'다 듣고 나도 오늘은 같은 5개');
+    await ev(()=>{S.planDay=null;render();}); ok(await seen()===W.slice(5,10).join(),'다음 날에는 다음 5개'); await ctx.close();}
+  {const {ctx,page,ev}=await open('',null,true); await page.waitForTimeout(300); ok(await ev(()=>!R.data&&document.querySelectorAll('.wd-ic .wd-i').length===5),'라디오가 안 열린 기기에서는 앱에 든 사자성어 5개'); await ctx.close();}
+
   if(fs.existsSync(path.join(root,'radio'))){
     console.log('\n[10] 실제 라디오 자료(잠긴 파일)');
     const all=['sj','my',...fs.readdirSync(path.join(root,'radio/a')).map(f=>'a/'+f.replace('.bin',''))], rd=n=>fs.readFileSync(path.join(root,'radio',n+'.bin'));

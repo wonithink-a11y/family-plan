@@ -1532,7 +1532,7 @@ function startSync(code){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 const STAMPS_PER_COUPON=10;   // 도장 10개마다 보상 하나
 /* 보상은 미리 정한 목록이 없다(허남원님 결정 2026-12-29). 10개가 차면 "정하기 전"(pick:true)으로 생기고,
-   부모와 아이가 이야기해서 정한 것을 적는다(부모 PIN). 쓰기 전에는 고칠 수 있다.
+   부모와 아이가 이야기해서 정한 것을 적는다(PIN 없음. 사용 처리만 부모 PIN). 쓰기 전에는 고칠 수 있다.
    저장 이름은 예전 그대로 coupons 이고, 예전 목록(meta/shop)은 지우지 않고 읽지도 않는다 */
 const COUPON_TITLE='보상';
 const couponPending=()=>(S.coupons||[]).filter(c=>c.pick&&!c.usedAt).length;
@@ -1892,7 +1892,7 @@ async function parentAuth(){
   if(Date.now()<_pinUntil)return true;
   const r=S.reward||{};
   if(!r.pinHash){
-    const p1=await askPin({title:'부모 PIN 설정',desc:'숫자 4자리를 정해 주세요.\n도장 찍기, 보상 정하기, 루틴 편집에 필요해요.',again:'확인을 위해 한 번 더 입력해 주세요.'});
+    const p1=await askPin({title:'부모 PIN 설정',desc:'숫자 4자리를 정해 주세요.\n도장 찍기, 보상 사용, 루틴 편집에 필요해요.',again:'확인을 위해 한 번 더 입력해 주세요.'});
     if(p1===null)return false;
     try{ await rewardRef().set({pinHash:await sha256Hex(p1)},{merge:true}); }
     catch(e){ notify('PIN을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.',{kind:'error'}); return false; }
@@ -2099,7 +2099,6 @@ function couponTicket(c){
 // 부모와 아이가 이야기해서 정한 보상을 적는다. 그사이 사용 처리됐거나 다른 기기에서 먼저 바꿨으면 덮어쓰지 않는다
 async function decideReward(id){
   const cp=(S.coupons||[]).find(x=>x.id===id); if(!cp||cp.usedAt)return;
-  if(!(await parentAuth()))return;
   const v=await askText('어떤 보상으로 할까요?',{desc:'함께 이야기해서 정한 것을 적어 주세요. 쓰기 전에는 고칠 수 있어요.',value:cp.pick?'':cp.title,placeholder:'예: 토요일에 친구와 영화 보기',max:30,required:true,requiredMsg:'정한 보상을 적어 주세요.',ok:'정하기'});
   const t=(v||'').trim(); if(!t||(!cp.pick&&t===cp.title))return;
   try{
@@ -3853,7 +3852,7 @@ function buildStampCard(cnt,total,open){
   <button class="st-btn" onclick="stampFlow()">도장 찍기</button>
 </div>`;
 }
-// 보상·최근 도장은 도장 칸을 눌렀을 때만 보인다 (정하기·사용하기는 부모 PIN 확인)
+// 보상·최근 도장은 도장 칸을 눌렀을 때만 보인다 (사용하기만 부모 PIN 확인)
 function openCoupons(){ setState({overlay:'coupons'}); }
 function buildCouponSheet(){
   const open=(S.coupons||[]).filter(c=>!c.usedAt), used=(S.coupons||[]).filter(c=>c.usedAt);
@@ -5277,7 +5276,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.41', APP_CACHE='family-plan-v50'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.42', APP_CACHE='family-plan-v51'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

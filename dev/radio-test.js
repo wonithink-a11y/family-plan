@@ -73,8 +73,8 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   ok(await ev(()=>planDone(S.plan.rows.find(r=>r.go==='radio'))),'시간표의 아침 라디오 칸이 저절로 완료'); ok(await ev(()=>S.reward.stampCount)===st0,'도장 수는 그대로');
 
   console.log('\n[5] 틀리면 다시 나옴, 다시 듣기는 자리를 안 옮김');
-  await ev(()=>{window.__n=0;window.__reply=()=>{if(!R.q)return '';window.__n++;return window.__n===1?((R.q.a+1)%4+1)+'번':(R.q.a+1)+'번';};rdRun({kind:'sj',quiz:true});});
-  ok(await until(()=>R.phase==='done'),'틀린 문제까지 맞혀야 끝남'); d=await day(ev); ok(await ev(()=>window.__n)===6&&d.sj.first===4&&d.sj.total===5,'5문제 + 틀린 1문제 다시, 한 번에 맞힌 것 4개'); ok((await store(ev,'meta/radio')).sj===5,'같은 5개를 다시 풀면 자리는 그대로');
+  await ev(()=>{window.__n=0;window.__reply=()=>{if(!R.q)return '';window.__n++;return R.q.re||window.__n===1?((R.q.a+1)%4+1)+'번':(R.q.a+1)+'번';};rdRun({kind:'sj',quiz:true});});
+  ok(await until(()=>R.phase==='done'),'다시 나온 문제를 또 틀려도 끝남'); d=await day(ev); ok(await ev(()=>window.__n)===6&&d.sj.first===4&&d.sj.total===5,'5문제 + 틀린 1문제 다시, 한 번에 맞힌 것 4개'); ok((await store(ev,'meta/radio')).sj===5,'같은 5개를 다시 풀면 자리는 그대로');
   await ev(right); await ev(()=>{window.__srcs=[];rdRun({kind:'sj',more:true});}); await until(()=>R.phase==='done'); ok((await store(ev,'meta/radio')).sj===10&&/sj006/.test(await ev(()=>window.__srcs[0])),'"5개 더"는 다음 5개, 자리도 옮김');
   const bad=await ev(()=>{let n=0;for(let i=0;i<300;i++)for(const q of rdMake('sj',R.data.sj.slice(0,5))){const r=q.o[q.a];if(new Set(q.o).size!==4||(r==='일석이조'&&q.o.includes('일거양득'))||(r==='일거양득'&&q.o.includes('일석이조'))||q.t.includes(r))n++;}return n;}); ok(bad===0,'보기 4개가 서로 다르고, 뜻이 겹치는 성어·답이 문제에 안 나옴(1500문제)');
 
@@ -121,7 +121,7 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   console.log('\n[9b] 우리집 "오늘의 사자성어" = 라디오가 오늘 들려주는 5개');
   {const {ctx,page,ev,until}=await open(''); const seen=()=>ev(()=>[...document.querySelectorAll('.wd-ic .wd-i b')].map(e=>e.textContent).join()), set=()=>ev(()=>rdSet('sj').items.map(x=>x.e).join());
     await until(()=>!!R.data); await page.waitForTimeout(100); const a=await seen(); ok(a===W.slice(0,5).join()&&a===await set(),'앱을 열면 저절로 오늘의 5개가 나옴: '+a);
-    await ev(()=>rdFinish(rdSet('sj'),{first:5,total:5})); await page.waitForTimeout(200); ok(await seen()===a&&await ev(()=>S.radio.sj)===5,'다 듣고 나도 오늘은 같은 5개');
+    await ev(()=>{asSetCfg({radioMic:false});return radioOpen({});}); await ev(()=>{rdRun({kind:'sj'});}); await until(()=>R.phase==='quiz'&&!!R.ans); await ev(()=>rdClose()); await page.waitForTimeout(200); ok(await seen()===a&&await ev(()=>S.radio.sj)===5,'끝까지 듣기만 하고 문제를 그만둬도 완료, 오늘은 같은 5개');
     await ev(()=>{S.planDay=null;render();}); ok(await seen()===W.slice(5,10).join(),'다음 날에는 다음 5개'); await ctx.close();}
   {const {ctx,page,ev}=await open('',null,true); await page.waitForTimeout(300); ok(await ev(()=>!R.data&&document.querySelectorAll('.wd-ic .wd-i').length===5),'라디오가 안 열린 기기에서는 앱에 든 사자성어 5개'); await ctx.close();}
 

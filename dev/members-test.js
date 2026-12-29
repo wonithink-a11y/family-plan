@@ -194,7 +194,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
   await page.click('.hf-lane:nth-of-type(2) .hf-lh .hf-ib:last-child'); await page.waitForTimeout(300);
   ok(await ev(()=>S.evtOverlay==='form'&&S.evtForm.person==='아버지'&&(document.getElementById('ef-person')||{}).value==='아버지'),'아빠 칸의 ＋ 버튼 → 일정 등록 폼에 담당 가족(아버지)이 채워짐');
   await ev(()=>closeEvtOverlay()); await page.waitForTimeout(300);
-  ok(await ev(()=>{const b=document.querySelector('.hf-kid .hf-cp');return !!b&&/구입권 \d+장/.test(b.textContent)&&b.getBoundingClientRect().height>=36;}),'딸 칸 머리에 책 구입권 개수(누르면 구입권 보기)');
+  ok(await ev(()=>{const b=document.querySelectorAll('.hf-kid [onclick="openCoupons()"]');return b.length===1&&/보상 1개/.test(b[0].textContent)&&[...b[0].querySelectorAll('.hf-st-t,em')].every(e=>e.scrollWidth<=e.clientWidth);}),'도장·보상은 딸 칸 안 한 칸에만 있음(누르면 보상 보기)');
   ok(await ev(()=>[...document.querySelectorAll('.hf-lane button')].every(b=>b.getBoundingClientRect().height>=36)),'칸 안 버튼 높이 36px 이상(머리 버튼·도장 버튼은 44px)');
   ok(await ev(()=>[...document.querySelectorAll('.hf-ib:not(.sm)')].every(b=>b.getBoundingClientRect().width>=44&&b.getAttribute('aria-label'))),'칸 머리 버튼은 44px 이상 + aria-label');
   // 아빠·엄마 보기: 선택했을 때만 그 사람 일정이 넓게 나옴

@@ -414,7 +414,9 @@ header{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.07);flex-shrink:0;
 .ticket-i{flex:1;min-width:0}
 .ticket-t{font-size:14px;font-weight:800;color:var(--text)}
 .ticket-s{font-size:11px;color:#9AA0BD;margin-top:3px}
-.use-btn{font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#5B7FFF,#7C5CFF);border-radius:10px;padding:8px 13px;flex-shrink:0}
+.use-btn{min-height:44px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#5B7FFF,#7C5CFF);border-radius:10px;padding:8px 13px;flex-shrink:0}
+.use-btn.alt{background:var(--bg);color:var(--text);padding:8px 11px}
+.st-h{font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 8px}
 .prep-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #F1F2FA}
 .prep-row:last-of-type{border-bottom:none}
 .prep-row.done{opacity:.45}
@@ -501,7 +503,7 @@ header.hh,[data-theme=dark] header.hh{display:flex;align-items:flex-end;justify-
 .wx-hi{font-size:20px;line-height:1.1}
 .wx-ht{font-size:15px;font-weight:700}
 .wx-hp{font-size:11px;color:#5B6396}
-.st-card{flex-direction:row!important;align-items:center;gap:12px}
+.st-card{display:flex;flex-direction:row!important;align-items:center;gap:12px}
 .st-open{display:block;flex:1;min-width:0;padding:0;background:none;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .st-sec-t b{font-weight:700}
 .st-open:active{opacity:.85}
@@ -596,7 +598,6 @@ header,[data-theme=dark] header{background:transparent;box-shadow:none}
   .home-fit .home-cols>:nth-child(2){grid-column:2;grid-row:1 / span 2} /* 오늘 할 일·준비물: 가운데 큰 칸 */
   .home-fit .home-r{grid-column:3;grid-row:1 / span 2;display:flex;flex-direction:column;gap:10px} /* 수행평가 → 루틴 → 도장. 날씨 칸 높이에 끌려가지 않게 따로 묶는다 */
   .home-fit .home-r>*{margin:0!important;flex:none}.home-fit .home-r>:first-child{flex:1 1 0;min-height:0}
-  .home-fit .home-cols>:nth-child(5){display:none}                      /* 최근 도장(공간 부족) */
   .home-fit .st-card .sec-h{flex-wrap:nowrap;gap:8px}.home-fit .st-card .sec-t,.home-fit .st-card .sec-pill{white-space:nowrap}.home-fit .st-card .st-btn{padding:0 14px}
   .home-fit .ghost-btn{margin:0!important;padding:7px;font-size:12px}
   .home-fit .rt-row{padding:7px 2px;gap:10px}.home-fit .rt-txt{font-size:14px}.home-fit .rt-chk{width:22px;height:22px;font-size:12px}
@@ -1230,8 +1231,6 @@ button.tg-c{align-items:center;color:var(--ask-sub)}button.tg-c:active,.tg-i:act
 .home-fit .hf-lane{border-top:3px solid var(--mc);padding:12px 16px!important;overflow:hidden}
 .hf-lh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .hf-lh b{font-size:20px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hf-cp{min-height:36px;padding:0 14px;border-radius:18px;background:rgba(129,140,248,.2);color:#C7D0FF;font-size:13px;font-weight:700;flex:none;white-space:nowrap}
-:root:not([data-theme=dark]) .hf-cp{background:#E8EBFF;color:#3B55C8}
 .hf-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--text);flex:none}
 .hf-lh-act{display:flex;gap:6px;flex:none}
 .hf-ib{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(127,135,170,.14);color:var(--text)}
@@ -1243,9 +1242,11 @@ button.tg-c{align-items:center;color:var(--ask-sub)}button.tg-c:active,.tg-i:act
 .hf-pe{display:flex;align-items:center;gap:6px}
 .hf-ib.sm{width:36px;height:36px;border-radius:12px}
 .hf-stamp{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px 8px 12px;border:1px solid var(--border);border-radius:16px;background:rgba(127,135,170,.10);flex:none}
-.hf-st-open{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;text-align:left;color:var(--text)}
-.hf-st-t{font-size:12px;font-weight:700;display:flex;align-items:baseline;gap:8px;color:var(--muted);white-space:nowrap;min-width:0}
-.hf-st-t b{font-size:15px;color:var(--text)}.hf-st-t em{font-style:normal;font-size:11px;font-weight:600;flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.hf-st-open{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left;color:var(--text)}
+.hf-st-t{flex-wrap:wrap;row-gap:2px;font-size:12px;font-weight:700;display:flex;align-items:baseline;gap:8px;color:var(--muted);white-space:nowrap;min-width:0}
+.hf-st-t b{font-size:15px;color:var(--text)}.hf-st-t em{font-style:normal;font-size:12px;font-weight:700;flex:1 0 100%;color:var(--p)}
+:root[data-theme=dark] .hf-st-t em{color:#C7D0FF}
+.hf-stamp .st-dots{min-height:12px}.hf-st-open{min-height:44px;justify-content:center}
 .hf-stamp .st-btn{padding:10px 14px;font-size:13px;white-space:nowrap;flex:none}
 .hf-lane .rt-row{padding:4px 2px}
 .hf-lane .as-row{padding:5px 0}
@@ -1438,7 +1439,7 @@ let S={
   showBanner:true,deferredPrompt:null,
   attachTargetId:null,imgViewSrc:null,imgViewId:null,txtAttachTargetId:null,
   trend:[],
-  reward:{stampCount:0,couponsIssued:0,pinHash:null},shopItems:null,stamps:[],coupons:[],
+  reward:{stampCount:0,couponsIssued:0,pinHash:null},stamps:[],coupons:[],
   routineItems:null,routineDay:{done:{},stamped:false},routineDate:null,preps:[],rewardErr:null,
 };
 let unsubFS=null; // Firestore 구독 해제 함수
@@ -1518,7 +1519,7 @@ function startSync(code){
 
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   우리집: 아침 루틴 · 칭찬 도장 · 구입권 · 준비물 요청
+   우리집: 아침 루틴 · 칭찬 도장 · 보상 · 준비물 요청
    families/{code}/meta/reward   : {stampCount, couponsIssued, pinHash}
    families/{code}/meta/routine  : {items:[{id,text}]}
    families/{code}/routine/{날짜}: {date, done:{항목id:true}, stamped}
@@ -1526,17 +1527,14 @@ function startSync(code){
    families/{code}/coupons/{id}  : {id, no, title, issuedAt, usedAt}
    families/{code}/preps/{id}    : {id, date, text, ts, by, done}
    도장 +1 은 트랜잭션으로 처리해, 두 기기에서 동시에 찍어도
-   구입권이 중복 발급되지 않도록 한다 (구입권 id = cp{발급순번},
+   보상이 중복으로 생기지 않도록 한다 (보상 id = cp{발급순번},
    루틴 도장 id = rt_{날짜} 라서 하루 한 번만 찍힌다).
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-const STAMPS_PER_COUPON=10;   // 도장 10개마다 구입권 (기존 5개에서 변경: 이미 모은 도장은 그대로 이어서 센다)
-const COUPON_TITLE='구입권';
-/* ── 보상 상점: 구입권 종류 고르기 ──
-   도장 10개마다 구입권 1장이 나오는 규칙은 그대로. 종류가 둘 이상이면 구입권은 "종류 고르기" 상태(pick:true)로 나오고,
-   아이가 목록에서 하나를 골라 정한다. 종류 목록은 부모가 PIN으로 고치며 meta/shop 에 저장한다(없으면 기본 3종). */
-const DEFAULT_SHOP=['책 구입권','영화 관람권','외식 쿠폰'];
-const defaultShopItems=()=>DEFAULT_SHOP.map((t,i)=>({id:'k'+i,text:t}));
-const shopKinds=()=>(S.shopItems&&S.shopItems.length?S.shopItems:defaultShopItems());
+const STAMPS_PER_COUPON=10;   // 도장 10개마다 보상 하나
+/* 보상은 미리 정한 목록이 없다(허남원님 결정 2026-12-29). 10개가 차면 "정하기 전"(pick:true)으로 생기고,
+   부모와 아이가 이야기해서 정한 것을 적는다(부모 PIN). 쓰기 전에는 고칠 수 있다.
+   저장 이름은 예전 그대로 coupons 이고, 예전 목록(meta/shop)은 지우지 않고 읽지도 않는다 */
+const COUPON_TITLE='보상';
 const couponPending=()=>(S.coupons||[]).filter(c=>c.pick&&!c.usedAt).length;
 // 중학생 기준: 씻기·양치 같은 생활 습관은 빼고 학교 갈 준비만 남긴다
 const DEFAULT_ROUTINE=['오늘 시간표 확인','수행평가 · 제출물 확인','가방 · 준비물 챙기기'];
@@ -1568,7 +1566,6 @@ let _prepsLoaded=false; // 첫 로딩 때는 새 요청 알림을 띄우지 않�
 function newId(){ return Date.now().toString(36)+uid(); }
 function rewardBase(){ return db.collection('families').doc(S.familyCode); }
 function rewardRef(){ return rewardBase().collection('meta').doc('reward'); }
-function shopRef(){ return rewardBase().collection('meta').doc('shop'); }
 function routineRef(){ return rewardBase().collection('meta').doc('routine'); }
 function routineDayRef(d){ return rewardBase().collection('routine').doc(d); }
 function stampsCol(){ return rewardBase().collection('stamps'); }
@@ -1608,10 +1605,6 @@ function startRewardSync(code){
   },onRewardErr));
   unsubReward.push(base.collection('meta').doc('members').onSnapshot(s=>{
     S.mbCfg=s.exists?s.data():null; rewardRefresh();
-  },onRewardErr));
-  unsubReward.push(base.collection('meta').doc('shop').onSnapshot(s=>{
-    const it=s.exists&&s.data()&&Array.isArray(s.data().items)?s.data().items:[];
-    S.shopItems=it.length?it:null; rewardRefresh();
   },onRewardErr));
   unsubReward.push(base.collection('meta').doc('routine').onSnapshot(s=>{
     const items=s.exists&&s.data()&&Array.isArray(s.data().items)?s.data().items:[];
@@ -1655,7 +1648,7 @@ async function sha256Hex(text){
 const NT_ICO={ok:'<path d="M20 6 9 17l-5-5"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',warn:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',error:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',star:'<path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5l-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/>'};
 // notify(msg,{kind:'ok'|'info'|'warn'|'error', ms, big})
 //  - 같은 문구가 이미 떠 있으면 새로 쌓지 않고 시간만 다시 센다. 루미 시트가 열려 있으면 아래 입력줄을 가리지 않게 위쪽에 띄운다.
-//  - big:true 는 화면 가운데에 크게(도장·구입권 같은 보상 순간). 클릭은 통과하고 render() 를 부르지 않는다.
+//  - big:true 는 화면 가운데에 크게(도장·보상 순간). 클릭은 통과하고 render() 를 부르지 않는다.
 function notify(msg,o={}){
   const kind=NT_ICO[o.kind]&&o.kind!=='star'?o.kind:'info', big=!!o.big;
   const ms=o.ms||(big?2600:Math.min(12000,Math.max({ok:2500,info:3500,warn:5000,error:8000}[kind],1500+String(msg).length*70)));
@@ -1899,7 +1892,7 @@ async function parentAuth(){
   if(Date.now()<_pinUntil)return true;
   const r=S.reward||{};
   if(!r.pinHash){
-    const p1=await askPin({title:'부모 PIN 설정',desc:'숫자 4자리를 정해 주세요.\n도장 찍기, 구입권 사용, 루틴 편집에 필요해요.',again:'확인을 위해 한 번 더 입력해 주세요.'});
+    const p1=await askPin({title:'부모 PIN 설정',desc:'숫자 4자리를 정해 주세요.\n도장 찍기, 보상 정하기, 루틴 편집에 필요해요.',again:'확인을 위해 한 번 더 입력해 주세요.'});
     if(p1===null)return false;
     try{ await rewardRef().set({pinHash:await sha256Hex(p1)},{merge:true}); }
     catch(e){ notify('PIN을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.',{kind:'error'}); return false; }
@@ -1921,7 +1914,7 @@ async function changePin(){
   catch(e){ notify('PIN을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.',{kind:'error'}); }
 }
 
-// 트랜잭션 안에서 도장 +1 (구입권 자동 발급 포함). 구입권을 만들었으면 true.
+// 트랜잭션 안에서 도장 +1 (10개마다 보상도 함께 만든다). 보상을 만들었으면 true.
 function applyStamp(tx,r,stampId,reason){
   const stampCount=(r.stampCount||0)+1;
   let couponsIssued=r.couponsIssued||0;
@@ -1930,8 +1923,7 @@ function applyStamp(tx,r,stampId,reason){
   if(stampCount%STAMPS_PER_COUPON===0){
     couponsIssued++;
     const cid='cp'+couponsIssued;
-    const kinds=shopKinds(), one=kinds.length===1?kinds[0].text:null;   // 종류가 하나뿐이면 바로 정해짐, 둘 이상이면 아이가 고름
-    tx.set(couponsCol().doc(cid),{id:cid,no:couponsIssued,title:one||COUPON_TITLE,pick:!one,issuedAt:Date.now(),usedAt:null});
+    tx.set(couponsCol().doc(cid),{id:cid,no:couponsIssued,title:COUPON_TITLE,pick:true,issuedAt:Date.now(),usedAt:null});
     issued=true;
   }
   tx.set(rewardRef(),{stampCount,couponsIssued},{merge:true});
@@ -1949,7 +1941,7 @@ async function addStamp(reason){
 }
 
 function stampMsgFor(issued,prefix){
-  return issued?'도장 '+STAMPS_PER_COUPON+'개 완성!\n'+COUPON_TITLE+'이 생겼어요'+(shopKinds().length>1?'\n종류를 골라 보세요':''):prefix;
+  return issued?'도장 '+STAMPS_PER_COUPON+'개 완성!\n'+'보상을 함께 정해 보세요':prefix;
 }
 
 async function stampFlow(){
@@ -1966,9 +1958,9 @@ async function stampFlow(){
 
 async function useCoupon(id){
   const cp=(S.coupons||[]).find(x=>x.id===id);
-  if(cp&&cp.pick){notify('먼저 구입권 종류를 골라 주세요.',{kind:'warn'});return;}
+  if(cp&&cp.pick){notify('먼저 어떤 보상인지 함께 정해 주세요.',{kind:'warn'});return;}
   if(!(await parentAuth()))return;
-  if(!(await askConfirm({title:'이 '+(cp&&cp.title?cp.title:COUPON_TITLE)+'을 사용 처리할까요?',ok:'사용 처리'})))return;
+  if(!(await askConfirm({title:'보상을 썼나요?',desc:cp&&cp.title||'',ok:'사용 처리'})))return;
   try{ await couponsCol().doc(id).update({usedAt:Date.now()}); }
   catch(e){ notify('저장하지 못했어요. 인터넷 연결을 확인해 주세요.',{kind:'error'}); }
 }
@@ -2102,29 +2094,19 @@ function routineProgress(){
 }
 
 function couponTicket(c){
-  const pend=!!c.pick&&!c.usedAt;
-  return `<div class="ticket${c.usedAt?' used':''}"><div class="ticket-l"><b>${c.no}</b><small>TICKET</small></div><div class="ticket-b"><div class="ticket-i"><div class="ticket-t">${pend?'종류를 골라 주세요':esc(c.title)}</div><div class="ticket-s">${c.usedAt?'사용 '+fmtTs(c.usedAt):'발급 '+fmtTs(c.issuedAt)}</div></div>${c.usedAt?'':pend?`<button class="use-btn" onclick="pickCoupon('${esc(c.id)}')">종류 고르기</button>`:`<button class="use-btn" onclick="useCoupon('${esc(c.id)}')">사용하기</button>`}</div></div>`;}
-// 구입권 종류 정하기(한 번 정하면 바꾸지 않는다). 다른 기기에서 먼저 정했으면 덮어쓰지 않도록 트랜잭션으로 확인
-async function pickCoupon(id){
-  const kinds=shopKinds();
-  const v=await askChoice({title:'어떤 구입권으로 할까요?',desc:'한 번 고르면 바꿀 수 없어요.',cancel:'나중에',choices:kinds.map(k=>({label:k.text,value:k.id}))});
-  if(v===null||v===undefined)return;
-  const k=kinds.find(x=>x.id===v); if(!k)return;
+  const pend=!!c.pick&&!c.usedAt, id=esc(c.id);
+  return `<div class="ticket${c.usedAt?' used':''}"><div class="ticket-l"><b>${c.no}</b><small>번째</small></div><div class="ticket-b"><div class="ticket-i"><div class="ticket-t">${pend?'아직 정하지 않았어요':esc(c.title)}</div><div class="ticket-s">${c.usedAt?'사용 '+fmtTs(c.usedAt):'받은 날 '+fmtTs(c.issuedAt)}</div></div>${c.usedAt?'':pend?`<button class="use-btn" onclick="decideReward('${id}')">함께 정하기</button>`:`<button class="use-btn alt" onclick="decideReward('${id}')">고치기</button><button class="use-btn" onclick="useCoupon('${id}')">사용하기</button>`}</div></div>`;}
+// 부모와 아이가 이야기해서 정한 보상을 적는다. 그사이 사용 처리됐거나 다른 기기에서 먼저 바꿨으면 덮어쓰지 않는다
+async function decideReward(id){
+  const cp=(S.coupons||[]).find(x=>x.id===id); if(!cp||cp.usedAt)return;
+  if(!(await parentAuth()))return;
+  const v=await askText('어떤 보상으로 할까요?',{desc:'함께 이야기해서 정한 것을 적어 주세요. 쓰기 전에는 고칠 수 있어요.',value:cp.pick?'':cp.title,placeholder:'예: 토요일에 친구와 영화 보기',max:30,required:true,requiredMsg:'정한 보상을 적어 주세요.',ok:'정하기'});
+  const t=(v||'').trim(); if(!t||(!cp.pick&&t===cp.title))return;
   try{
     let done=false;
-    await db.runTransaction(async tx=>{const ref=couponsCol().doc(id), snap=await tx.get(ref); if(!snap.exists||!snap.data().pick)return; tx.update(ref,{title:k.text,pick:false,kindId:k.id}); done=true;});
-    notify(done?k.text+'으로 정했어요.':'이미 종류가 정해진 구입권이에요.',{kind:done?'ok':'info'});
+    await db.runTransaction(async tx=>{done=false;const ref=couponsCol().doc(id), snap=await tx.get(ref), d=snap.exists&&snap.data(); if(!d||d.usedAt||!!d.pick!==!!cp.pick||d.title!==cp.title)return; tx.update(ref,{title:t,pick:false}); done=true;});
+    notify(done?'보상을 정했어요: '+t:'다른 기기에서 먼저 바꿨어요. 다시 확인해 주세요.',{kind:done?'ok':'info'});
   }catch(e){ notify('저장하지 못했어요. 인터넷 연결을 확인해 주세요.',{kind:'error'}); }
-}
-// 부모가 구입권 종류 목록을 고친다(부모 PIN). 이미 받은 구입권은 바뀌지 않는다
-async function editShop(){
-  if(!(await parentAuth()))return;
-  const old=shopKinds();
-  const items=await askList({title:'구입권 종류',desc:'도장 '+STAMPS_PER_COUPON+'개를 모으면 아이가 이 중에서 하나를 골라요. 이미 받은 구입권은 바뀌지 않아요.',items:old,max:10,maxLen:16,noun:'구입권',placeholder:'예: 영화 관람권',emptyMsg:'종류를 한 개 이상 적어 주세요.',extra:[{label:'기본 종류로',set:()=>defaultShopItems()}]});
-  if(items===null)return;
-  if(JSON.stringify(items)===JSON.stringify(old))return;
-  try{ await shopRef().set({items}); notify('구입권 종류를 저장했어요.',{kind:'ok'}); }
-  catch(e){ notify('저장하지 못했어요. 인터넷 연결을 확인해 주세요.',{kind:'error'}); }
 }
 /* 오늘 할 일: 방학에는 시간표(지금 할 일부터), 학기 중에는 오늘 수업. 딸·온 가족의 오늘 일정을 앞에 붙인다. 준비물은 요청이 있을 때만 아래에 나온다 */
 function todoToday(max){
@@ -2166,10 +2148,10 @@ function homeTopStrip(){
 }
 function homeStampRow(cnt,total,open){
   const dots=Array.from({length:STAMPS_PER_COUPON},(_,i)=>`<i class="st-dot${i<cnt?' on':''}"></i>`).join('');
-  return`<div class="hf-stamp"><button class="hf-st-open" onclick="openCoupons()" aria-label="칭찬 도장 ${STAMPS_PER_COUPON}개 중 ${cnt}개, 누적 ${total}개, 구입권 ${open.length}장${couponPending()?'(종류 고르기 필요)':''}. 눌러서 구입권 보기"><span class="hf-st-t">칭찬 도장 <b>${cnt} / ${STAMPS_PER_COUPON}</b></span><span class="st-dots" aria-hidden="true">${dots}</span></button><button class="st-btn" onclick="stampFlow()">도장 찍기</button></div>`;
+  return`<div class="hf-stamp"><button class="hf-st-open" onclick="openCoupons()" aria-label="칭찬 도장 ${STAMPS_PER_COUPON}개 중 ${cnt}개, 누적 ${total}개, 보상 ${open.length}개${couponPending()?'(함께 정하기 필요)':''}. 눌러서 보상과 최근 도장 보기"><span class="hf-st-t">칭찬 도장 <b>${cnt} / ${STAMPS_PER_COUPON}</b>${open.length?`<em>보상 ${couponPending()?'정하기':open.length+'개'}</em>`:''}</span><span class="st-dots" aria-hidden="true">${dots}</span></button><button class="st-btn" onclick="stampFlow()">도장 찍기</button></div>`;
 }
 function homeLaneHead(m,c){
-  return`<div class="hf-lh"><span class="hf-ic" style="background:${m.color}33">${mbIcon(m,22)}</span><b>${esc(m.name)}</b>${m.id==='kid'&&c.open.length?`<button class="hf-cp" onclick="openCoupons()" aria-label="구입권 ${c.open.length}장${couponPending()?', 종류 고르기 필요':''}, 눌러서 보기">구입권 ${c.open.length}장${couponPending()?' · 고르기':''}</button>`:''}<span class="hf-lh-act"><button class="hf-ib" onclick="asSpeakMember('${m.id}')" aria-label="${esc(m.name)} 일정 듣기">${uiIco('speaker',18)}</button><button class="hf-ib" onclick="openEvtAdd('${esc(m.name)}')" aria-label="${esc(m.name)} 일정 추가">${uiIco('plus',18)}</button></span></div>`;
+  return`<div class="hf-lh"><span class="hf-ic" style="background:${m.color}33">${mbIcon(m,22)}</span><b>${esc(m.name)}</b><span class="hf-lh-act"><button class="hf-ib" onclick="asSpeakMember('${m.id}')" aria-label="${esc(m.name)} 일정 듣기">${uiIco('speaker',18)}</button><button class="hf-ib" onclick="openEvtAdd('${esc(m.name)}')" aria-label="${esc(m.name)} 일정 추가">${uiIco('plus',18)}</button></span></div>`;
 }
 function buildHomeFamily(c){
   const ms=members(), g=asAssessGroups();
@@ -2204,7 +2186,6 @@ function buildStampView(){
   const open=(S.coupons||[]).filter(c=>!c.usedAt);
   const today=todayStr();
   const preps=(S.preps||[]).filter(p=>p.date>=today||!p.done).sort((a,b)=>(a.done-b.done)||a.date.localeCompare(b.date)).slice(0,12);
-  const log=(S.stamps||[]).slice(0,10).map(s=>`<div class="log-row"><span>${esc(s.reason)||'칭찬 도장'}</span><span>${fmt(s.date)}</span></div>`).join('');
   const hv=isHomeWide()?homeView():'kid';   // 딸 기준 = 예전 기능별 한 화면
   return`
 ${buildClockHeader(isHomeWide()?_plHtml=buildPlanStrip():'')}
@@ -2227,10 +2208,6 @@ ${buildClockHeader(isHomeWide()?_plHtml=buildPlanStrip():'')}
     <button class="ghost-btn" onclick="editRoutine()">루틴 항목 편집</button>
   </div>
   ${buildStampCard(cnt,total,open)}
-  </div>
-  <div class="sec">
-    <div class="sec-h"><div class="sec-t">최근 도장</div></div>
-    ${log||'<div class="no-data">아직 찍은 도장이 없어요</div>'}
   </div>
   </div>`}
 </div>`;
@@ -2261,7 +2238,7 @@ function buildWallView(){
     <div class="w-card w-c-as"><div class="w-h">수행평가 <span>${g.today.length?'오늘 마감 '+g.today.length+'개':''}</span></div>${asRows.length?asRows.map(asRow).join(''):'<div class="w-empty">마감이 다가오는 수행평가가 없어요</div>'}</div>
     <div class="w-card w-c-ev"><div class="w-h">다가오는 일정</div>${dd.length?dd.map(x=>ddRow(x.d,x.color,x.title)).join(''):'<div class="w-empty">예정된 일정이 없어요</div>'}</div>
     ${isVac()&&!preps.length?'':`<div class="w-card w-c-pr"><div class="w-h">챙길 준비물</div>${preps.length?preps.map(p=>ddRow(getDays(p.date),'#5B7FFF',p.text)).join(''):'<div class="w-empty">요청된 준비물이 없어요</div>'}</div>`}
-    <div class="w-card w-c-st"><div class="w-h">칭찬 도장 <span>${COUPON_TITLE} ${openCp}장</span></div><div class="w-stamps">${slots}</div><div class="w-sub">${COUPON_TITLE}까지 ${STAMPS_PER_COUPON-cnt}개 남았어요</div><div class="w-tools"><button class="w-tool" onclick="asBrief()" title="오늘 브리핑 듣기"><span>${uiIco('sun',26)}</span><b>브리핑</b></button><button class="w-tool" onclick="asOpen('listen')" title="말로 하기"><span>${uiIco('mic',26)}</span><b>${esc(asName())}</b></button><button class="w-tool" onclick="asOpenExam(false)" title="문제은행 (AI 선생님)"><span>${uiIco('book',26)}</span><b>문제은행</b></button></div></div>
+    <div class="w-card w-c-st"><div class="w-h">칭찬 도장 <span>보상 ${openCp}개</span></div><div class="w-stamps">${slots}</div><div class="w-sub">${COUPON_TITLE}까지 ${STAMPS_PER_COUPON-cnt}개 남았어요</div><div class="w-tools"><button class="w-tool" onclick="asBrief()" title="오늘 브리핑 듣기"><span>${uiIco('sun',26)}</span><b>브리핑</b></button><button class="w-tool" onclick="asOpen('listen')" title="말로 하기"><span>${uiIco('mic',26)}</span><b>${esc(asName())}</b></button><button class="w-tool" onclick="asOpenExam(false)" title="문제은행 (AI 선생님)"><span>${uiIco('book',26)}</span><b>문제은행</b></button></div></div>
   </div>`:buildWallLanes()}
   <button class="w-layout" onclick="asToggleLayout()" title="${asCfg().wallLayout==='cards'?'가족별 3칸으로':'카드 보기로'}">${asCfg().wallLayout==='cards'?uiIco('users',20):uiIco('grid',20)}</button><a class="w-exit" href="${esc(location.pathname)}" aria-label="설정으로">${uiIco('gear',20)}</a>
 </div>${S.briefPending?('<div class="w-brief-pending" onclick="asAutoBrief()">'+uiIco('sun',16)+' 화면을 한 번 터치하면 아침 브리핑을 들려드려요</div>'):''}`;
@@ -3128,7 +3105,7 @@ function buildWallLanes(){
 <div><div class="w-h">수행평가 <span>${g.today.length?'오늘 마감 '+g.today.length+'개':''}</span></div>${asRows.length?asRows.map(asRow).join(''):'<div class="w-empty">마감이 다가오는 수행평가가 없어요</div>'}
 ${preps.length||!vac?`<div class="w-h" style="margin-top:12px">챙길 준비물</div>${!preps.length?'<div class="w-empty">요청된 준비물이 없어요</div>':preps.map(p=>`<div class="w-dd"><span class="w-dd-b" style="background:${ddColor(getDays(p.date),'#5B7FFF')}">${ddLabel(getDays(p.date))}</span><span>${esc(p.text)}</span></div>`).join('')}`:''}
 ${evs2.length?`<div class="w-h" style="margin-top:12px">다가오는 일정</div>${evs2.slice(0,2).map(evRow).join('')}`:''}
-<div class="w-h" style="margin-top:12px">칭찬 도장 <span>${COUPON_TITLE} ${openCp}장</span></div><div class="w-stamps">${slots}</div>
+<div class="w-h" style="margin-top:12px">칭찬 도장 <span>보상 ${openCp}개</span></div><div class="w-stamps">${slots}</div>
 </div></div></div>`;
   };
   return`<div class="w-row">${buildPlanStrip(true)}${shared.length?`<div class="w-shared"><b>${uiIco('users',18)} 온 가족</b>${shared.map(x=>`<span><i style="background:${ddColor(x.d,x.color)}">${x.d===0&&x.time?esc(x.time):ddLabel(x.d)}</i>${esc(x.title)}</span>`).join('')}</div>`:''}</div><div class="w-lanes">${ms.map(lane).join('')}</div>`;
@@ -3865,24 +3842,26 @@ function buildLumiCard(){
   </div>
 </div>`;
 }
-// 도장 카드: 동그라미가 하나씩 채워지고, 책 구입권이 있으면 바로 아래에서 쓴다 (C안의 도장 줄)
+// 도장 카드: 우리집에는 이 한 칸만 둔다. 보상과 최근 도장은 누르면 나오는 시트에 있다
 function buildStampCard(cnt,total,open){
   const dots=Array.from({length:STAMPS_PER_COUPON},(_,i)=>`<i class="st-dot${i<cnt?' on':''}"></i>`).join('');
   return`<div class="sec st-card">
-  <button class="st-open" onclick="openCoupons()" aria-label="칭찬 도장 ${STAMPS_PER_COUPON}개 중 ${cnt}개, 누적 ${total}개, 구입권 ${open.length}장${couponPending()?'(종류 고르기 필요)':''}. 눌러서 구입권 보기">
-    <span class="sec-h"><span class="sec-t">칭찬 도장 <b>${cnt} / ${STAMPS_PER_COUPON}</b></span><span class="sec-pill">구입권 ${open.length}장${couponPending()?' · 고르기':''}</span></span>
+  <button class="st-open" onclick="openCoupons()" aria-label="칭찬 도장 ${STAMPS_PER_COUPON}개 중 ${cnt}개, 누적 ${total}개, 보상 ${open.length}개${couponPending()?'(함께 정하기 필요)':''}. 눌러서 보상과 최근 도장 보기">
+    <span class="sec-h"><span class="sec-t">칭찬 도장 <b>${cnt} / ${STAMPS_PER_COUPON}</b></span><span class="sec-pill">보상 ${couponPending()?'정하기':open.length+'개'}</span></span>
     <span class="st-dots" aria-hidden="true">${dots}</span>
   </button>
   <button class="st-btn" onclick="stampFlow()">도장 찍기</button>
 </div>`;
 }
-// 책 구입권은 도장 동그라미를 눌렀을 때만 보인다 (사용하기는 부모 PIN 확인)
+// 보상·최근 도장은 도장 칸을 눌렀을 때만 보인다 (정하기·사용하기는 부모 PIN 확인)
 function openCoupons(){ setState({overlay:'coupons'}); }
 function buildCouponSheet(){
   const open=(S.coupons||[]).filter(c=>!c.usedAt), used=(S.coupons||[]).filter(c=>c.usedAt);
-  return`<div class="drag-handle"></div><div class="form-title" style="font-size:16px">${COUPON_TITLE}</div>
-${open.length?open.map(couponTicket).join(''):`<div class="no-data">도장 ${STAMPS_PER_COUPON}개를 모으면 구입권이 생겨요</div>`}
-${used.length?`<div class="note" style="margin:12px 0 8px;font-weight:700">사용한 구입권</div>${used.slice(0,5).map(couponTicket).join('')}`:''}
+  const h=t=>`<div class="st-h">${t}</div>`, log=(S.stamps||[]).slice(0,10).map(x=>`<div class="log-row"><span>${esc(x.reason)||'칭찬 도장'}</span><span>${fmt(x.date)}</span></div>`).join('');
+  return`<div class="drag-handle"></div><div class="form-title" style="font-size:16px">칭찬 도장</div>
+${h('보상')}${open.length?open.map(couponTicket).join(''):`<div class="note">도장 ${STAMPS_PER_COUPON}개를 모으면 보상을 함께 정해요. ${STAMPS_PER_COUPON-((S.reward||{}).stampCount||0)%STAMPS_PER_COUPON}개 남았어요.</div>`}
+${used.length?h('사용한 보상')+used.slice(0,5).map(couponTicket).join(''):''}
+${h('최근 도장')}${log||'<div class="note">아직 찍은 도장이 없어요</div>'}
 <div class="form-btns"><button class="cancel-btn" onclick="closeOverlay()">닫기</button></div>`;
 }
 // 우리집 위쪽 시계 (C안의 큰 시계). 1분마다 글자만 갈아 끼운다
@@ -5298,7 +5277,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.40', APP_CACHE='family-plan-v49'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.41', APP_CACHE='family-plan-v50'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -6237,7 +6216,6 @@ function buildBackupView(){
   <div class="bk-section">
     <div class="bk-title">${uiIco('mic',16)} 음성 · AI · 날씨 · 보안</div>
     <button class="bk-btn" onclick="asOpen('settings')"><span class="bk-ico">${uiIco('mic',22)}</span><div><div>음성 · AI · 날씨 설정</div><div class="bk-btn-desc">기상청·Gemini 키, 말하는 속도, 목소리, 벽걸이 시간 (이 기기에 저장)</div></div></button>
-    <button class="bk-btn" onclick="editShop()"><span class="bk-ico">${uiIco('star',22)}</span><div><div>구입권 종류 편집</div><div class="bk-btn-desc">도장 ${STAMPS_PER_COUPON}개마다 받는 구입권의 종류를 정해요 (부모 PIN)</div></div></button>
     <button class="bk-btn" onclick="changePin()"><span class="bk-ico">${uiIco('lock',22)}</span><div><div>부모 PIN 변경</div><div class="bk-btn-desc">칭찬 도장·루틴 편집을 아이 혼자 못 하게 하는 가벼운 잠금</div></div></button>
   </div>
   <div class="bk-section">

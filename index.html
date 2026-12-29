@@ -634,6 +634,7 @@ header,[data-theme=dark] header{background:transparent;box-shadow:none}
   .nav-ico{font-size:24px!important}
   .screen{padding-bottom:28px!important}
   .screen.home-fit{padding-bottom:14px!important}
+  /* 두 단은 스크롤 칸(.screen) 안쪽에 둔다. 높이가 정해진 칸에 바로 걸면 넘친 내용이 아래가 아니라 옆으로 숨는다 */
   .scr-list,.scr-evt{column-count:2;column-gap:16px}
   .scr-list>*,.scr-evt>*{break-inside:avoid}
   .scr-list>.wk-card,.scr-evt>.sec-label{column-span:all}
@@ -5297,7 +5298,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.38';
+const APP_VER='v4.39';
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -5412,10 +5413,10 @@ function buildListView(){
   </div>
   ${personFilterBar()}
 </header>
-<div class="screen scr-list">
+<div class="screen"><div class="scr-list">
   ${buildWeekCard()}
   ${filtered.length===0?`<div class="empty"><div class="empty-ico">${S.syncStatus==='connecting'?uiIco('refresh',16):uiIco('note',16)}</div><div class="empty-title">${S.syncStatus==='connecting'?'데이터 불러오는 중...':'수행평가가 없어요'}</div><div class="empty-hint">${S.syncStatus==='connecting'?'잠시만 기다려 주세요':'+ 버튼으로 추가해 보세요!'}</div></div>`:`<div class="grid">${filtered.map(buildCard).join('')}</div>`}
-</div>`;
+</div></div>`;
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -5696,12 +5697,12 @@ function buildEventsView(){
   </div>
   ${personFilterBar()}
 </header>
-<div class="screen scr-evt">
+<div class="screen"><div class="scr-evt">
   ${upcoming.length===0&&past.length===0?`<div class="empty-evt"><div style="margin-bottom:10px"><svg width="56" height="56" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="17" rx="3" fill="#FF9500" fill-opacity=".18" stroke="#FF9500" stroke-width="1.6"/><rect x="2" y="9" width="20" height="3.2" fill="#FF9500" fill-opacity=".38"/><line x1="7.5" y1="2" x2="7.5" y2="7" stroke="#FF9500" stroke-width="2" stroke-linecap="round"/><line x1="16.5" y1="2" x2="16.5" y2="7" stroke="#FF9500" stroke-width="2" stroke-linecap="round"/><rect x="5.5" y="13.5" width="4" height="4" rx="1" fill="#FF9500" fill-opacity=".7"/><rect x="14.5" y="13.5" width="4" height="4" rx="1" fill="#FF9500" fill-opacity=".7"/><rect x="10" y="13.5" width="4" height="4" rx="1" fill="#FF9500" fill-opacity=".3"/></svg></div><div style="font-size:calc(17px*var(--fs));font-weight:800;color:#555;margin-bottom:5px">등록된 일정이 없어요</div><div style="font-size:calc(12px*var(--fs));color:#AAA">+ 버튼으로 가족 일정을 추가해 보세요</div></div>`:''}
   ${upcoming.length>0?`<div style="font-size:calc(11px*var(--fs));font-weight:800;color:var(--muted);letter-spacing:1px;margin-bottom:10px">${uiIco('cal',16)} 다가오는 일정</div><div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px">${upcoming.map(buildEvtCard).join('')}</div>`:''}
   ${past.length>0?`<div style="font-size:calc(11px*var(--fs));font-weight:800;color:#CCC;letter-spacing:1px;margin-bottom:10px">${uiIco('clock',16)} 지난 일정</div><div style="display:flex;flex-direction:column;gap:10px;opacity:.6">${past.map(buildEvtCard).join('')}</div>`:''}
 
-<button class="fab" ${fabGetStyle('background:#FF6B8A;box-shadow:0 6px 20px rgba(255,107,138,.4);')} ontouchstart="fabDown(event,'openEvtAdd')" onmousedown="fabDown(event,'openEvtAdd')">+</button></div>`;
+<button class="fab" ${fabGetStyle('background:#FF6B8A;box-shadow:0 6px 20px rgba(255,107,138,.4);')} ontouchstart="fabDown(event,'openEvtAdd')" onmousedown="fabDown(event,'openEvtAdd')">+</button></div></div>`;
 }
 
 function buildEvtDetailSheet(ev){
@@ -6217,7 +6218,7 @@ function toggleGuideCheck(key, idx, color){
 function buildBackupView(){
   return`
 <header><div class="hd-row" style="margin-bottom:12px"><div><div class="hd-sub">${uiIco('gear',15)} 관리</div><div class="hd-title">백업 &amp; 설정</div></div><div class="hd-right">${syncBadge()}</div></div></header>
-<div class="screen scr-set">
+<div class="screen"><div class="scr-set">
   <div class="bk-section">
     <div class="bk-title">${uiIco('users',18)} 가족 동기화</div>
     <div style="background:var(--bg);border-radius:12px;padding:12px 14px;margin-bottom:10px">
@@ -6254,6 +6255,8 @@ function buildBackupView(){
     <div class="bk-title">${uiIco('palette',16)} 화면 설정 <span style="font-size:calc(10px*var(--fs));font-weight:400;color:var(--muted)">(이 기기에만 적용)</span></div>
     <div class="f-label" style="margin-top:0">테마</div>
     <div class="seg">${[['auto','자동'],['light','라이트'],['dark','다크']].map(([v,l])=>`<button class="${S.theme===v?'sel':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div>
+    <div class="f-label">위아래 줄(시계·배터리, 버튼)</div>
+    <div class="seg"><button data-full onclick="fullToggle()">${document.fullscreenElement?'다시 보이기':'숨기기 (전체 화면)'}</button></div>
     <div class="f-label">글자 크기</div>
     <div class="seg">${[['sm','작게'],['md','보통'],['lg','크게'],['xl','아주 크게']].map(([v,l])=>`<button class="${S.fs===v?'sel':''}" onclick="setFs('${v}')">${l}</button>`).join('')}</div>
   </div>
@@ -6298,7 +6301,7 @@ function buildBackupView(){
     </div>`:''}
   </div>
   <p style="text-align:center;font-size:calc(11px*var(--fs));color:#CCC;margin-top:6px">${APP_VER} Family-Hub Edition</p>
-</div>`;
+</div></div>`;
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -6798,12 +6801,26 @@ async function batchWrite(ops,size=400){
   }
 }
 /* 태블릿용 크롬은 theme-color를 무시해서 위아래 줄 색을 맞출 수 없다 → 설치된 앱에서 화면을 처음 누를 때 두 줄을 숨긴다.
-   전체 화면으로 설치된 앱은 이미 숨겨져 있어 건너뛴다. 전체 화면 요청은 누른 동작의 권한을 써 버리므로 새 창·파일 고르기가 먼저 끝나게 조금 늦춘다 */
-const tabApp=()=>navigator.maxTouchPoints>0&&!/phone/.test(document.querySelector('link[rel=manifest]').href)&&matchMedia('(display-mode:standalone)').matches;
+   이미 숨겨져 있으면(남는 줄이 없으면) 건너뛴다. 전체 화면 요청은 누른 동작의 권한을 써 버리므로 새 창·파일 고르기가 먼저 끝나게 조금 늦춘다 */
+const barGap=()=>Math.max(0,screen.height-innerHeight), fullPref=()=>{try{return localStorage.getItem('fullbar');}catch(e){return null;}};
+const tabApp=()=>fullPref()==='on'||(fullPref()!=='off'&&navigator.maxTouchPoints>0&&!/phone/.test(document.querySelector('link[rel=manifest]').href)&&isPWA()&&barGap()>8);
 document.addEventListener('click',e=>{
-  if(document.fullscreenElement||!tabApp()||e.target.closest?.('a,input,select,textarea,label'))return;
+  if(document.fullscreenElement||!tabApp()||e.target.closest?.('a,input,select,textarea,label,[data-full]'))return;
   setTimeout(()=>{if(document.visibilityState==='visible'&&!document.fullscreenElement)document.documentElement.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{});},300);
 });
+// 설정의 단추: 누른 즉시 요청하고, 안 되면 까닭과 화면 정보를 보여 준다(기기마다 달라 직접 봐야 아는 것들)
+async function fullToggle(){
+  const save=v=>{try{localStorage.setItem('fullbar',v);}catch(e){}};
+  if(document.fullscreenElement){save('off');await document.exitFullscreen().catch(()=>{});render();return;}
+  const before=barGap(); let err='';
+  try{if(!document.documentElement.requestFullscreen)throw new Error('이 브라우저는 지원하지 않아요'); await document.documentElement.requestFullscreen({navigationUI:'hide'}); save('on');}catch(e){err=e.message||String(e);}
+  await new Promise(r=>setTimeout(r,900)); render();
+  await askInfo({title:err?'전체 화면이 안 됐어요':'전체 화면으로 바꿨어요',desc:(err?'':'위아래 줄이 아직 보이면 이 창이 나온 화면을 캡처해 보내 주세요.\n\n')+fullInfo(before,err)});
+}
+function fullInfo(before,err){
+  const m=['fullscreen','standalone','minimal-ui','browser'].find(x=>matchMedia('(display-mode:'+x+')').matches)||'?', ua=navigator.userAgent, v=(/SamsungBrowser\/[\d]+/.exec(ua)||/Chrome\/[\d]+/.exec(ua)||['?'])[0];
+  return `${APP_VER} · ${v} · ${m}\n화면 ${screen.width}×${screen.height}, 앱 ${innerWidth}×${innerHeight}\n남는 줄 ${before}→${barGap()}${err?'\n'+err:''}`;
+}
 function isPWA(){return window.matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||window.navigator.standalone===true}
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

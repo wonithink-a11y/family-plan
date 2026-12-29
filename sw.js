@@ -1,4 +1,4 @@
-const CACHE_NAME = 'family-plan-v48';
+const CACHE_NAME = 'family-plan-v49';
 const BASE = '/family-plan';
 const SCOPE = self.registration.scope; // 예: https://user.github.io/family-plan/
 const urlsToCache = ['./', 'index.html', 'manifest.json', 'manifest-phone.json', 'icon-192.png', 'icon-512.png']
@@ -56,7 +56,8 @@ self.addEventListener('fetch', e => {
   // 페이지(HTML)는 network-first → 배포 즉시 반영, 오프라인이면 캐시
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(res => {
+      // no-cache: 서버에 바뀌었는지 꼭 물어본다. 없으면 브라우저가 최대 10분 전 화면을 그대로 쓴다
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
         const copy = res.clone();
         caches.open(CACHE_NAME).then(c => c.put(req, copy));
         return res;

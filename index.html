@@ -5298,7 +5298,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.39';
+const APP_VER='v4.40', APP_CACHE='family-plan-v49'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -6832,6 +6832,26 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();S.deferredP
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    시작
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/* ── 새 버전 저절로 반영 ──
+   설치된 앱은 다시 켜도 화면을 새로 받지 않고 이어서 보여 준다. 그래서 앱이 앞에 나올 때와 30분마다 새 버전이 있는지 보고,
+   쓰는 중이 아닐 때만 새로 연다. 같은 버전으로는 한 번만 새로 열어 계속 반복하는 일을 막는다 */
+let _touchAt=0,_updAt=0,_updNew='',_reload=()=>location.reload();
+document.addEventListener('pointerdown',()=>{_touchAt=Date.now();},true);
+const appBusy=()=>!!(A.open||A.listening||A.speaking||R.open||_askOpen||S.overlay||S.planEdit||document.querySelector('.overlay,.ask-ov,.srch-ov,.img-viewer')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''));
+async function checkUpdate(){
+  if(!_updNew){
+    if(Date.now()-_updAt<60000)return; _updAt=Date.now();
+    try{const m=/CACHE_NAME = '([^']+)'/.exec(await (await fetch('sw.js?t='+Date.now(),{cache:'no-store'})).text()); if(!m||m[1]===APP_CACHE)return; _updNew=m[1];}catch(e){return;}
+  }
+  if(appBusy())return;
+  try{if(sessionStorage.getItem('upd')===_updNew)return; sessionStorage.setItem('upd',_updNew);}catch(e){return;}
+  _reload();
+}
+if(/^http/.test(location.protocol)){
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(checkUpdate,1500);});
+setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-_touchAt>120000&&(_updNew||Date.now()-_updAt>1800000))checkUpdate();},60000);
+}
 
 /* ── 서비스 워커 등록 (PWA 설치 지원) ── */
 if('serviceWorker' in navigator){

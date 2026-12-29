@@ -489,12 +489,12 @@ header.hh,[data-theme=dark] header.hh{display:flex;align-items:flex-end;justify-
 .lm-card{display:flex;align-items:center;gap:14px}
 .wd-hs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .wd-h{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border-radius:14px;background:rgba(127,135,170,.10);white-space:nowrap}
-.wd-h b{font-size:48px;font-weight:500;line-height:1.15;color:var(--text)}
-.wd-h span{font-size:17px;font-weight:500;color:var(--wd-sub)}
-.wd-is{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.wd-h b{font-size:54px;font-weight:500;line-height:1.15;color:var(--text)}
+.wd-h span{font-size:20px;font-weight:500;color:var(--wd-sub)}
+.wd-is{--wi:17px;display:flex;flex-direction:column;gap:10px;margin-top:10px}   /* --wi: 뜻 글자 크기. 칸에 여유가 있으면 wdFit 이 키운다 */
 .wd-i>div{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
-.wd-i b{font-size:16px;font-weight:700;color:var(--text)}.wd-i small{font-size:14px;color:var(--wd-sub)}
-.wd-i p,.wd-load{margin:1px 0 0;font-size:14px;line-height:1.4;color:var(--wd-sub)}
+.wd-i b{font-size:calc(var(--wi)*1.2);font-weight:700;color:var(--text)}.wd-i small{font-size:var(--wi);color:var(--wd-sub)}
+.wd-i p,.wd-load{margin:1px 0 0;font-size:var(--wi);line-height:1.4;color:var(--wd-sub)}
 .orb{position:relative;width:92px;height:92px;flex-shrink:0;border-radius:50%;border:0;padding:0;background:none}
 .orb::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(107,143,175,.5)}
 .orb::after{content:"";position:absolute;inset:11px;border-radius:50%;border:1px solid rgba(107,143,175,.7)}
@@ -605,10 +605,10 @@ header,[data-theme=dark] header{background:transparent;box-shadow:none}
   .home-fit .home-cols>.wd-hc{grid-column:1;grid-row:2}                /* 오늘의 한자: 날씨와 루미 사이 */
   .home-fit .home-cols>:nth-child(3){grid-column:1;grid-row:3}          /* 루미 */
   .home-fit .wd-hc{padding-top:8px;padding-bottom:8px}
-  .home-fit .wd-hs{flex:1;min-height:0;margin-top:6px}.home-fit .wd-h{gap:0;padding:2px 4px}.home-fit .wd-h b{font-size:44px;line-height:1}.home-fit .wd-h span{line-height:1.25}
-  .home-fit .wd-is{gap:5px;margin-top:6px}.home-fit .wd-i p{margin:0;line-height:1.35}
+  .home-fit .wd-hs{flex:1;min-height:0;margin-top:6px}.home-fit .wd-h{gap:0;padding:2px 4px}.home-fit .wd-h b{line-height:1}.home-fit .wd-h span{line-height:1.25}
+  .home-fit .wd-is{gap:4px;margin-top:4px;flex:1 0 auto;justify-content:safe space-evenly}.home-fit .wd-i>div{line-height:1.25}.home-fit .wd-i p{margin:0;line-height:1.3}
   .home-fit .home-m{grid-column:2;grid-row:1 / span 3;display:flex;flex-direction:column;gap:10px} /* 오늘 할 일·준비물 → 사자성어 */
-  .home-fit .home-m>*{margin:0!important}.home-fit .home-m>:first-child{flex:1 1 0;min-height:200px}.home-fit .home-m>.wd-ic{flex:0 1 auto;min-height:0}
+  .home-fit .home-m>*{margin:0!important}.home-fit .home-m>:first-child{flex:0 1 auto;min-height:200px}.home-fit .home-m>.wd-ic{flex:1 0 54%;min-height:min-content;padding-top:10px;padding-bottom:8px}   /* 할 일이 짧으면 남는 자리는 사자성어가 쓴다 */
   .home-fit .home-r{grid-column:3;grid-row:1 / span 3;display:flex;flex-direction:column;gap:10px} /* 수행평가 → 루틴 → 도장. 날씨 칸 높이에 끌려가지 않게 따로 묶는다 */
   .home-fit .home-r>*{margin:0!important;flex:none}.home-fit .home-r>:first-child{flex:1 1 0;min-height:0}
   .home-fit .st-card .sec-h{flex-wrap:nowrap;gap:8px}.home-fit .st-card .sec-t,.home-fit .st-card .sec-pill{white-space:nowrap}.home-fit .st-card .st-btn{padding:0 14px}
@@ -813,11 +813,12 @@ header,[data-theme=dark] header{background:transparent;box-shadow:none}
 .w-wd{--text:#EEF1FF;--wd-sub:#C9D2FF}   /* 벽걸이는 테마와 상관없이 어두운 바탕 */
 .w-wd .wd-hs{margin-top:0}
 .w-wd .wd-h{flex-direction:row;gap:12px;padding:2px 6px;background:rgba(255,255,255,.07)}
-.w-wd .wd-h b{font-size:48px}.w-wd .wd-h span{font-size:21px}
-.w-wd .wd-i b{font-size:18px}.w-wd .wd-i small{font-size:16px}.w-wd .wd-i p{font-size:16px}
+.w-wd{--wi:16px}.w-wd .wd-is{--wi:inherit}.w-wd .wd-h b{font-size:min(calc(var(--wi)*3),calc(var(--hs,21px)*2.3))}.w-wd .wd-h span{font-size:min(calc(var(--wi)*1.32),var(--hs,21px))}
+.w-wd .wd-i b{font-size:calc(var(--wi)*1.13)}
 @media (min-width:1100px){
-  .w-lanes{grid-template-rows:minmax(0,1fr) auto}
-  .w-lanes>.w-kid{grid-column:3;grid-row:1 / span 2}.w-lanes>.w-wd{grid-column:1 / span 2;grid-row:2;padding:12px 20px}
+  .w-lanes{grid-template-rows:minmax(0,1fr) minmax(auto,1fr)}
+  .w-lanes:not(:has(.w-lane:not(.w-kid) .w-dd~.w-dd)){grid-template-rows:minmax(0,1fr) minmax(auto,1.7fr)}   /* 아빠·엄마 일정이 하나씩뿐이면 한자·사자성어를 더 크게 */
+  .w-lanes>.w-kid{grid-column:3;grid-row:1 / span 2}.w-lanes>.w-wd{grid-column:1 / span 2;grid-row:2;padding:12px 20px;min-height:min-content}
   .w-lanes>.w-lane:not(.w-kid){padding-top:10px;padding-bottom:6px}.w-lanes>.w-lane:not(.w-kid) .w-dd{padding:3px 0}.w-lane .w-more{font-size:14px;padding:6px 0 0}
   .w-wd .wd-is{gap:2px;margin-top:8px}
   .w-wd .wd-i{display:flex;align-items:baseline;gap:10px}.w-wd .wd-i p{margin:0;flex:1;min-width:0;line-height:1.3}
@@ -3867,7 +3868,7 @@ function buildBriefCard(){
 }
 // 루미 카드: 음성 구슬을 누르면 말하기 시작 (C안의 음성 구슬을 우리집 화면에 가져옴)
 /* 오늘의 한자 3개 · 사자성어 5개. 뜻만 보여 주는 읽기용 칸이라 누르는 것이 없다.
-   - 사자성어: 아침 라디오가 오늘 들려주는 5개 그대로(rdSet). 다 맞히지 못한 날의 5개는 라디오처럼 다음 날 다시 나온다.
+   - 사자성어: 아침 라디오가 오늘 들려주는 5개 그대로(rdSet). 공부를 끝내면 다음 날 새 5개, 공부하지 않은 날의 5개는 다음 날 다시 나온다.
      라디오 열쇠가 없거나 자료를 못 받으면 아래 IDIOM90(직접 쓴 글)에서 날짜로 5개를 고른다.
    - 한자: 90개를 날짜로 3개씩(30일에 한 바퀴) */
 const HANJA90='學 배울 학|習 익힐 습|知 알 지|信 믿을 신|義 옳을 의|勇 날랠 용|心 마음 심|情 뜻 정|思 생각 사|天 하늘 천|地 땅 지|海 바다 해|春 봄 춘|夏 여름 하|秋 가을 추|冬 겨울 동|雪 눈 설|風 바람 풍|讀 읽을 독|書 글 서|問 물을 문|答 대답 답|話 말씀 화|語 말씀 어|友 벗 우|愛 사랑 애|和 화할 화|平 평평할 평|安 편안 안|幸 다행 행|家 집 가|族 겨레 족|孝 효도 효|力 힘 력|勝 이길 승|成 이룰 성|時 때 시|間 사이 간|朝 아침 조|夜 밤 야|星 별 성|光 빛 광|花 꽃 화|樹 나무 수|林 수풀 림|山 메 산|川 내 천|石 돌 석|音 소리 음|樂 즐거울 락|歌 노래 가|美 아름다울 미|色 빛 색|畫 그림 화|言 말씀 언|行 다닐 행|直 곧을 직|正 바를 정|善 착할 선|德 큰 덕|古 예 고|今 이제 금|新 새 신|始 비로소 시|終 마칠 종|進 나아갈 진|開 열 개|閉 닫을 폐|見 볼 견|聞 들을 문|感 느낄 감|覺 깨달을 각|强 강할 강|弱 약할 약|輕 가벼울 경|重 무거울 중|多 많을 다|少 적을 소|遠 멀 원|近 가까울 근|高 높을 고|深 깊을 심|淸 맑을 청|明 밝을 명|夢 꿈 몽|希 바랄 희|望 바랄 망|志 뜻 지|道 길 도|路 길 로'.split('|').map(x=>({c:x[0],t:x.slice(2)}));
@@ -3981,6 +3982,23 @@ const idiomHtml=()=>{const l=idiomToday();return`<div class="wd-is">${l.length?l
 const buildHanjaCard=()=>`<div class="sec wd-card wd-hc"><div class="sec-t">오늘의 한자</div>${hanjaHtml()}</div>`;
 const buildIdiomCard=()=>`<div class="sec wd-card wd-ic"><div class="sec-t">오늘의 사자성어</div>${idiomHtml()}</div>`;
 const buildWallWords=()=>`<div class="w-card w-wd wd-card"><div class="w-h">오늘의 한자 · 사자성어</div>${hanjaHtml()}${idiomHtml()}</div>`;   // 벽걸이: 멀리서 읽히게 크게
+// 글자를 칸에 맞춘다: 한자·뜻은 칸의 높이와 폭으로 계산하고, 사자성어는 넘치지 않는 가장 큰 크기를 찾는다
+function wdFit(){
+  const fit=!!document.querySelector('.home-fit')&&innerWidth>=1000, hs=[...document.querySelectorAll('.wd-hc .wd-h')];
+  if(hs.length){
+    const h=fit?hs[0].parentNode.clientHeight-6:1e4, w=hs[0].clientWidth, em=Math.max(...hs.map(e=>e.children[1].offsetWidth/parseFloat(getComputedStyle(e.children[1]).fontSize)));
+    const s=Math.floor(Math.min(fit?40:26,h*.3,(w-8)/em)), b=Math.floor(Math.min(fit?150:64,w*.8,h-s*1.25));
+    if(s>0&&b>0)hs.forEach(e=>{e.children[0].style.fontSize=b+'px';e.children[1].style.fontSize=s+'px';});
+  }
+  const wall=document.querySelector('.w-wd'), c=wall||(fit&&document.querySelector('.wd-ic')); if(!c||(wall&&innerWidth<1100))return;
+  const t=wall||c.querySelector('.wd-is'); let lo=wall?16:15, hi=30; t.style.setProperty('--wi',lo+'px');
+  if(wall){const l=[...c.querySelectorAll('.wd-h')]; c.style.setProperty('--hs',Math.floor((l[0].clientWidth-26)/(2.3+Math.max(...l.map(e=>e.children[1].offsetWidth/parseFloat(getComputedStyle(e.children[1]).fontSize)))))+'px');}
+  const px=c.offsetHeight+'px'; c.style.minHeight=0; c.style.height=px; if(!wall)c.style.flex='none';   // 재는 동안 칸 크기를 묶어 둔다
+  const ok=()=>c.scrollHeight<=c.clientHeight&&[...c.querySelectorAll('.wd-i>div'),...(wall?c.querySelectorAll('.wd-h'):[])].every(e=>e.scrollWidth<=e.clientWidth);
+  while(lo<hi){const m=Math.ceil((lo+hi)/2); t.style.setProperty('--wi',m+'px'); if(ok())lo=m;else hi=m-1;}
+  t.style.setProperty('--wi',lo+'px'); c.style.height=c.style.minHeight=c.style.flex='';
+}
+window.addEventListener('resize',()=>wdFit()); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>wdFit());
 function buildLumiCard(){
   const nm=asName(), wake=!!asCfg().wakeWord;
   return`<div class="sec lm-card">
@@ -4104,7 +4122,7 @@ function asBoot(){
      새 컬렉션을 만들지 않으려고 하루 기록을 routine 아래에 둔다(규칙 변경 없음).
    - 시간표를 다 해도 도장은 찍지 않는다(보상 규칙은 부모가 정한다).
    - 라디오: radio/*.bin 은 잠근 글·mp3(dev/make-radio.js, AES-256-GCM). 열쇠는 meta/radio.key 에만 두고 코드·문서에 적지 않는다. 음성을 못 받으면 기기 음성으로 읽는다.
-     사자성어 5개 듣기 → 문제. 틀린 문제는 다시 나오고, 다 맞혀야 완료. 완료하지 못한 날의 5개는 다음 날 다시 나온다.
+     사자성어 5개 듣기 → 문제. 끝까지 들었거나 문제를 한 바퀴 풀면 완료(틀려도 됨, 틀린 문제는 한 번만 더). 공부하지 않은 날의 5개는 다음 날 다시 나온다.
    - 문제은행(아티팩트)과는 링크로만 오간다. 갈 때 examUrl()#hist, 돌아올 때 ?done=hist. 교과서 본문은 여기 넣지 않는다(공개 저장소).
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 const PLAN_GO={radio:['아침 라디오','speaker'],sj:['사자성어','speaker'],my:['신화','speaker'],hist:['역사 읽기','book'],exam:['문제은행','book']};
@@ -4168,7 +4186,7 @@ function radioCard(){
   const d=S.planDay||{}, cnt=(S.radio&&S.radio.sj)||0;
   return`<div class="sec"><div class="sec-h"><div class="sec-t">아침 라디오</div>${d.sj?'<span class="sec-pill ok">오늘 완료</span>':''}</div>
 <div class="note">아침 먹으면서 사자성어 ${RD_N}개를 듣고 문제를 풀어요. ${esc(asName())}에게 “사자성어 들려줘”라고 말해도 시작돼요.</div>
-${d.sj?`<div class="note">오늘 ${d.sj.total}문제 중 ${d.sj.first}개를 한 번에 맞혔어요.</div>`:''}<div class="note">지금까지 사자성어 ${cnt}개를 끝냈어요.</div>
+${d.sj&&d.sj.total?`<div class="note">오늘 ${d.sj.total}문제 중 ${d.sj.first}개를 한 번에 맞혔어요.</div>`:''}<div class="note">지금까지 사자성어 ${cnt}개를 끝냈어요.</div>
 <div class="pl-acts"><button class="pl-go${d.sj?'':' pri'}" onclick="radioOpen({})">${uiIco('speaker',18)} 라디오 열기</button></div></div>`;
 }
 // 시간 칸 표. 고칠 때 빈 칸을 누르면 그 요일·시각으로 새 칸을 적는다. 한 시간을 다 덮는 일은 다음 줄에 '이어서'로 보인다
@@ -4473,11 +4491,12 @@ async function rdRun(o){
       R.items=set.items; R.i=0; R.phase='play'; R.li=0; R.playing=true; rdRender();
       await rdSay(k==='sj'?'사자성어 '+set.items.length+'개를 들려드릴게요.':'오늘의 신화예요.'); if(tok!==R.tok)return;
       while(R.i<set.items.length){const d=await rdPlay(set.items[R.i]); if(tok!==R.tok)return; if(d===9)break; R.i=Math.max(0,R.i+(d||1));}
+      if(R.i>=set.items.length){await rdFinish(set); if(tok!==R.tok)return;}   // 끝까지 들었으면 문제를 못 맞혀도, 그만둬도 완료
     }
     const r=await rdQuiz(rdMake(k,set.items),tok); if(tok!==R.tok)return;
     R.res.push({kind:k,...r}); await rdFinish(set,r); if(tok!==R.tok)return;
   }
-  R.phase='done'; rdRender(); await rdSay('다 맞혔어요. 오늘 라디오를 끝냈어요.');
+  R.phase='done'; rdRender(); await rdSay('오늘 라디오를 끝냈어요.');
 }
 /* 듣기 */
 function rdPlay(it){
@@ -4537,8 +4556,8 @@ async function rdQuiz(qs,tok){
     const q=todo.shift(); R.q=q; R.pick=null; R.heard=''; rdRender();
     const a=await rdAsk(q,tok); if(tok!==R.tok)return;
     const ok=a===q.a; R.pick=a; R.note=ok?'맞았어요.':'정답은 '+q.o[q.a]+'. '+q.w;
-    if(ok){R.got++; if(!q.re)first++;}else{const right=q.o[q.a];todo.push({...q,re:true,...rdOpts(right,q.o.filter(x=>x!==right))});}
-    rdRender(); await Promise.all([rdSay(ok?'맞았어요.':'아쉬워요. 정답은 '+q.o[q.a]+'. '+q.w+' 조금 있다 다시 물어볼게요.'),rdWait(ok?1200:3500)]); if(tok!==R.tok)return;
+    if(ok){R.got++; if(!q.re)first++;}else if(!q.re){const right=q.o[q.a];todo.push({...q,re:true,...rdOpts(right,q.o.filter(x=>x!==right))});}
+    rdRender(); await Promise.all([rdSay(ok?'맞았어요.':'아쉬워요. 정답은 '+q.o[q.a]+'. '+q.w+(q.re?'':' 조금 있다 다시 물어볼게요.')),rdWait(ok?1200:3500)]); if(tok!==R.tok)return;
     R.note='';
   }
   return{first,total:qs.length};
@@ -4576,7 +4595,7 @@ async function rdFinish(set,r){
   const date=todayStr(), ref=planDayRef(date), len=R.data[set.kind].length;
   try{await db.runTransaction(async tx=>{
     const s=await tx.get(ref), m=await tx.get(radioRef()), day=Object.assign({done:{}},s.exists?s.data():{}), pos=Object.assign({sj:0,my:0},m.exists?m.data():{});
-    tx.set(ref,{...day,date,[set.kind]:{from:set.from,n:set.items.length,first:r.first,total:r.total,ts:Date.now()}});
+    tx.set(ref,{...day,date,[set.kind]:{from:set.from,n:set.items.length,...(r?{first:r.first,total:r.total}:{}),ts:Date.now()}});
     if((pos[set.kind]||0)%len===set.from)tx.set(radioRef(),{...pos,[set.kind]:pos[set.kind]+set.items.length});
   });}catch(e){notify('완료를 저장하지 못했어요. 인터넷 연결을 확인하고 문제를 다시 풀어 주세요.',{kind:'error'});}
 }
@@ -5468,7 +5487,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.44', APP_CACHE='family-plan-v53'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.45', APP_CACHE='family-plan-v54'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -6607,7 +6626,7 @@ function render(){
   // 가족 코드 없으면 웰컴 화면
   if(!S.familyCode){document.getElementById('app').innerHTML=buildWelcome();return;}
   syncBar();
-  if(KIOSK){document.getElementById('app').innerHTML=buildWallView();return;}
+  if(KIOSK){document.getElementById('app').innerHTML=buildWallView();wdFit();return;}
   const scrollTop=document.querySelector('.screen')?.scrollTop||0;
   let main='';
   if(S.tab==='list')main=subSeg(S.lsSub,'setLsSub',[['list',(uiIco('clipboard',16)+' 목록')],['stats',(uiIco('chart',16)+' 통계·성적')]])(S.lsSub==='stats'?buildStatsView():buildListView());
@@ -6632,7 +6651,7 @@ function render(){
   const nav=`<nav class="bot-nav">${navDef.map(n=>`<button class="nav-btn${S.tab===n[0]?' active':''}" onclick="setTab('${n[0]}')">${n[1]}${n[2]}</button>`).join('')}</nav>`;
   const banner=S.showBanner&&!isPWA()?`<div class="install-banner" onclick="setState({showBanner:false})"><span>홈 화면에 추가하면 앱처럼 사용할 수 있어요!</span><span></span></div>`:'';
   document.getElementById('app').innerHTML=banner+`<div class="app-wrap" style="display:flex;flex-direction:column;height:${S.showBanner&&!isPWA()?'calc(100vh - 38px)':'100vh'}">${main}${nav}</div>${ov}`;
-  const sc=document.querySelector('.screen');if(sc)sc.scrollTop=scrollTop;
+  wdFit(); const sc=document.querySelector('.screen');if(sc)sc.scrollTop=scrollTop;
   if(S.overlay){requestAnimationFrame(()=>requestAnimationFrame(()=>{const ov=document.getElementById('ov');if(ov)ov.classList.add('open');}));}
   }catch(e){document.getElementById('app').innerHTML='<div style="padding:20px;color:red;font-size:calc(13px*var(--fs));background:#fff;min-height:100vh"><b>render 오류:</b><br>'+e.message+'<br><br>'+e.stack+'</div>';}
 }

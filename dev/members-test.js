@@ -233,11 +233,12 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
   ok(gm.lmBottomEqSt&&gm.lmUnderWx,'왼쪽 줄: 날씨 → 오늘의 한자 → 루미(맨 아래 줄 끝에 맞음) '+JSON.stringify(gm));
   ok(gm.page,'기능별 배치도 한 화면에 들어감');
   await page.setViewportSize({width:1138,height:712}); await page.waitForTimeout(300);
+  await ev(()=>{S.showBanner=false;render();});
   const wd=await ev(()=>{const D=Date,seen=new Set(),o=hanjaToday,bad=[]; for(let i=0;i<30;i++){const w=o(new D(2027,0,1+i));w.forEach(x=>seen.add(x.c)); window.__h=w;}
     const a=o(new D(2027,0,1,23,59))[0].c, b=o(new D(2027,0,2,0,1))[0].c, c=o(new D(2027,0,1,0,1))[0].c;
-    for(let i=0;i<90;i+=3){const h=HANJA90.slice(i,i+3); document.querySelectorAll('.wd-hc .wd-h').forEach((e,k)=>{e.children[0].textContent=h[k].c;e.children[1].textContent=h[k].t;if(e.children[1].scrollWidth>e.clientWidth||e.scrollHeight>e.clientHeight+1)bad.push(h[k].t);});} render();
+    for(let i=0;i<90;i+=3){const h=HANJA90.slice(i,i+3); document.querySelectorAll('.wd-hc .wd-h').forEach((e,k)=>{e.children[0].textContent=h[k].c;e.children[1].textContent=h[k].t;}); wdFit(); document.querySelectorAll('.wd-hc .wd-h').forEach((e,k)=>{if(e.children[1].scrollWidth>e.clientWidth||e.scrollHeight>e.clientHeight+1)bad.push(h[k].t);});} render();
     const px=s=>parseFloat(getComputedStyle(document.querySelector(s)).fontSize);
-    return{bad,seen:seen.size,turn:a!==b&&a===c,n:[document.querySelectorAll('.wd-hc .wd-h').length,document.querySelectorAll('.wd-ic .wd-i').length].join(),big:px('.wd-h b')>=44&&px('.wd-h span')>=17,over:[...document.querySelectorAll('.wd-card,.bf,.lm-card')].map(c=>c.className+' '+c.scrollHeight+'/'+c.clientHeight),fit:[...document.querySelectorAll('.wd-card')].every(c=>c.scrollHeight<=c.clientHeight+1)};});
+    return{bad,seen:seen.size,turn:a!==b&&a===c,n:[document.querySelectorAll('.wd-hc .wd-h').length,document.querySelectorAll('.wd-ic .wd-i').length].join(),big:px('.wd-h b')>=52&&px('.wd-h span')>=20&&px('.wd-i p')>=16,over:[...document.querySelectorAll('.wd-card,.bf,.lm-card')].map(c=>c.className+' '+c.scrollHeight+'/'+c.clientHeight),fit:[...document.querySelectorAll('.wd-card')].every(c=>c.scrollHeight<=c.clientHeight+1)};});
   ok(wd.n==='3,5'&&wd.big&&wd.fit,'오늘의 한자 3개(크게)·사자성어 5개, 1138×712에서 안 잘림 '+JSON.stringify([wd.n,wd.big,wd.over])); ok(wd.seen===90&&wd.turn,'한자는 자정에 바뀌고 30일 동안 겹치지 않음'); ok(!wd.bad.length,'한자 90개 모두 뜻이 칸 안에 들어감 '+wd.bad);
   await page.setViewportSize({width:1280,height:800}); await page.waitForTimeout(300);
   await page.screenshot({path:path.join(tmp,'mb_home_function.png')});

@@ -95,7 +95,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
   ok(await ev(()=>['아빠','아버지','엄마 ','엄마','딸','자녀','','할머니'].map(mbOfPerson).join())==='dad,dad,mom,mom,kid,kid,,'  ,'아빠/엄마/딸·비슷한 말을 구성원으로, 모르는 말·빈칸은 온 가족');
   ok(await ev(()=>mbEvents('dad',14).map(x=>x.title).join())==='회의,출장','아빠 일정: 회의(오늘 09:30), 출장(3일 뒤)');
   ok(await ev(()=>mbEvents('all',14).map(x=>x.title).join())==='가족 외식','담당이 없는 일정은 온 가족');
-  ok(await ev(()=>mbEvents('kid',14).map(x=>x.title).join())==='학원 시험','딸 일정');
+  ok(await ev(()=>mbEvents('kid',14).filter(x=>x.id!=='vac').map(x=>x.title).join())==='학원 시험','딸 일정');
 
   console.log('\n[2] 브리핑 구간과 목소리');
   const segs=await ev(()=>asBriefSegs().map(s=>[s.who,s.text]));

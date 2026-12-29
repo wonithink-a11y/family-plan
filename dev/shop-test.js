@@ -14,6 +14,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
   const page=await ctx.newPage(); page.on('pageerror',e=>errs.push(e.message)); page.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
   await page.goto('file://'+path.join(tmp,'index_shop.html')); await page.waitForTimeout(900);
   const ev=(f,a)=>page.evaluate(f,a);
+  await ev(()=>{STAMP_ON=true;render();});   // 도장은 쉬는 중(2026-12-30). 되살렸을 때도 되는지 켜고 검사한다
   const wait=ms=>page.waitForTimeout(ms);
   const cp=id=>ev(i=>window.__store['families/TEST/coupons/'+i]||null,id);
   const toasts=()=>ev(()=>[...document.querySelectorAll('.nt-t')].map(e=>e.textContent).join(' | '));

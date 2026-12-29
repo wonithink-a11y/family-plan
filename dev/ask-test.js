@@ -365,6 +365,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
   await ev(()=>{window.__askAnswer=[[{id:'q',text:'가'}],null];});
   ok(JSON.stringify(await ev(l=>askList({items:l}),L3()))==='[{"id":"q","text":"가"}]'&&await ev(l=>askList({items:l}),L3())===null,'테스트 훅: 큐의 배열은 그대로, null 은 취소');
 
+  await ev(()=>{STAMP_ON=true;});
   console.log('\n[8j] 루틴 항목 편집: id 유지 · 충돌 확인 · 도장 판정');
   const rtSet=(items,done,stamped)=>ev(async([i,d,st])=>{await routineRef().set({items:i});await routineDayRef(todayStr()).set({date:todayStr(),done:d,stamped:!!st});},[items,done||{},stamped]);
   const stampN=()=>ev(()=>Object.keys(window.__store).filter(k=>k.includes('/stamps/rt_')).length);
@@ -391,6 +392,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
   // 이미 도장을 받은 날은 다시 주지 않음
   await ev(()=>{window.__askAnswer=[[{id:'a',text:'양치!'},{id:'b',text:'세수'}]];return editRoutine();}); await page.waitForTimeout(400);
   ok(await stampN()===s0+1,'이미 도장을 받은 날은 편집해도 중복 지급 없음');
+  await ev(()=>{STAMP_ON=false;});
   // 다른 기기가 먼저 바꾼 경우
   await rtSet([{id:'a',text:'양치'},{id:'b',text:'세수'}],{}); await page.waitForTimeout(300);
   await ev(()=>{_pinUntil=Date.now()+100000;editRoutine();}); await page.waitForTimeout(250);

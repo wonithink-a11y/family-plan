@@ -1188,6 +1188,33 @@ button.tg-c{align-items:center;color:var(--ask-sub)}button.tg-c:active,.tg-i:act
 .td-b{background:rgba(255,255,255,.14);color:#ECEEF8}.td-b.now{background:#818CF8;color:#0A0E1F}
 .td-w{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.td-w.wrap{white-space:normal;line-height:1.35}
 .w-kid .w-dd:has(.wrap){gap:8px;font-size:clamp(14px,1.25vw,17px)}.w-kid .w-dd:has(.wrap) .w-dd-b{min-width:40px}
+/* ── 자녀 플래너 ── */
+.st-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.st-cols .sec{margin:0}.st-side{display:grid;gap:16px}
+.st-cols .note{font-size:12px;line-height:1.5;color:var(--ask-sub)}
+.st-row{display:flex;align-items:center;gap:8px;min-height:60px}.st-row+.st-row{border-top:1px solid var(--border)}
+.st-tx{flex:1;min-width:0;min-height:56px;display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:8px;align-content:center;text-align:left;color:var(--text)}
+.st-sj{grid-row:1/span 2;align-self:center;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ask-sub);word-break:keep-all}
+.st-sj i{flex:none;width:8px;height:8px;border-radius:50%}
+.st-tx b{font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.st-tx small{grid-column:2;font-size:12px;color:var(--ask-sub);margin-top:2px}
+.st-row.on b{text-decoration:line-through;color:var(--ask-sub)}
+.st-late{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 16px;margin-bottom:8px;border-radius:14px;background:var(--ask-key);font-size:14px;color:var(--text)}.st-late span{flex:1}
+.st-cols .sec-btn{min-height:44px}.st-nv{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.st-sum{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.st-sum b{font-size:28px;font-weight:300;color:var(--text)}.st-sum span{font-size:13px;color:var(--ask-sub)}
+.st-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0}
+.st-b{display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;border-radius:14px;color:var(--ask-sub);min-width:0}
+.st-b em{height:18px;font-size:12px;font-style:normal;white-space:nowrap;color:var(--text)}
+.st-tr{position:relative;width:20px;height:72px;border-bottom:1px solid var(--ask-dot)}
+.st-tr i{position:absolute;left:0;right:0;bottom:0;border-radius:4px 4px 0 0;background:var(--ask-dot)}.st-tr i.on{background:var(--ask-pri)}
+.st-dw{font-size:13px;font-weight:700;margin-top:6px}.st-dn{font-size:12px;font-variant-numeric:tabular-nums}
+.st-b.today .st-dw,.st-b.today .st-dn{color:var(--ask-pri)}.st-b.sel{background:var(--ask-key);box-shadow:inset 0 0 0 1.5px var(--ask-pri)}
+.st-e+.st-e{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+.st-eh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.st-eh b{font-size:16px;font-weight:700;color:var(--text);overflow-wrap:anywhere}.st-eh small{flex:1;font-size:12px;color:var(--ask-sub);white-space:nowrap}
+.st-p{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:32px;font-size:13px;color:var(--text)}.st-p em{font-style:normal;text-align:right;color:var(--ask-sub);font-variant-numeric:tabular-nums}
+.st-pt{height:8px;border-radius:4px;background:var(--ask-dot);overflow:hidden}.st-pt i{display:block;height:100%;border-radius:4px;background:var(--ask-pri)}
+.st-xs{padding:12px 0}.st-xs+.st-xs{border-top:1px solid var(--border)}.st-x1{display:flex;gap:8px;margin-bottom:8px}.st-x1 .f-input{flex:1;min-width:0}
+button.td-t{text-align:left;min-height:44px}
+@media (max-width:767px){.st-cols{grid-template-columns:minmax(0,1fr)}}
 /* 라디오 화면: 식탁에서 멀리 봐도 읽히게 큰 글자 */
 .rd-ov{position:fixed;inset:0;z-index:940;background:var(--ask-sheet);color:var(--ask-t);display:flex;flex-direction:column;padding:calc(12px + var(--safe-top)) 24px calc(16px + var(--safe-bot));overflow-y:auto}
 .rd-hd{display:flex;align-items:center;gap:12px;flex:none}
@@ -1328,6 +1355,8 @@ const PRI_ICON=['','⭐','⭐⭐','⭐⭐⭐'];   // 공유 텍스트(fmtItem)�
 const PRI_NAME=['','낮음','보통','높음'];
 /* ── 선 아이콘 세트(화면에서 이모지 대신 쓴다. currentColor, 두께 1.8) ── */
 const UI_ICO={
+  chevL:'<path d="m15 5-7 7 7 7"/>',
+  chevR:'<path d="m9 5 7 7-7 7"/>',
   cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   calAdd:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>',
   bell:'<path d="M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16z"/><path d="M10 21h4"/>',
@@ -1451,7 +1480,7 @@ let S={
   syncStatus: 'connecting', // connecting | synced | offline | error
   syncError: null,
   items:[],
-  tab:'stamp',evSub:'cal',lsSub:'list',overlay:null,activeId:null,form:null,
+  tab:'stamp',evSub:'cal',lsSub:'study',stM:{},exams:[],stDay:null,overlay:null,activeId:null,form:null,
   filter:'all',sortBy:'due',hideDone:false,
   calYear:new Date().getFullYear(),calMonth:new Date().getMonth(),calDate:null,
   showDangerZone:false,fabOpen:false,events:[],evtOverlay:null,activeEvtId:null,evtForm:null,notif:typeof Notification!=='undefined'?Notification.permission:'denied',
@@ -1598,7 +1627,7 @@ const vacRoutineItems=()=>VAC_ROUTINE.map((t,i)=>({id:'v'+i,text:t}));
 const routineNow=vac=>vac?(S.routineVac||vacRoutineItems()):(S.routineItems||defaultRoutineItems());
 
 function rewardRefresh(){
-  if(KIOSK||(S.overlay!=='prep'&&S.overlay!=='plan'&&(S.tab==='stamp'||(S.tab==='events'&&S.evSub==='plan'))))render(); // 입력 시트가 열려 있으면 다시 그리지 않음
+  if(KIOSK||(S.overlay!=='prep'&&S.overlay!=='plan'&&(S.tab==='stamp'||(S.tab==='events'&&S.evSub==='plan')||(S.tab==='list'&&S.lsSub==='study'))))render(); // 입력 시트가 열려 있으면 다시 그리지 않음
 }
 function onRewardErr(e){
   S.rewardErr=e&&e.code==='permission-denied'?'Firestore 규칙에서 meta·routine·stamps·coupons·preps 컬렉션 접근을 허용해 주세요.':null;
@@ -1614,7 +1643,7 @@ function watchRoutineDay(){
     S.routineDay=Object.assign({done:{},stamped:false},s.exists?s.data():{});
     rewardRefresh();
   },onRewardErr);
-  watchPlanDay(d);
+  watchPlanDay(d); watchStudy();
 }
 
 function startRewardSync(code){
@@ -2134,11 +2163,12 @@ function todoToday(max){
   let l=[]; if(N){const from=N.cur||N.next; if(from)l=rows.slice(rows.indexOf(from)).map(r=>({s:r.s,text:r.text,r,now:r===N.cur}));}
   else if(!vac&&S.school){const y=todayStr(), w=now.getDay()%6?schWeek(asYmd(asMonday(now))):null, on=w&&!schOff(w,y), c=on&&!schNewYear()?schTT(w,y).map(x=>x[1]).join(' · '):'', m=on?schMeal(w,y).join(', '):'';
     if(c)l.push({s:'수업',text:c,wrap:true}); if(m)l.push({s:'점심',text:m,wrap:true});}
-  l=ev.concat(l);
+  const st=stOn(todayStr()), sl=st.filter(t=>!t.done);   // 공부는 한 줄로: 하나를 마치면 다음 공부가 나온다
+  l=sl.length?ev.concat([{s:'공부',text:stName(sl[0])+(sl.length>1?' 외 '+(sl.length-1)+'개':''),st:sl[0]}],l):ev.concat(l,st.length?[{s:'공부',text:'오늘 공부 '+st.length+'개를 마쳤어요',ok:true}]:[]);
   return{vac,rows:l.slice(0,max||99),more:max?Math.max(0,l.length-max):0,n:rows.filter(planDone).length,total:rows.length};
 }
 const todoEmpty=t=>t.vac&&t.total?'오늘 시간표를 다 지나왔어요':t.vac&&!planOn(todayStr())?'방학 시간표를 만들면 여기에 할 일이 나와요':'오늘 정한 일이 없어요';
-const todoRow=x=>`<div class="td-row${x.now?' now':''}${x.r&&planDone(x.r)?' on':''}"><span class="td-s">${esc(x.s||'종일')}</span><span class="td-t">${esc(x.text)}</span>${x.r?planCk(x.r):''}</div>`;
+const todoRow=x=>`<div class="td-row${x.now?' now':''}${x.r&&planDone(x.r)?' on':''}"><span class="td-s">${esc(x.s||'종일')}</span>${x.st||x.ok?`<button class="td-t" onclick="setTab('study')">${esc(x.text)}</button>`:`<span class="td-t">${esc(x.text)}</span>`}${x.r?planCk(x.r):x.st?stCk(x.st):''}</div>`;
 // 준비물 칸: 학기 중에는 항상, 방학에는 요청이 있을 때만
 const prepSec=(preps,st)=>preps.length||!isVac()?`<div class="sec-h"${st?` style="margin-top:${st}px"`:''}><div class="sec-t">준비물 요청</div><button class="sec-btn" onclick="openPrep()">＋ 요청하기</button></div>${preps.length?preps.map(prepRowHtml).join(''):'<div class="no-data">필요한 준비물을 날짜와 함께 요청해 보세요</div>'}`:'';
 function buildTodo(max,st){
@@ -3016,7 +3046,7 @@ function mbResolve(s){
 // 구성원(또는 'all'=온 가족)의 오늘 이후 일정. d=시작까지 남은 날(진행 중이면 0)
 const mbEvRow=e=>{const sd=e.startDate||e.date; return{id:e.id,d:getDays(sd),from:sd,to:e.endDate||sd,title:e.title,time:e.allDay===false?(e.startTime||''):'',color:e.color||'#8A93B8'};};
 const mbEvIs=(e,mid)=>{const o=mbOfPerson(e.person); return mid==='all'?o===null:o===mid;};
-const mbVacRows=mid=>mid==='kid'?vacList().flatMap(v=>[v.from,vacBack(v)]).filter(ds=>!vacDup(ds)).map(ds=>({id:'vac',d:getDays(ds),from:ds,to:ds,title:vacMark(ds),time:'',color:'#3B55C8'})):[];   // 방학 시작·개학은 기간에서 저절로 만든다(저장하지 않음)
+const mbVacRows=mid=>mid==='kid'?vacList().flatMap(v=>[v.from,vacBack(v)]).filter(ds=>!vacDup(ds)).map(ds=>({id:'vac',d:getDays(ds),from:ds,to:ds,title:vacMark(ds),time:'',color:'#3B55C8'})).concat(stExamDays().map(e=>({id:'exam',d:getDays(e.d),from:e.d,to:e.d,title:e.title,time:'',color:'#C2410C'}))):[];   // 방학 시작·개학은 기간에서 저절로 만든다(저장하지 않음)
 const mbEvSort=l=>l.sort((a,b)=>(a.d-b.d)||(a.time||'').localeCompare(b.time||''));
 // 다가오는 일정(화면·브리핑용). 반복 일정은 다음 회차 하나만 보여 준다
 function mbEvents(mid,maxDays){
@@ -3171,7 +3201,9 @@ const AS_TOOLS=[
   {name:'add_prep',description:'준비물을 요청 목록에 올린다. 사용자 확인을 기다린다.',parameters:{type:'OBJECT',properties:{date:{type:'STRING',description:'필요한 날짜 YYYY-MM-DD'},text:{type:'STRING',description:'준비물 이름'}},required:['date','text']}},
   {name:'list_events',description:'가족 일정을 조회한다. date를 주면 그날 일정, 안 주면 오늘부터 2주 안의 일정. member(아빠·엄마·딸·온 가족)를 주면 그 사람 일정만.',parameters:{type:'OBJECT',properties:{date:{type:'STRING',description:'YYYY-MM-DD (선택)'},member:{type:'STRING',description:'가족 이름 (선택)'}}}},
   {name:'get_member_schedule',description:'아빠·엄마·딸 한 사람의 오늘과 앞으로 2주 일정을 가져온다(딸은 수행평가·준비물·루틴도 포함). "아빠 일정 알려줘"처럼 한 사람을 물으면 이걸 쓴다.',parameters:{type:'OBJECT',properties:{member:{type:'STRING',description:'아빠, 엄마, 딸 중 하나 (또는 설정된 이름). 온 가족 공통 일정은 "온 가족"'}},required:['member']}},
-  {name:'add_event',description:'가족 일정을 새로 등록한다. 담당 가족을 지정할 수 있다. 사용자 확인을 기다린다.',parameters:{type:'OBJECT',properties:{title:{type:'STRING',description:'일정 제목'},date:{type:'STRING',description:'날짜 YYYY-MM-DD'},time:{type:'STRING',description:'시작 시각 HH:MM 24시간 (선택, 없으면 종일)'},member:{type:'STRING',description:'담당 가족: 아빠·엄마·딸 또는 온 가족 (선택)'}},required:['title','date']}},
+  {name:'add_event',description:'가족 일정을 새로 등록한다. 담당 가족을 지정할 수 있다. 사용자 확인을 기다린다.',parameters:{type:'OBJECT',properties:{title:{type:'STRING',description:'일정 제목'},date:{type:'STRING',description:'날짜 YYYY-MM-DD'},repeat:{type:'STRING',description:'반복이면 weekly, biweekly, monthly, yearly (선택)'},time:{type:'STRING',description:'시작 시각 HH:MM 24시간 (선택, 없으면 종일)'},member:{type:'STRING',description:'담당 가족: 아빠·엄마·딸 또는 온 가족 (선택)'}},required:['title','date']}},
+  {name:'list_study',description:'딸의 공부 플래너를 조회한다. 그날 할 공부와 마친 여부, 밀린 개수, 다가오는 시험 날짜와 범위.',parameters:{type:'OBJECT',properties:{date:{type:'STRING',description:'YYYY-MM-DD (선택, 없으면 오늘)'}}}},
+  {name:'add_study',description:'공부 플래너에 할 공부를 넣는다. 사용자 확인을 기다린다.',parameters:{type:'OBJECT',properties:{subject:{type:'STRING',description:'과목'},text:{type:'STRING',description:'할 공부 (예: 2단원 문제 풀기)'},date:{type:'STRING',description:'YYYY-MM-DD'},minutes:{type:'NUMBER',description:'걸리는 시간(분, 선택)'}},required:['subject','text','date']}},
   {name:'get_weather',description:'기상청 기준 오늘·내일 날씨, 우산·옷차림 안내를 가져온다.'},
   {name:'get_routine_status',description:'오늘 아침 루틴의 항목별 완료 여부와 도장 현황을 가져온다.'},
   {name:'play_radio',description:'사자성어·신화를 들려주고 문제를 내는 아침 라디오 화면을 연다. "사자성어 들려줘", "신화 읽어 줘", "사자성어 문제 내 줘"에 쓴다. 뜻을 묻는 질문에는 쓰지 않는다.',parameters:{type:'OBJECT',properties:{kind:{type:'STRING',description:'sj=사자성어, my=신화, hist=역사 교과서, all=사자성어와 신화'},quiz_only:{type:'BOOLEAN',description:'듣지 않고 문제만 풀 때 true'}},required:['kind']}},
@@ -3182,8 +3214,8 @@ const AS_TOOLS=[
 /* 도구 노출 분리: 조회 전용 모드(lumiMode='readonly')에서는 쓰기·확인 도구를 모델에 보여 주지 않는다.
    REST 대화는 확인 대기(A.pending)가 있을 때만 confirm 그룹을 보여 주고, Live는 연결 때 도구가 고정되므로 항상 포함한다. */
 const AS_GROUPS={
-  read:['get_today_info','list_assessments','list_preps','list_events','get_member_schedule','get_weather','get_routine_status','play_radio','resolve_date'],
-  write:['add_assessment','reschedule_assessment','mark_assessment_done','add_prep','add_event'],
+  read:['get_today_info','list_assessments','list_preps','list_events','get_member_schedule','list_study','get_weather','get_routine_status','play_radio','resolve_date'],
+  write:['add_assessment','reschedule_assessment','mark_assessment_done','add_prep','add_event','add_study'],
   confirm:['confirm_pending_action','cancel_pending_action']
 };
 const asReadOnly=()=>asCfg().lumiMode==='readonly';
@@ -3205,7 +3237,7 @@ function asWxData(){
   const w=S.wx; if(!w)return{available:false};
   return{available:true,now:{temp:w.now.temp,sky:w.now.label},todayMin:w.min,todayMax:w.max,rainChancePercent:w.popMax||0,umbrellaNeeded:wxUmbrella(w),outfit:wxOutfit(w),tomorrow:w.tmr?{sky:w.tmr.label,min:w.tmr.min,max:w.tmr.max,rainChancePercent:w.tmr.pop||0}:null,source:w.src||''};
 }
-function asEventsOn(ds){const m=vacMark(ds);return (S.events||[]).flatMap(e=>occurrences(e,ds,ds)).concat(m&&!vacDup(ds)?[{id:'vac',title:m,person:mbById('kid').name,startDate:ds,endDate:ds}]:[]);}
+function asEventsOn(ds){const m=vacMark(ds);return (S.events||[]).flatMap(e=>occurrences(e,ds,ds)).concat(m&&!vacDup(ds)?[{id:'vac',title:m,person:mbById('kid').name,startDate:ds,endDate:ds}]:[],stExamDays().filter(e=>e.d===ds).map(e=>({id:'exam',title:e.title,person:mbById('kid').name,startDate:ds,endDate:ds})));}
 function asPend(kind,payload,summary){
   A.pending={kind,payload,summary,turn:A.turn,ts:Date.now()}; asRenderSoft();
   return{status:'needs_user_confirmation',summary,next:'사용자에게 이 내용을 한 문장으로 되묻고, 사용자가 동의한 다음 말에서 confirm_pending_action 을 부르세요. 아직 저장되지 않았습니다.'};
@@ -3223,9 +3255,11 @@ async function asExecPending(){
   if(p.kind==='add_assessment'){await asCreateAssess(x.subject,x.date,x.content,x.score); say=x.subject+' 수행평가를 '+asDateKo(x.date)+' 마감으로 등록했어요.';}
   else if(p.kind==='add_prep'){await asCreatePrep(x.date,x.text); say=asDateKo(x.date)+' 준비물로 '+x.text+'을(를) 요청했어요.';}
   else if(p.kind==='add_event'){
-    const ev={id:uid(),title:x.title,startDate:x.date,endDate:x.date,date:x.date,allDay:!x.time,startTime:x.time||'',endTime:'',category:'일반',person:x.person||'',color:x.color||'#FF6B8A',memo:'',createdAt:Date.now()};
+    const ev={id:uid(),title:x.title,startDate:x.date,endDate:x.date,date:x.date,allDay:!x.time,startTime:x.time||'',endTime:'',category:'일반',person:x.person||'',color:x.color||'#FF6B8A',memo:'',createdAt:Date.now(),...(x.repeat?{repeat:x.repeat,repeatUntil:'',exdates:[]}:{})};
     S.events=[ev,...S.events]; render(); await saveEventFS(ev);
     say=(x.person||'온 가족')+' 일정으로 '+asDateKo(x.date)+(x.time?' '+asTimeKo(x.time):'')+' '+x.title+'을(를) 등록했어요.';
+  }else if(p.kind==='add_study'){stWrite([[stNew({d:x.date,s:x.subject,t:x.text,m:x.minutes})]]); say=asDateKo(x.date)+' 공부에 '+x.subject+' '+x.text+'을(를) 넣었어요.';
+  }else if(p.kind==='done_study'){const l=x.ids.map(stFind).filter(t=>t&&!t.done); stWrite(l.map(t=>[{...t,done:Date.now()}])); say='공부 '+l.length+'개를 마쳤다고 표시했어요.';
   }else if(p.kind==='reschedule'){
     const it=S.items.find(i=>i.id===x.id); if(!it)return{ok:false,say:'그 수행평가를 찾지 못했어요.'};
     const u={...it,dueDate:x.date}; S.items=S.items.map(i=>i.id!==u.id?i:u); render(); await saveItemFS(u);
@@ -3317,7 +3351,14 @@ async function asTool(name,a){
       const time=/^([01]?\d|2[0-3]):[0-5]\d$/.test(a.time||'')?a.time.padStart(5,'0'):'';
       let person='',color='#FF6B8A';
       if(a.member){const id=mbResolve(a.member); if(id===null)return{error:'담당 가족을 알 수 없어요. 아빠, 엄마, 딸 또는 온 가족으로 말해 주세요.'}; if(id!=='all'){const mm=mbById(id);person=mm.name;color=mm.color;}}
-      return asPend('add_event',{title,date:a.date,time,person,color},(person||'온 가족')+' 일정 '+asDateKo(a.date)+(time?' '+asTimeKo(time):'')+' '+title+' 등록');
+      const rep=['weekly','biweekly','monthly','yearly'].includes(a.repeat)?a.repeat:'', dw=AS_DOW[new Date(a.date+'T00:00:00').getDay()]+'요일';
+      return asPend('add_event',{title,date:a.date,time,person,color,repeat:rep},(person||'온 가족')+' 일정 '+(rep?repLabel(rep)+(/week/.test(rep)?' '+dw:'')+', '+asDateKo(a.date)+'부터':asDateKo(a.date))+(time?' '+asTimeKo(time):'')+' '+title+' 등록');
+    }
+    case 'list_study':{const d=asValidDate(a.date)?a.date:td; return{date:d,tasks:stOn(d).map(t=>({subject:t.s,text:t.t,minutes:t.m,done:!!t.done})),overdue:stLate().length,exams:stExams().map(x=>({name:x.n,date:x.d,subjects:x.subs.map(s=>({subject:s.s,date:s.d||x.d,range:s.u}))}))};}
+    case 'add_study':{
+      const text=String(a.text||'').trim().slice(0,40), subject=asNormSubj(a.subject), minutes=Math.min(300,Math.max(5,Math.round(+a.minutes||30)));
+      if(!text||!subject)return{error:'과목과 할 공부를 알려 주세요.'}; if(!asValidDate(a.date))return{error:'날짜 형식이 올바르지 않아요. resolve_date 를 먼저 쓰세요.'}; if(a.date<td||a.date>stLast())return{error:'오늘부터 석 달 안의 날짜로 말해 주세요.'};
+      return asPend('add_study',{subject,date:a.date,text,minutes},asDateKo(a.date)+' 공부에 '+subject+' '+text+' '+stTime(minutes)+' 추가');
     }
     case 'list_events':{
       if(a.member){const id=mbResolve(a.member); if(!id)return{error:'누구의 일정인지 알 수 없어요.'}; if(id!=='all')A.replyVoice=id;
@@ -3376,6 +3417,7 @@ const asClip=t=>(t||'').replace(/[*#`_>]/g,'').replace(/\n{3,}/g,'\n\n').trim();
    가족 일정·시간표·점심·날씨·수행평가·준비물·도장·방학은 앱에 있는 기록이라 AI 없이 바로 답한다(무료, 키 없이, 가족 정보를 밖으로 보내지 않음).
    분명히 알아들은 말만 답하고, 아니면 null 을 돌려주어 Gemini 에 맡긴다. */
 const AS_HOUR={'한':1,'두':2,'세':3,'네':4,'다섯':5,'여섯':6,'일곱':7,'여덟':8,'아홉':9,'열':10,'열한':11,'열두':12};
+const asRepeat=t=>/격주|2\s*주\s*마다/.test(t)?'biweekly':/매주/.test(t)?'weekly':/매월|매달/.test(t)?'monthly':/매년/.test(t)?'yearly':'';
 function asParseTime(t){   // "오후 3시 반" → {time:'15:30', rest}. 오전·오후가 없으면 1~7시는 오후로 본다
   const m=/(오전|오후|새벽|아침|낮|저녁|밤)?\s*(\d{1,2}|열한|열두|다섯|여섯|일곱|여덟|아홉|한|두|세|네|열)\s*시(?!간)\s*(반|(\d{1,2})\s*분)?(?:에|부터)?/.exec(t); if(!m)return null;
   let h=AS_HOUR[m[2]]||+m[2]; const mi=m[3]==='반'?30:+(m[4]||0), a=m[1]||''; if(h>24||mi>59)return null;
@@ -3397,20 +3439,33 @@ async function asLocal(raw){
   const now=new Date(), td=todayStr(), nx=n=>asYmd(asAddDays(now,n)), wm=asWhoRe().exec(t);
   if(/(왜|뜻|설명|어떻게|방법|원리|계산|영어로|추천|써\s*줘|만들어)/.test(t))return null;
   // 일정 등록: 누가·언제·무엇이 분명할 때만. 저장은 늘 확인 뒤에
+  const stSj=asSubject(t), stW=/공부|복습|예습/.test(t)&&!/수행|준비물|일정|약속/.test(t);
+  if(stW&&!asReadOnly()&&/(등록|추가|넣어|적어|저장|잡아)/.test(t)){   // "내일 수학 2단원 문제 풀기 30분 공부 계획에 넣어 줘"
+    if(!stSj)return'어떤 과목인지 함께 말해 주세요. 예를 들면 "내일 수학 2단원 공부 넣어 줘"예요.';
+    const d=asParseDate(t,now), mm=/(\d{1,3})\s*분(\s*동안)?/.exec(t); let x=(d?d.rest:t).replace(asWhoRe(),' '); if(mm)x=x.replace(mm[0],' ');
+    const hr=/(\d{1,2})\s*시간(\s*동안)?/.exec(x); if(hr)x=x.replace(hr[0],' ');
+    x=asClean(x.replace(stSj.re,' ').replace(/(공부\s*)?(계획|플래너)(에|으로|을)?/g,' ').replace(/공부(를|로|에)?(?=\s|$)/g,' ').replace(/(잡아|넣어|적어|등록|추가|저장)\s*(해)?\s*(줘|주세요|놔|둬)?(요)?/g,' '));
+    const r=await asTool('add_study',{subject:stSj.name,date:d?d.date:td,text:x||'공부',minutes:(hr?+hr[1]*60:0)+(mm?+mm[1]:0)||30}); return r.error||r.summary+'할까요?';
+  }
+  if(stW&&!asReadOnly()&&/(다\s*했|끝냈|끝났|마쳤|완료)/.test(t)){
+    const l=stOn(td).filter(x=>!x.done&&(!stSj||x.s===stSj.name)); if(!l.length)return'오늘 남은 '+(stSj?stSj.name+' ':'')+'공부가 없어요.';
+    asPend('done_study',{ids:l.map(x=>x.id)},'오늘 '+l.map(stName).slice(0,4).join(', ')+(l.length>4?' 외 '+(l.length-4)+'개':'')+' 마침으로 표시'); return A.pending.summary+'할까요?';
+  }
   if(/(등록|추가|넣어|적어|저장|잡아)/.test(t)){
     const dt=asParseDate(t,now); if(asReadOnly()||!dt||!(wm||/일정|약속/.test(t))||/수행|준비물|과제|숙제/.test(t))return null;
-    const tm=asParseTime(dt.rest); let s=(tm?tm.rest:dt.rest).replace(asWhoRe(),' ').replace(/(일정|스케줄)(으로|에|을|를|이)?/g,' ').replace(/(잡아|넣어|적어|등록|추가|저장)\s*(해)?\s*(줘|주세요|놔|둬)?(요)?/g,' ');
-    s=asClean(s).replace(/(이라고|라고)$/,'').trim(); if(s.length<1||s.length>30)return null;
-    const r=await asTool('add_event',{title:s,date:dt.date,time:tm?tm.time:'',member:wm?wm[1]:'온 가족'}); return r.error||r.summary+'할까요?';
+    if(/매(주|월|달|년)|격주/.test(t)&&/[월화수목금토일]\s*요일/.test(dt.rest))return'반복 일정은 요일을 하나씩 말해 주세요.';
+    const rep=asRepeat(t), tm=asParseTime(dt.rest); let s=(tm?tm.rest:dt.rest).replace(asWhoRe(),' ').replace(/(일정|스케줄)(으로|에|을|를|이)?/g,' ').replace(/(잡아|넣어|적어|등록|추가|저장)\s*(해)?\s*(줘|주세요|놔|둬)?(요)?/g,' ');
+    s=asClean(rep?s.replace(/매주|격주|매월|매달|매년|\d\s*주\s*마다|마다/g,' '):s).replace(/(이라고|라고)$/,'').trim(); if(s.length<1||s.length>30)return null;
+    const r=await asTool('add_event',{title:s,date:dt.date,time:tm?tm.time:'',member:wm?wm[1]:'온 가족',repeat:rep}); return r.error||r.summary+'할까요?';
   }
   if(/(바꿔|변경|취소|삭제|지워|끝냈|완료|옮겨|풀어)/.test(t))return null;
-  const TOPIC=/일정|스케줄|시간표|수업|교시|점심|급식|식단|날씨|우산|수행|준비물|도장|보상|루틴|할\s*일|방학|개학/;
+  const TOPIC=/일정|스케줄|시간표|수업|교시|점심|급식|식단|날씨|우산|수행|준비물|도장|보상|루틴|할\s*일|방학|개학|공부|시험/;
   const d0=asParseDate(t,now), left=(d0?d0.rest:t).replace(asWhoRe(),' ').replace(/그럼|그러면|그리고|어때|알려\s*(줘|주세요)|(은|는|요|도)(?=\s|$)/g,' ').trim();
   if(A.loc&&(wm||d0)&&!left)t=(wm?'':A.loc.who?A.loc.who+' ':'')+t.replace(/^(그럼|그러면|그리고)\s*/,'')+' '+A.loc.key;   // "그럼 내일은?", "엄마는?"
   const w2=asWhoRe().exec(t), who=w2?mbResolve(w2[1].replace(/우리\s*/,'').replace(/\s/g,'')):null, dt=asParseDate(t,now), day=dt?dt.date:td, lab=day===td?'오늘':day===nx(1)?'내일':day===nx(2)?'모레':asDateKo(day);
   const keep=(key,o)=>{A.loc={key,who:o||''};}, wk=/(이번|다음)\s*주(?!\s*[월화수목금토일]\s*요일)/.exec(t);
   if(/^(안녕|안녕하세요|고마워|고마워요|감사합니다|땡큐)$/.test(t))return/안녕/.test(t)?'안녕하세요. 일정이나 시간표, 날씨를 물어보세요.':'천만에요.';
-  if(/(뭐|무엇|무슨).*(할\s*수|물어)|사용법|도움말/.test(t))return'가족 일정, 학교 시간표와 점심, 날씨, 수행평가, 준비물, 도장, 방학 날짜를 물어보세요. "아빠 내일 오후 3시 회의 등록해 줘"처럼 일정도 넣을 수 있어요.';
+  if(/(뭐|무엇|무슨).*(할\s*수|물어)|사용법|도움말/.test(t))return'가족 일정, 학교 시간표와 점심, 날씨, 수행평가, 준비물, 도장, 방학 날짜, 오늘 공부와 시험을 물어보세요. "아빠 내일 오후 3시 회의 등록해 줘"처럼 일정도 넣을 수 있어요.';
   if(/브리핑/.test(t)){if(!S.wx)await Promise.race([fetchWeather(false),new Promise(r=>setTimeout(r,4000))]);return asBriefing().replace(/\n/g,' ');}
   if(/(오늘|내일|모레).*(며칠|몇\s*일|무슨\s*요일|요일)|^(며칠|무슨\s*요일)/.test(t)&&!TOPIC.test(t))return asDateKo(day)+'이에요.';
   if(/^(지금|현재)?\s*몇\s*시(야|예요|에요|지|니)?$/.test(t))return'지금 '+asTimeKo(asPad(now.getHours())+':'+asPad(now.getMinutes()))+'이에요.';
@@ -3432,6 +3487,8 @@ async function asLocal(raw){
     if(day!==td){const x=w.tmr; if(!x)return'내일 날씨는 아직 받지 못했어요.'; return'내일은 '+(x.label?x.label+asIyeyo(x.label)+', ':'')+'최저 '+x.min+'도, 최고 '+x.max+'도'+(x.pop?', 비 올 확률은 '+x.pop+'퍼센트':'')+'예요.';}
     const o=wxOutfit(w); return'지금 '+w.now.label+', '+w.now.temp+'도예요. '+(w.min!=null&&w.max!=null?'최저 '+w.min+'도, 최고 '+w.max+'도예요. ':'')+(wxUmbrella(w)?'우산을 챙기세요.':'우산은 필요 없어요.')+(o?' 옷차림은 '+o+'이 좋아요.':'');
   }
+  if(/시험/.test(t)&&/(언제|며칠|몇\s*일|남았|범위|일정)/.test(t)&&!/수행/.test(t)){const a=stExamSay(t); if(a)return a;}
+  if(stW&&(dt||/계획|남은|남았/.test(t))&&/(뭐|무엇|몇|남은|남았|계획|알려|할\s*거|있)/.test(t)){keep('공부 뭐'); return stSay(day,lab,stSj&&stSj.name);}
   if(/수행\s*평가|수행/.test(t)){
     keep('수행평가'); const sj=asSubject(t); if(!sj)return asListSpeech(dt?dt.date:null);
     const l=asAssessAll().filter(a=>a.subject===sj.name&&a.d>=0&&!a.done).sort((a,b)=>a.d-b.d); return l.length?sj.name+' 수행평가는 '+asJoin(l.slice(0,3).map(a=>asDateKo(a.date)+(a.left?' '+a.left:''))):'남은 '+sj.name+' 수행평가는 없어요.';
@@ -4200,6 +4257,159 @@ function asBoot(){
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   자녀 플래너 (공부 탭의 첫 화면, 2026-12-29 허남원님 요청)
+   families/{code}/routine/study-{YYYY-MM} : {items:{id:{id,d,s,t,m,k,x,u,done,c}}}   d 날짜, s 과목, t 내용, m 분, k study|review|final, x 시험 id, u 시험 단원, done 마친 시각(0이면 아직)
+   families/{code}/meta/study              : {exams:{id:{id,n,d,days,rv,m,subs:[{s,d,u:[단원]}]}}}
+   - 새 컬렉션을 만들지 않아 Firestore 규칙은 그대로다. 달마다 문서 하나라 읽기도 적다.
+   - 딸이 직접 쓰므로 PIN을 묻지 않는다. 문제 풀이·채점은 문제은행이 맡고 여기는 계획과 마친 기록만 둔다.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+let unsubStudy=[];
+const ST_MIN=[15,20,30,45,60,90], ST_BACK=3, ST_FWD=3;
+const stMon=d=>d.slice(0,7), stMetaRef=()=>rewardBase().collection('meta').doc('study');
+const stLast=()=>addDays(addMonths(todayStr().slice(0,8)+'01',ST_FWD+1),-1), stFirst=()=>addMonths(todayStr().slice(0,8)+'01',-ST_BACK);   // 읽어 두는 범위(앞뒤 석 달)
+function watchStudy(){
+  unsubStudy.forEach(u=>u()); unsubStudy=[]; S.stM={}; S.exams=[];
+  for(let i=-ST_BACK;i<=ST_FWD;i++){const m=stMon(addMonths(todayStr().slice(0,8)+'01',i)); unsubStudy.push(routineDayRef('study-'+m).onSnapshot(s=>{S.stM[m]=(s.exists&&s.data().items)||{}; rewardRefresh();},onRewardErr));}
+  unsubStudy.push(stMetaRef().onSnapshot(s=>{S.exams=Object.values((s.exists&&s.data().exams)||{}).filter(x=>x&&x.id&&x.d).sort((a,b)=>a.d.localeCompare(b.d)); rewardRefresh();},onRewardErr));
+}
+const stAll=()=>Object.values(S.stM||{}).flatMap(o=>Object.values(o)).filter(t=>t&&t.id&&t.d);
+const ST_ORD={study:0,review:1,final:2}, stSort=l=>l.sort((a,b)=>a.d.localeCompare(b.d)||(ST_ORD[a.k]||0)-(ST_ORD[b.k]||0)||(a.c||0)-(b.c||0));
+const stOn=d=>stSort(stAll().filter(t=>t.d===d));
+const stLate=()=>{const td=todayStr(), from=addDays(td,-14); return stSort(stAll().filter(t=>!t.done&&t.d<td&&t.d>=from));};
+const stName=t=>t.s+(t.t?' '+t.t:'');
+const stExams=()=>{const td=todayStr();return (S.exams||[]).filter(x=>stExamEnd(x)>=td);};
+const stExamEnd=x=>(x.subs||[]).reduce((m,s)=>(s.d||x.d)>m?(s.d||x.d):m,x.d);
+const stTime=m=>m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분';
+// 시험 날은 저장하지 않고 달력·브리핑·루미 답에 저절로 넣는다
+const stExamDays=()=>{const o={}; (S.exams||[]).forEach(x=>(x.subs||[]).forEach(s=>{const d=s.d||x.d,k=d+'|'+x.id; (o[k]=o[k]||{d,n:x.n,l:[]}).l.push(s.s);})); return Object.values(o).map(e=>({d:e.d,title:e.n+' '+e.l.join('·')}));};
+// 이어서 공부한 날 수: 계획이 없던 날은 쉬는 날로 보고 건너뛴다. 오늘 아직 안 했어도 끊긴 것으로 보지 않는다
+function stStreak(){
+  const by={}; stAll().forEach(t=>{const b=by[t.d]=by[t.d]||{n:0,on:0}; b.n++; if(t.done)b.on++;}); let n=0,d=todayStr(); const first=stFirst();
+  if(!(by[d]&&by[d].on))d=addDays(d,-1);
+  for(;d>=first;d=addDays(d,-1)){const b=by[d]; if(!b)continue; if(!b.on)break; n++;} return n;
+}
+// 여러 칸을 한 번에 쓴다. rows: [칸, 지울 칸이면 true]. 화면은 구독이 바로 갱신하고, 오프라인이면 연결된 뒤 올라간다
+function stWrite(rows,meta){
+  const by={}, del=firebase.firestore.FieldValue.delete(); rows.forEach(([t,x])=>{const m=stMon(t.d); (by[m]=by[m]||{})[t.id]=x?del:t;});
+  const b=db.batch(); Object.entries(by).forEach(([m,items])=>b.set(routineDayRef('study-'+m),{items},{merge:true})); if(meta)b.set(stMetaRef(),{exams:meta(del)},{merge:true});
+  return b.commit().catch(e=>notify('공부 계획을 저장하지 못했어요. 인터넷 연결을 확인해 주세요. ('+(e.code||e.message||e)+')',{kind:'error'}));
+}
+const stFind=id=>stAll().find(t=>t.id===id);
+const stMoveRows=(t,d)=>stMon(t.d)===stMon(d)?[[{...t,d}]]:[[t,true],[{...t,d}]];
+function stToggle(id){const t=stFind(id); if(t)stWrite([[{...t,done:t.done?0:Date.now()}]]);}
+function stCatch(){const td=todayStr(), l=stLate(); if(!l.length)return; stWrite(l.flatMap(t=>stMoveRows(t,td))); notify('지난 공부 '+l.length+'개를 오늘로 옮겼어요.',{kind:'ok'});}
+const stNew=o=>({id:newId(),d:o.d,s:o.s||'기타',t:(o.t||'').slice(0,40),m:o.m||30,k:o.k||'study',x:o.x||'',u:o.u||'',done:0,c:Date.now()});
+
+/* 시험 범위를 날짜별로 나누기: 단원을 시험 전까지 고르게 놓고, 사흘 뒤 짧은 복습과 시험 직전 전체 복습을 더한다 */
+const stUnits=v=>[...new Set((Array.isArray(v)?v:String(v||'').split(/[,\n]/)).map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20);
+function stSpread(x,from,done){
+  const out=[], has=(s,u,k)=>done.some(t=>t.s===s&&t.u===u&&t.k===k), n=x.subs.length, seen={};
+  x.subs.forEach((sb,si)=>{
+    const D=sb.d||x.d, all=[]; for(let d=from;d<D;d=addDays(d,1))all.push(d); if(!all.length)return;
+    const w=all.filter(d=>x.days.includes(new Date(d+'T00:00:00').getDay())), pool=w.length?w:all;
+    const same=x.subs.filter(q=>(q.d||x.d)===D).length, g=seen[D]=(seen[D]||0)+1, k=Math.max(1,Math.min(same,Math.ceil(pool.length/4)));   // 같은 날 보는 과목이 많으면 마지막 복습도 며칠에 나눈다
+    const fi=Math.max(0,pool.length-1-((g-1)%k)), fin=pool[fi], body=fi>0?pool.slice(0,fi):pool;
+    const us=(sb.u.length?sb.u:['전 범위']).filter(u=>!has(sb.s,u,'study'));
+    const add=(d,u,kk,t,m)=>out.push({...stNew({d,s:sb.s,t,m,k:kk,x:x.id,u}),c:Date.now()+out.length});
+    us.forEach((u,i)=>add(body[Math.min(body.length-1,Math.floor((i+si/n)*body.length/us.length))],u,'study',u,x.m));
+    if(x.rv)(sb.u.length?sb.u:['전 범위']).filter(u=>!has(sb.s,u,'review')).forEach(u=>{const st=out.find(t=>t.s===sb.s&&t.u===u&&t.k==='study')||done.find(t=>t.s===sb.s&&t.u===u&&t.k==='study'), r=st&&pool.find(d=>d>=addDays(st.d,3)); if(r&&r<fin)add(r,u,'review',u+' 복습',Math.max(10,Math.round(x.m/10)*5));});
+    if(!has(sb.s,'','final'))add(fin,'','final','전체 복습',x.m);
+  });
+  return out;
+}
+
+/* 화면 */
+const stCk=t=>`<button class="pl-ck${t.done?' on':''}" onclick="stToggle('${esc(t.id)}')" aria-pressed="${!!t.done}" aria-label="${esc(stName(t))} 마침"><i>${t.done?uiIco('check',16):''}</i></button>`;
+const stRow=t=>{const x=t.x&&(S.exams||[]).find(e=>e.id===t.x);
+  return`<div class="st-row${t.done?' on':''}">${stCk(t)}<button class="st-tx" onclick="stForm('${esc(t.id)}')" aria-label="${esc(stName(t))} 고치기"><span class="st-sj"><i style="background:${getColor(t.s).accent}"></i>${esc(t.s)}</span><b>${esc(t.t||'공부')}</b><small>${stTime(t.m)}${t.k==='review'||t.k==='final'?' · 복습':''}${x?' · '+esc(x.n):''}</small></button></div>`;};
+function stWeek(mon){
+  const td=todayStr(), sel=S.stDay||td, ds=[0,1,2,3,4,5,6].map(i=>addDays(mon,i)), sum=l=>l.reduce((a,t)=>a+(+t.m||0),0);
+  const v=ds.map(d=>{const l=stOn(d);return{d,all:sum(l),on:sum(l.filter(t=>t.done)),n:l.length,k:l.filter(t=>t.done).length};}), max=Math.max(60,...v.map(x=>x.all));
+  const on=v.reduce((a,x)=>a+x.on,0), k=v.reduce((a,x)=>a+x.k,0), n=v.reduce((a,x)=>a+x.n,0), sk=stStreak(), cur=asYmd(asMonday(new Date()));
+  const bar=x=>`<button class="st-b${x.d===sel?' sel':''}${x.d===td?' today':''}" onclick="setState({stDay:'${x.d}'})" aria-pressed="${x.d===sel}" aria-label="${fmtDay(x.d)}, 계획 ${stTime(x.all)} 가운데 ${stTime(x.on)} 마침"><em>${x.on?stShort(x.on):''}</em><span class="st-tr"><i style="height:${Math.round(x.all/max*100)}%"></i><i class="on" style="height:${Math.round(x.on/max*100)}%"></i></span><span class="st-dw">${AS_DOW[new Date(x.d+'T00:00:00').getDay()]}</span><span class="st-dn">${+x.d.slice(8)}</span></button>`;
+  return`<div class="sec st-week"><div class="sec-h"><div class="sec-t">${mon===cur?'이번 주':fmt(mon)+' 주'}</div><span class="hf-pe"><button class="sec-btn st-nv" onclick="stGo(-7)" aria-label="지난주">${uiIco('chevL',18)}</button><button class="sec-btn st-nv" onclick="stGo(7)" aria-label="다음 주">${uiIco('chevR',18)}</button></span></div>
+<div class="st-sum"><b>${stTime(on)}</b><span>${n?`${n}개 중 ${k}개 마침`:'아직 넣은 공부가 없어요'}${sk>1?` · ${sk}일 이어서 했어요`:''}</span></div>
+<div class="st-bars">${v.map(bar).join('')}</div><div class="note">진한 막대가 마친 시간, 옅은 막대가 계획한 시간이에요.</div></div>`;
+}
+const stShort=m=>m>=60?(m%60?Math.floor(m/60)+':'+asPad(m%60):m/60+'시간'):m+'분', fmtDay=d=>{const x=new Date(d+'T00:00:00');return(x.getMonth()+1)+'월 '+x.getDate()+'일 '+AS_DOW[x.getDay()]+'요일';};
+function stGo(n){const d=addDays(S.stDay||todayStr(),n); if(d<stFirst()||d>stLast())return notify('앞뒤 석 달까지만 볼 수 있어요.',{kind:'info'}); setState({stDay:d});}
+function stExamCard(){
+  const l=stExams();
+  return`<div class="sec st-ex"><div class="sec-h"><div class="sec-t">시험 준비</div>${l.length?`<button class="sec-btn" onclick="stExam('')">＋ 시험 추가</button>`:''}</div>${l.length?l.map(x=>{const d=getDays(x.d), dd=Math.max(0,d), ts=stAll().filter(t=>t.x===x.id);
+    return`<div class="st-e"><div class="st-eh"><span class="as-dd" style="background:${ddColor(dd,'#5B7FFF')}">${ddLabel(dd)}</span><b>${esc(x.n)}</b><small>${fmt(x.d)}</small><button class="sec-btn" onclick="stExam('${esc(x.id)}')" aria-label="${esc(x.n)} 고치기">고치기</button></div>${x.subs.map(sb=>{const q=ts.filter(t=>t.s===sb.s), k=q.filter(t=>t.done).length, p=q.length?Math.round(k/q.length*100):0;
+      return`<div class="st-p"><span>${esc(sb.s)}</span><div class="st-pt" role="img" aria-label="${esc(sb.s)} ${q.length}개 중 ${k}개 마침"><i style="width:${p}%"></i></div><em>${k}/${q.length}</em></div>`;}).join('')}</div>`;}).join('')
+    :`<div class="no-data">시험 날짜와 범위를 적으면<br>날마다 할 공부와 복습을 나눠 드려요</div><div class="pl-acts"><button class="pl-go" onclick="stExam('')">${uiIco('plus',18)} 시험 추가</button></div>`}</div>`;
+}
+function buildStudyView(){
+  const td=todayStr(), day=S.stDay||td, l=stOn(day), k=l.filter(t=>t.done).length, late=day===td?stLate():[], lab=day===td?'오늘':day===addDays(td,1)?'내일':fmtDay(day);
+  return`<header><div class="hd-row"><div><div class="hd-sub">${uiIco('book',15)} ${fmtDay(td)}</div><div class="hd-title">공부 플래너</div></div><div class="hd-right">${syncBadge()}</div></div></header>
+<div class="screen"><div class="st-cols"><div class="sec st-day"><div class="sec-h"><div class="sec-t">${lab} 공부</div><span class="hf-pe">${l.length?`<span class="sec-pill${k===l.length?' ok':''}">${k}/${l.length}</span>`:''}${day!==td?`<button class="sec-btn" onclick="setState({stDay:null})">오늘로</button>`:''}</span></div>
+${late.length?`<div class="st-late"><span>지난 공부 ${late.length}개가 남아 있어요</span><button class="sec-btn" onclick="stCatch()">오늘로 옮기기</button></div>`:''}
+<div class="st-list">${l.length?l.map(stRow).join(''):`<div class="no-data">${day<td?'이날 넣은 공부가 없어요':'할 공부를 넣어 보세요'}</div>`}</div>
+<div class="pl-acts"><button class="pl-go pri" onclick="stForm('')">${uiIco('plus',18)} 공부 추가</button><button class="pl-go" onclick="planGo('exam')">${uiIco('book',18)} 문제은행</button></div></div>
+<div class="st-side">${stWeek(asYmd(asMonday(new Date(day+'T00:00:00'))))}${stExamCard()}</div></div></div>`;
+}
+
+/* 입력 시트(시간표와 같은 시트를 쓴다) */
+const stSubj=(id,v,on)=>{const l=SUBJECTS.map(s=>s.name).concat(['한문','기타']); if(v&&!l.includes(v))l.push(v); return`<select class="f-input f-select" id="${id}" onchange="${on}">${l.map(s=>`<option${s===v?' selected':''}>${esc(s)}</option>`).join('')}</select>`;};
+const stPick=(k,opts,cur)=>`<div class="pl-fs">${opts.map(([v,n])=>`<button class="${cur===v?'sel':''}" aria-pressed="${cur===v}" onclick="S.pf.${k}=${v};this.parentNode.querySelectorAll('button').forEach(b=>{const o=b===this;b.classList.toggle('sel',o);b.setAttribute('aria-pressed',o);})">${n}</button>`).join('')}</div>`;
+const stBtns=(fn,t)=>`<div class="form-btns"><button class="cancel-btn" onclick="closeOverlay()">취소</button><button class="save-btn" style="background:var(--ask-pri);color:var(--ask-pri-t)" onclick="${fn}()">${t}</button></div>`;
+function stForm(id){const t=id&&stFind(id), td=todayStr(), d=S.stDay||td; S.pf=t?{...t,kind:'study'}:{kind:'study',id:'',d:d<td?td:d,s:S.stSubj||'수학',t:'',m:30,rv:0}; setState({overlay:'plan'});}
+function stExam(id){const x=(S.exams||[]).find(e=>e.id===id); S.pf=x?{kind:'exam',id:x.id,n:x.n,d:x.d,m:x.m,rv:x.rv?1:0,days:x.days.slice(),subs:x.subs.map(s=>({s:s.s,d:s.d||'',u:s.u.join(', ')}))}:{kind:'exam',id:'',n:'',d:'',m:30,rv:1,days:PLAN_ALL.slice(),subs:[{s:'국어',d:'',u:''},{s:'수학',d:'',u:''},{s:'영어',d:'',u:''}]}; setState({overlay:'plan'});}
+function stSubAdd(){const u=S.pf.subs.map(s=>s.s), n=SUBJECTS.map(s=>s.name).find(s=>!u.includes(s))||'기타'; S.pf.subs.push({s:n,d:'',u:''}); render();}
+function stSubDel(i){S.pf.subs.splice(i,1); render();}
+function buildStudySheet(){
+  const f=S.pf, L=stLast(), h=t=>`<div class="drag-handle"></div><div class="form-title" style="font-size:16px">${t}</div>`;
+  if(f.kind==='study')return`${h(f.id?'공부 고치기':'공부 추가')}
+<div class="pl-2"><div><label class="f-label" for="sf-s">과목</label>${stSubj('sf-s',f.s,'S.pf.s=this.value')}</div><div><label class="f-label" for="sf-d">날짜</label><input class="f-input" id="sf-d" type="date" value="${esc(f.d)}" min="${stFirst()}" max="${L}" oninput="S.pf.d=this.value"></div></div>
+<label class="f-label" for="sf-t">할 공부</label><input class="f-input" id="sf-t" maxlength="40" value="${esc(f.t)}" placeholder="예: 2단원 문제 풀기" oninput="S.pf.t=this.value">
+<div class="f-label">걸리는 시간</div>${stPick('m',ST_MIN.map(m=>[m,stTime(m)]),f.m)}
+${f.id?`<div class="pl-acts"><button class="pl-go" style="color:var(--ask-err)" onclick="stDel('${esc(f.id)}')">${uiIco('trash',18)} 이 공부 지우기</button></div>`:`<div class="f-label">복습도 넣기</div>${stPick('rv',[[0,'안 넣기'],[1,'3일 뒤'],[2,'3일·7일 뒤']],f.rv)}`}${stBtns('stSave','저장')}`;
+  return`${h(f.id?'시험 고치기':'시험 추가')}
+<div class="pl-2"><div><label class="f-label" for="xf-n">시험 이름</label><input class="f-input" id="xf-n" maxlength="16" value="${esc(f.n)}" placeholder="예: 1학기 중간고사" oninput="S.pf.n=this.value"></div><div><label class="f-label" for="xf-d">첫날</label><input class="f-input" id="xf-d" type="date" value="${esc(f.d)}" min="${addDays(todayStr(),1)}" max="${L}" oninput="S.pf.d=this.value"></div></div>
+<div class="f-label">과목과 범위</div><div class="note">단원을 쉼표로 나눠 적으면 하루에 하나씩 나눠 넣어요. 날짜는 첫날과 다를 때만 골라요.</div>
+${f.subs.map((s,i)=>`<div class="st-xs"><div class="st-x1">${stSubj('xs-'+i,s.s,`S.pf.subs[${i}].s=this.value`)}<input class="f-input" id="xd-${i}" type="date" aria-label="${esc(s.s)} 시험 날짜(첫날과 다를 때)" value="${esc(s.d)}" max="${L}" oninput="S.pf.subs[${i}].d=this.value">${f.subs.length>1?`<button class="pl-go vac-x" onclick="stSubDel(${i})" aria-label="${esc(s.s)} 빼기">${uiIco('x',18)}</button>`:''}</div><input class="f-input" id="xu-${i}" aria-label="${esc(s.s)} 범위" value="${esc(s.u)}" placeholder="예: 1단원, 2단원, 3단원" oninput="S.pf.subs[${i}].u=this.value"></div>`).join('')}
+<div class="pl-acts"><button class="pl-go" onclick="stSubAdd()">${uiIco('plus',18)} 과목 추가</button></div>
+<div class="f-label">공부하는 요일</div><div class="pl-fs" id="pf-days">${[1,2,3,4,5,6,0].map(i=>`<button class="${f.days.includes(i)?'sel':''}" onclick="planFlip(${i},this)" aria-pressed="${f.days.includes(i)}">${AS_DOW[i]}</button>`).join('')}</div>
+<div class="f-label">단원마다 걸리는 시간</div>${stPick('m',ST_MIN.map(m=>[m,stTime(m)]),f.m)}
+<div class="f-label">3일 뒤 짧은 복습</div>${stPick('rv',[[1,'넣기'],[0,'안 넣기']],f.rv)}
+${f.id?`<div class="note" style="margin-top:12px">저장하면 아직 안 한 공부만 오늘부터 다시 나눠요. 마친 공부는 그대로 남아요.</div><div class="pl-acts"><button class="pl-go" style="color:var(--ask-err)" onclick="stExamDel('${esc(f.id)}')">${uiIco('trash',18)} 이 시험 지우기</button></div>`:''}${stBtns('stExamSave',f.id?'다시 나누기':'계획 만들기')}`;
+}
+function stSave(){
+  const f=S.pf, t=(f.t||'').trim(), bad=!asValidDate(f.d)||f.d>stLast()||f.d<stFirst();
+  if(!formCheck([{id:'sf-t',bad:!t,msg:'무엇을 공부할지 적어 주세요.'},{id:'sf-d',bad,msg:'앞뒤 석 달 안의 날짜를 골라 주세요.'}]))return;
+  S.stSubj=f.s; let rows;
+  if(f.id){const o=stFind(f.id); if(!o)return closeOverlay(); const n={...o,s:f.s,t:t.slice(0,40),m:f.m}; rows=stMoveRows(o,f.d).map(([r,x])=>x?[r,true]:[{...n,d:f.d}]);}
+  else{rows=[[stNew({d:f.d,s:f.s,t,m:f.m})]]; [3,7].slice(0,f.rv).map(k=>addDays(f.d,k)).filter(d=>d<=stLast()).forEach(d=>rows.push([stNew({d,s:f.s,t:t.slice(0,37)+' 복습',m:Math.max(10,Math.round(f.m/10)*5),k:'review'})]));}
+  stWrite(rows); S.stDay=f.d===todayStr()?null:f.d; closeOverlay();
+}
+async function stDel(id){const t=stFind(id); if(!t||!await askConfirm({title:'이 공부를 지울까요?',desc:stName(t),ok:'지우기',danger:true}))return; stWrite([[t,true]]); closeOverlay();}
+function stExamSave(){
+  const f=S.pf, td=todayStr(), names=f.subs.map(s=>s.s), okd=d=>asValidDate(d)&&d>td&&d<=stLast();
+  if(!formCheck([{id:'xf-n',bad:!f.n.trim(),msg:'시험 이름을 적어 주세요.'},{id:'xf-d',bad:!okd(f.d),msg:'내일부터 석 달 안의 날짜를 골라 주세요.'},{id:'pf-days',bad:!f.days.length,msg:'요일을 하나 이상 골라 주세요.'},
+    ...f.subs.flatMap((s,i)=>[{id:'xs-'+i,bad:names.indexOf(s.s)!==i,msg:'같은 과목이 두 번 들어 있어요.'},{id:'xd-'+i,bad:!!s.d&&(!okd(s.d)||s.d<f.d),msg:'첫날과 같거나 뒤인 날짜를 골라 주세요.'}])]))return;
+  const x={id:f.id||newId(),n:f.n.trim().slice(0,16),d:f.d,m:f.m,rv:!!f.rv,days:f.days.slice().sort(),subs:f.subs.map(s=>({s:s.s,d:s.d&&s.d!==f.d?s.d:'',u:stUnits(s.u)}))};
+  const old=stAll().filter(t=>t.x===x.id), add=stSpread(x,td,old.filter(t=>t.done));
+  stWrite([...old.filter(t=>!t.done).map(t=>[t,true]),...add.map(t=>[t])],()=>({[x.id]:x})); S.stDay=null; closeOverlay();
+  notify(x.n+' 공부 '+add.length+'개를 날짜별로 나눠 넣었어요.',{kind:'ok'});
+}
+async function stExamDel(id){
+  const x=(S.exams||[]).find(e=>e.id===id); if(!x||!await askConfirm({title:'이 시험을 지울까요?',desc:x.n+'\n아직 안 한 공부도 함께 지워져요. 마친 기록은 남아요.',ok:'지우기',danger:true}))return;
+  stWrite(stAll().filter(t=>t.x===id&&!t.done).map(t=>[t,true]),del=>({[id]:del})); closeOverlay();
+}
+/* 루미: 앱이 직접 답하는 공부 질문 */
+function stSay(day,lab,sj){
+  const l=stOn(day).filter(t=>!sj||t.s===sj), left=l.filter(t=>!t.done), nm=sj?sj+' 공부':'공부'; if(!l.length)return lab+' 넣어 둔 '+nm+'는 없어요.';
+  if(!left.length)return lab+' '+nm+' '+l.length+'개를 모두 마쳤어요.';
+  const late=day===todayStr()&&!sj?stLate().length:0; return lab+' 할 '+nm+'는 '+asJoin(left.slice(0,6).map(stName))+(l.length>left.length?' '+l.length+'개 중 '+(l.length-left.length)+'개를 마쳤어요.':'')+(late?' 지난 공부도 '+late+'개 남아 있어요.':'');
+}
+function stExamSay(t){
+  const l=stExams(), sj=asSubject(t); if(!l.length)return null; const x=(sj&&l.find(e=>e.subs.some(s=>s.s===sj.name)))||l[0], sb=sj&&x.subs.find(s=>s.s===sj.name);
+  if(/범위/.test(t)){const q=sb?[sb]:x.subs; return x.n+' 범위는 '+asJoin(q.map(s=>s.s+' '+(s.u.join(', ')||'전 범위')));}
+  const d=(sb&&sb.d)||x.d, n=getDays(d); const nm=x.n+(sb?' '+sb.s:''); return nm+asEunNeun(nm)+' '+asDateKo(d)+(n>0?'이고 '+n+'일 남았어요.':'이에요.');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    방학 시간표 · 아침 라디오
    - 시간표 meta/plan {from,to,rows:[{id,s,e,text,days:[0~6],go}]}, 하루 기록 routine/plan-{날짜} {done,sj,my,hist,exam}, 다음에 들을 자리 meta/radio {sj,my}.
      새 컬렉션을 만들지 않으려고 하루 기록을 routine 아래에 둔다(규칙 변경 없음).
@@ -4335,7 +4545,7 @@ async function planDel(id){
 function planFlip(v,el){const d=S.pf.days, i=d.indexOf(v); if(i<0)d.push(v);else d.splice(i,1); el.classList.toggle('sel',i<0); el.setAttribute('aria-pressed',i<0);}
 function planDays(l){S.pf.days=l.slice(); document.querySelectorAll('#pf-days button').forEach((b,i)=>{const on=l.includes([1,2,3,4,5,6,0][i]); b.classList.toggle('sel',on); b.setAttribute('aria-pressed',on);});}
 function buildPlanSheet(){
-  const f=S.pf||{}; if(f.kind==='school')return buildSchoolSheet(); if(f.kind==='cls')return buildClsSheet();
+  const f=S.pf||{}; if(f.kind==='school')return buildSchoolSheet(); if(f.kind==='cls')return buildClsSheet(); if(f.kind==='study'||f.kind==='exam')return buildStudySheet();
   const inp=(id,k,type,x)=>`<input class="f-input" id="${id}" type="${type}" value="${esc(f[k])}" oninput="S.pf.${k}=this.value" ${x||''}>`;
   const btn=`<div class="form-btns"><button class="cancel-btn" onclick="closeOverlay()">취소</button><button class="save-btn" style="background:var(--ask-pri);color:var(--ask-pri-t)" onclick="planSave()">저장</button></div>`;
   if(f.kind==='period')return`<div class="drag-handle"></div><div class="form-title" style="font-size:16px">방학 기간</div><div class="note">방학에는 방학 시간표와 방학 루틴이, 개학하면 학교 시간표와 학기 중 루틴이 저절로 나와요.${S.planNew?(S.planNew.length?' 저장하면 예시 시간표가 만들어져요.':' 저장하면 빈 칸이 나와요.'):''}</div>${f.list.map((v,i)=>`<div class="vac-r"><div class="f-label">${esc(v.n||'방학 '+(i+1))}</div><div class="pl-2"><div><label class="f-label" for="vf-${i}">시작</label><input class="f-input" id="vf-${i}" type="date" value="${esc(v.from)}" oninput="S.pf.list[${i}].from=this.value"></div><div><label class="f-label" for="vt-${i}">마지막 날</label><input class="f-input" id="vt-${i}" type="date" value="${esc(v.to)}" oninput="S.pf.list[${i}].to=this.value"></div>${f.list.length>1?`<button class="vac-x" onclick="vacDel(${i})" aria-label="${esc(v.n||'방학 '+(i+1))} 빼기">${uiIco('trash',18)}</button>`:''}</div></div>`).join('')}${f.list.length<4?`<div class="pl-acts"><button class="pl-go" onclick="vacAdd()">${uiIco('plus',18)} 방학 추가</button></div>`:''}${btn}`;
@@ -5570,7 +5780,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.47', APP_CACHE='family-plan-v56'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.48', APP_CACHE='family-plan-v57'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -5788,6 +5998,7 @@ const EVT_CATS=[
 ];
 
 function buildCalView(){
+  const exDays=stExamDays();
   const y=S.calYear,m=S.calMonth;
   const mn=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
   const first=new Date(y,m,1).getDay();
@@ -5827,7 +6038,7 @@ function buildCalView(){
     const moreChip=allChipItems.length>2?`<div style="font-size:calc(8px*var(--fs));color:#AAA;font-weight:700">+${allChipItems.length-2}</div>`:'';
     const hol=HOL_MAP.get(ds);
     const vm=vacMark(ds), vac=vacOf(ds);
-    const holChip=(vm?`<span class="cal-holi-chip" style="background:#3B55C8;color:#fff">${vm==='개학'?vm:'방학 시작'}</span>`:'')+(hol?`<span class="cal-holi-chip" style="background:${hol.color}">${hol.name}</span>`:'');
+    const holChip=(vm?`<span class="cal-holi-chip" style="background:#3B55C8;color:#fff">${vm==='개학'?vm:'방학 시작'}</span>`:'')+(exDays.some(e=>e.d===ds)?'<span class="cal-holi-chip" style="background:#C2410C;color:#fff">시험</span>':'')+(hol?`<span class="cal-holi-chip" style="background:${hol.color}">${hol.name}</span>`:'');
     cells+=`<div class="cal-cell${isTd?' cal-today':''}${dow===0?' cal-sun':dow===6?' cal-sat':''}${hol?' holi':''}${vac?' vac':''}" onclick="setState({calDate:'${ds}'===S.calDate?null:'${ds}'})">
       <div class="cal-date" style="${isSel&&!isTd?'background:#EEF0FF;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;':''}${hol&&!isTd?'color:'+hol.color+';':''}">${d}</div>
       ${holChip}
@@ -5838,7 +6049,7 @@ function buildCalView(){
   for(let i=1;i<=rem;i++)cells+=`<div class="cal-cell cal-other"><div class="cal-date">${i}</div></div>`;
   const selItems=S.calDate?dm[S.calDate]||[]:[];
   const selEvts=S.calDate?em[S.calDate]||[]:[];
-  const selHols=S.calDate?(()=>{const h=HOL_MAP.get(S.calDate), v=vacOf(S.calDate);return[...(h?[h]:[]),...(v?[{name:esc(vacName(v))+' · '+fmt(v.from)+' ~ '+fmt(v.to),color:'var(--ask-pri)'}]:vacMark(S.calDate)?[{name:'개학',color:'var(--ask-pri)'}]:[])];})():[];
+  const selHols=S.calDate?(()=>{const h=HOL_MAP.get(S.calDate), v=vacOf(S.calDate);return[...(h?[h]:[]),...(v?[{name:esc(vacName(v))+' · '+fmt(v.from)+' ~ '+fmt(v.to),color:'var(--ask-pri)'}]:vacMark(S.calDate)?[{name:'개학',color:'var(--ask-pri)'}]:[]),...exDays.filter(e=>e.d===S.calDate).map(e=>({name:esc(e.title),color:'var(--ask-pri)'}))];})():[];
   const hasPopup=S.calDate&&(selItems.length>0||selEvts.length>0||selHols.length>0);
   const popup=hasPopup?`<div class="cal-popup">
     <div class="cal-popup-title">${uiIco('cal',16)} ${fmt(S.calDate)}</div>
@@ -6051,7 +6262,7 @@ function buildEvtFormSheet(){
 </div>`;
 }
 
-function openEvtDetail(id,date){if(id==='vac'){openPlan();return;}S.evtOverlay='detail';S.activeEvtId=id;S.activeEvtDate=date||null;renderEvtOverlay();}
+function openEvtDetail(id,date){if(id==='vac'){openPlan();return;} if(id==='exam'){setTab('study');return;}S.evtOverlay='detail';S.activeEvtId=id;S.activeEvtDate=date||null;renderEvtOverlay();}
 function openEvtAdd(person){
   S.evtForm={title:'',startDate:todayStr(),endDate:todayStr(),allDay:true,startTime:'',endTime:'',category:'일반',person:(typeof person==='string'?person:(S.personFilter||'')),color:'#FF6B8A',memo:''};
   S.evtOverlay='form';renderEvtOverlay();
@@ -6552,7 +6763,7 @@ function buildBackupView(){
   </div>
   <div class="bk-section">
     <div class="bk-title">${uiIco('save',16)} 데이터 백업</div>
-    <button class="bk-btn" onclick="exportJSON()"><span class="bk-ico">${uiIco('upload',22)}</span><div><div>전체 백업 파일 저장</div><div class="bk-btn-desc">일정·수행평가·사진·준비물·루틴·도장·보상·시간표. 가족 정보가 들어 있으니 다른 사람에게 보내지 마세요</div></div></button>
+    <button class="bk-btn" onclick="exportJSON()"><span class="bk-ico">${uiIco('upload',22)}</span><div><div>전체 백업 파일 저장</div><div class="bk-btn-desc">일정·수행평가·사진·준비물·루틴·도장·보상·시간표·공부 계획. 가족 정보가 들어 있으니 다른 사람에게 보내지 마세요</div></div></button>
     <button class="bk-btn" onclick="document.getElementById('import-file').click()"><span class="bk-ico">${uiIco('download',22)}</span><div><div>백업 파일로 되살리기</div><div class="bk-btn-desc">지워진 것만 채우거나 백업 내용으로 바꿔요</div></div></button>
   </div>
   <div class="bk-section">
@@ -6712,7 +6923,7 @@ function render(){
   if(KIOSK){document.getElementById('app').innerHTML=buildWallView();wdFit();return;}
   const scrollTop=document.querySelector('.screen')?.scrollTop||0;
   let main='';
-  if(S.tab==='list')main=subSeg(S.lsSub,'setLsSub',[['list',(uiIco('clipboard',16)+' 목록')],['stats',(uiIco('chart',16)+' 통계·성적')]])(S.lsSub==='stats'?buildStatsView():buildListView());
+  if(S.tab==='list')main=subSeg(S.lsSub,'setLsSub',[['study',(uiIco('book',16)+' 플래너')],['list',(uiIco('clipboard',16)+' 수행평가')],['stats',(uiIco('chart',16)+' 통계·성적')]])(S.lsSub==='study'?buildStudyView():S.lsSub==='stats'?buildStatsView():buildListView());
   else if(S.tab==='events')main=subSeg(S.evSub,'setEvSub',[['cal',(uiIco('cal',16)+' 달력')],['list',(uiIco('note',16)+' 일정 목록')],['plan',(uiIco('clock',16)+' 시간표')]])(S.evSub==='list'?buildEventsView():S.evSub==='plan'?buildPlanView():buildCalView());
   else if(S.tab==='stamp')main=buildStampView();
   else if(S.tab==='guide')main=buildGuideView();
@@ -6728,10 +6939,10 @@ function render(){
   const navDef=[
     ['stamp',`<span class="nav-ico" style="position:relative">🏠${pendingPreps().length?'<i class="nav-dot"></i>':''}</span>`,'우리집'],
     ['events',`<svg class="nav-svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="17" rx="3" fill="#5B7FFF" fill-opacity=".18" stroke="#5B7FFF" stroke-width="1.8"/><rect x="2" y="9" width="20" height="3.2" fill="#5B7FFF" fill-opacity=".35"/><line x1="7.5" y1="2" x2="7.5" y2="7" stroke="#5B7FFF" stroke-width="2.3" stroke-linecap="round"/><line x1="16.5" y1="2" x2="16.5" y2="7" stroke="#5B7FFF" stroke-width="2.3" stroke-linecap="round"/><circle cx="7.5" cy="16.5" r="1.4" fill="#5B7FFF"/><circle cx="12" cy="16.5" r="1.4" fill="#5B7FFF"/><circle cx="16.5" cy="16.5" r="1.4" fill="#5B7FFF"/></svg>`,'일정'],
-    ['list','<span class="nav-ico">📋</span>','수행평가'],
+    ['list','<span class="nav-ico">📋</span>','공부','study'],
     ['guide','<span class="nav-ico">📚</span>','가이드'],
     ['backup','<span class="nav-ico">⚙️</span>','설정']];
-  const nav=`<nav class="bot-nav">${navDef.map(n=>`<button class="nav-btn${S.tab===n[0]?' active':''}" onclick="setTab('${n[0]}')">${n[1]}${n[2]}</button>`).join('')}</nav>`;
+  const nav=`<nav class="bot-nav">${navDef.map(n=>`<button class="nav-btn${S.tab===n[0]?' active':''}" onclick="setTab('${n[3]||n[0]}')">${n[1]}${n[2]}</button>`).join('')}</nav>`;
   const banner=S.showBanner&&!isPWA()?`<div class="install-banner" onclick="setState({showBanner:false})"><span>홈 화면에 추가하면 앱처럼 사용할 수 있어요!</span><span></span></div>`:'';
   document.getElementById('app').innerHTML=banner+`<div class="app-wrap" style="display:flex;flex-direction:column;height:${S.showBanner&&!isPWA()?'calc(100vh - 38px)':'100vh'}">${main}${nav}</div>${ov}`;
   wdFit(); const sc=document.querySelector('.screen');if(sc)sc.scrollTop=scrollTop;
@@ -6742,12 +6953,13 @@ function render(){
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    탭/달력 액션
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-// 5탭: 우리집(stamp) / 일정(events: 달력·목록) / 수행평가(list: 목록·통계) / 가이드 / 설정.
+// 5탭: 우리집(stamp) / 일정(events: 달력·목록) / 공부(list: 플래너·수행평가·통계) / 가이드 / 설정.
 // 옛 탭 이름 'cal' → 일정의 달력, 'stats' → 수행평가의 통계 로 연결한다.
 function setTab(t){
   const p={overlay:null,activeId:null,form:null};
   if(t==='cal'){t='events';p.evSub='cal';}
   else if(t==='stats'){t='list';p.lsSub='stats';}
+  else if(t==='study'){t='list';p.lsSub='study';p.stDay=null;}
   else if(t==='events'&&S.tab!=='events')p.evSub='cal';   // 다른 탭에서 들어오면 기본 화면(달력)
   else if(t==='list'&&S.tab!=='list')p.lsSub='list';      // 기본 화면(목록)
   p.tab=t; setState(p);
@@ -7023,8 +7235,9 @@ function shareText(){if(navigator.share)navigator.share({title:'패밀리 플랜
 function copyText(){navigator.clipboard.writeText(fmtAll()).then(()=>notify('복사됐어요.',{kind:'ok'})).catch(()=>askInfo({title:'복사하지 못했어요',desc:fmtAll()}))}
 /* 전체 백업·되살리기: 가족 기록을 서버에서 직접 읽어 파일 하나로 만든다(화면에 일부만 올라와 있거나 오프라인일 때 반쪽 파일이 생기지 않게).
    라디오 열쇠·부모 PIN·기기 알림 주소는 파일에 넣지 않고, 되살릴 때도 지금 값을 건드리지 않는다. API 키와 기기 설정은 원래 이 기기에만 있다 */
-const BK_COLS=['items','events','preps','stamps','coupons','routine','images'], BK_DOCS={meta:['reward','routine','members','plan','radio','school'],config:['members','templates','goals']}, BK_SKIP={'meta/reward':['pinHash'],'meta/radio':['key']};
+const BK_COLS=['items','events','preps','stamps','coupons','routine','images'], BK_DOCS={meta:['reward','routine','members','plan','radio','school','study'],config:['members','templates','goals']}, BK_SKIP={'meta/reward':['pinHash'],'meta/radio':['key']};
 const BK_SAY=[['items','수행평가'],['events','일정'],['preps','준비물'],['stamps','도장 기록'],['coupons','보상'],['images','사진']], isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const bkNest=(k,id)=>k==='routine'&&id.startsWith('study-')?'items':k==='meta'&&id==='study'?'exams':'';   // 한 문서에 여러 기록이 든 공부 플래너는 기록 단위로 되살린다
 const bkSay=c=>BK_SAY.map(([k,n])=>[n,Object.keys(c[k]||{}).length]).filter(x=>x[1]).map(x=>x[0]+' '+x[1]+'개').join(' · ')||'설정만 있어요';
 const bkClean=(path,d)=>{const o={...d}; (BK_SKIP[path]||[]).forEach(k=>delete o[k]); return o;};
 let _bkBusy=false;
@@ -7055,7 +7268,8 @@ function bkParse(data){
 async function bkRestore(c,mode){
   const base=rewardBase(), now=await bkRead(), ops=[];
   Object.entries(c).forEach(([k,docs])=>Object.entries(docs).forEach(([id,d])=>{
-    const cur=(now[k]||{})[id], ref=base.collection(k).doc(id), one=!!BK_DOCS[k];
+    const cur=(now[k]||{})[id], ref=base.collection(k).doc(id), one=!!BK_DOCS[k], nk=bkNest(k,id);
+    if(nk){const have=(cur&&cur[nk])||{}, add=Object.fromEntries(Object.entries(isObj(d[nk])?d[nk]:{}).filter(([i])=>mode==='over'||!have[i])); if(Object.keys(add).length)ops.push([ref,{[nk]:add},true]); return;}
     if(mode==='fill'&&cur){if(!one)return; d=Object.fromEntries(Object.entries(d).filter(([f])=>cur[f]===undefined)); if(!Object.keys(d).length)return; ops.push([ref,d,true]);}
     else ops.push([ref,d,!!BK_SKIP[k+'/'+id]||(one&&!cur)]);   // PIN·열쇠가 함께 있는 문서는 합쳐서 써서 지금 값을 지킨다
   }));

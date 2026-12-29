@@ -578,6 +578,16 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
     await ev(()=>{if(S.overlay)closeOverlay();if(S.evtOverlay)closeEvtOverlay();}); await page.waitForTimeout(450);
   }
 
+  console.log('\n[9e] 작은 실패로 화면이 지워지지 않음 · 불완전한 기록');
+  await page.setViewportSize({width:1138,height:712}); const e0=errs.length, alive=()=>ev(()=>!!document.querySelector('.bot-nav')&&!/오류/.test(document.getElementById('app').innerText));
+  await ev(()=>{setTab('backup');Object.defineProperty(navigator,'share',{configurable:true,value:()=>Promise.reject(new DOMException('Share canceled','AbortError'))});document.querySelectorAll('#nt-stack').forEach(e=>e.remove());shareText();}); await page.waitForTimeout(150);
+  ok(await alive()&&errs.length===e0&&!await ev(()=>document.querySelector('#nt-stack .nt')),'공유를 취소해도 화면 그대로, 안내도 없음'); await ev(()=>{Object.defineProperty(navigator,'share',{configurable:true,value:undefined});});
+  await ev(()=>{Promise.reject(new Error('시험용 실패'));setTimeout(()=>{throw new Error('시험용 오류');},0);}); await page.waitForTimeout(200);
+  ok(await alive()&&await ev(()=>document.querySelectorAll('#nt-stack .nt').length)===1&&errs.length===e0+2,'처리 안 된 실패는 짧게 한 번만 알리고 화면은 그대로(오류는 기록에 남음)'); errs.length=e0;
+  await ev(async()=>{const b=rewardBase();await b.collection('meta').doc('plan').set({periods:[{},{from:'2000-01-01',to:'2099-01-01'}],rows:[{id:'x'},{id:'y',s:'',text:'z'},{id:'q',s:'00:00',e:'23:59',text:'제대로 된 칸'}]});await b.collection('items').doc('zz').set({id:'zz'});await b.collection('preps').doc('zz').set({id:'zz'});}); await page.waitForTimeout(150);
+  const vw=await ev(()=>['stamp','events','study','list','stats','backup'].map(t=>{setTab(t);const x=document.getElementById('app').innerText;return document.querySelector('.bot-nav')&&!/render 오류|undefined|NaN/.test(x)?'':t;}).join('')); ok(!vw&&await ev(()=>S.plan.rows.length===1&&S.plan.periods.length===1),'칸이 빠진 기록이 있어도 모든 탭이 열림 '+vw);
+  await ev(()=>{window.__bk=buildStampView;buildStampView=()=>{throw new Error('시험용');};setTab('stamp');}); ok(await ev(()=>/열지 못했어요/.test(document.querySelector('.scr-err').innerText)),'못 그리는 화면은 안내로'); await page.click('.scr-err button >> text=설정'); ok(await alive()&&await ev(()=>S.tab)==='backup','단추로 다른 화면에 감'); await ev(()=>{buildStampView=window.__bk;setTab('stamp');}); ok(await alive(),'원인이 없어지면 다시 열림');
+
   console.log(errs.length?'\n페이지 오류:\n  '+errs.join('\n  '):'\n페이지 오류: 없음');
   await browser.close();
   console.log(fails||errs.length?'\n실패 있음':'\n모든 검사 통과'); process.exit(fails||errs.length?1:0);

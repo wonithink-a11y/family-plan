@@ -17,12 +17,21 @@ if(Math.min(screen.width,screen.height)<600||/Windows|Macintosh|CrOS/.test(navig
 <title>패밀리 플랜</title>
 <!-- Firebase SDK (CDN - 인터넷 연결 시 자동 캐시됨) -->
 <script>
+// 화면이 한 번 뜬 뒤(__up)에는 작은 실패 하나로 화면 전체를 지우지 않는다. 공유 취소·소리 재생 막힘은 조용히 넘기고, 나머지는 짧게 알린다
+var _qAt=0;
+function quietErr(e){
+  try{console.warn('앱 오류',e);}catch(x){}
+  if(/AbortError|NotAllowedError|ResizeObserver|Script error/.test(String(e&&e.name||'')+' '+String(e&&e.message||e))||performance.now()-_qAt<10000&&_qAt)return;
+  _qAt=performance.now(); if(typeof notify==='function')notify('방금 한 일을 끝내지 못했어요. 인터넷을 확인하고 다시 해 보세요.',{kind:'warn'});
+}
 window.onerror=function(msg,src,line,col,err){
+  if(window.__up){quietErr(err||msg);return false;}
   var app=document.getElementById('app');
   if(app)app.innerHTML='<div style="padding:20px;color:red;font-size:calc(13px*var(--fs));background:#fff;min-height:100vh"><b>오류 발생:</b><br>'+msg+'<br><br><b>위치:</b> 줄 '+line+'<br><br><b>상세:</b><br>'+(err?err.stack||err:'없음')+'</div>';
   return true;
 };
 window.addEventListener('unhandledrejection',function(e){
+  if(window.__up){quietErr(e.reason);return;}
   var app=document.getElementById('app');
   if(app)app.innerHTML='<div style="padding:20px;color:red;font-size:calc(13px*var(--fs));background:#fff;min-height:100vh"><b>Promise 오류:</b><br>'+(e.reason||'알 수 없음')+'</div>';
 });
@@ -1255,6 +1264,7 @@ button.td-t{text-align:left;min-height:44px}
 .wall .nc{--text:#ECEEF8;--ask-sub:#A9B1D6;--card:#1B2036;--ask-key:rgba(255,255,255,.1)}
 .w-ring{height:280px;margin-bottom:8px}.w-ring .nc-b{inset:0}.w-ring .pc{width:min(100cqh,100cqw)}
 @media (min-width:1000px) and (orientation:landscape){.w-kid{display:flex;flex-direction:column}.w-kid-in{flex:1}.w-ringed{display:flex;flex-direction:column;min-height:0}.w-ringed>*{flex:none}.w-ringed>.w-ring{flex:1 1 0;height:auto;min-height:0}}
+.scr-err{min-height:100vh;padding:32px 24px;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6}.scr-err b{font-size:19px}.scr-err div{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.scr-err button{min-height:44px;padding:0 18px;border-radius:14px;background:var(--ask-key);color:var(--text);font-size:15px;font-weight:700}.scr-err small{color:var(--ask-sub);font-size:12px;word-break:break-all}
 .pc-s.pop>path{stroke:var(--text);stroke-width:3;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
 .pc.home .pc-s:not(.pop){opacity:.5}.pc.home text{font-size:18px}.pc.home .pc-s,.pc.home .pc-0{cursor:inherit}
 .nc{position:relative;container-type:size;height:300px;overflow:hidden!important}
@@ -1572,7 +1582,7 @@ function toFSDoc(item){
 function fromFSDoc(data){
   // Firestore 데이터 + 아직 공유되지 않은 이 기기의 로컬 이미지 합치기
   const have=new Set((data.attachments||[]).map(a=>a.id)); // 공유 완료된 이미지와 중복 방지
-  return{...data, attachments:[...(data.attachments||[]),...legacyImgs(data.id).filter(a=>!have.has(a.id))]};
+  return{...data, subject:data.subject||'기타', dueDate:data.dueDate||'', tasks:Array.isArray(data.tasks)?data.tasks:[], maxScore:data.maxScore||100, earnedScore:data.earnedScore==null?null:data.earnedScore, attachments:[...(data.attachments||[]),...legacyImgs(data.id).filter(a=>!have.has(a.id))]};
 }
 const imgCol=()=>db.collection('families').doc(S.familyCode).collection('images');
 const imgIdsOf=item=>(item.attachments||[]).filter(a=>a.type==='img'&&a.cloud).map(a=>a.id);
@@ -1724,7 +1734,7 @@ function startRewardSync(code){
     const vac=s.exists&&s.data()&&s.data().vac; S.routineVac=Array.isArray(vac)&&vac.length?vac:null;
     rewardRefresh();
   },onRewardErr));
-  unsubReward.push(base.collection('meta').doc('plan').onSnapshot(s=>{S.plan=s.exists?s.data():null; rewardRefresh();},onRewardErr));
+  unsubReward.push(base.collection('meta').doc('plan').onSnapshot(s=>{S.plan=s.exists?planClean(s.data()):null; rewardRefresh();},onRewardErr));
   unsubReward.push(base.collection('meta').doc('school').onSnapshot(s=>{const d=s.exists?s.data():null; S.school=d&&d.code?d:null; rewardRefresh(); schLinkUse();},onRewardErr));
   unsubReward.push(base.collection('meta').doc('radio').onSnapshot(s=>{S.radio=s.exists?s.data():null; rewardRefresh(); wdLoad(); rdKeyUse(); if(R.open&&R.phase==='lock'&&S.radio&&S.radio.key)radioOpen({});},onRewardErr));
   unsubReward.push(base.collection('stamps').orderBy('ts','desc').limit(30).onSnapshot(s=>{
@@ -1741,7 +1751,7 @@ function startRewardSync(code){
       });
     }
     _prepsLoaded=true;
-    S.preps=s.docs.map(d=>d.data()); rewardRefresh();
+    S.preps=s.docs.map(d=>d.data()).filter(p=>p.date&&p.text); rewardRefresh();
   },onRewardErr));
   watchRoutineDay();
 }
@@ -4517,6 +4527,13 @@ function watchPlanDay(d){
     rewardRefresh(); if(R.open&&R.phase==='home')rdRender(); rdLink();
   },onRewardErr);
 }
+// 불완전한 기록 하나 때문에 화면이 멈추지 않게, 시각·글·날짜가 제대로 있는 것만 쓴다(서버 기록은 건드리지 않는다)
+function planClean(p){
+  const hm=/^\d\d:\d\d$/, ymd=/^\d{4}-\d\d-\d\d$/, o={...p};
+  o.rows=(Array.isArray(o.rows)?o.rows:[]).filter(r=>r&&r.id&&r.text&&hm.test(r.s)).map(r=>hm.test(r.e)||!r.e?r:{...r,e:''});
+  if(Array.isArray(o.periods))o.periods=o.periods.filter(v=>v&&ymd.test(v.from)&&ymd.test(v.to));
+  return o;
+}
 const planOn=d=>!!(S.plan&&(S.plan.rows||[]).length&&vacOf(d));
 const planSort=l=>l.slice().sort((a,b)=>a.s.localeCompare(b.s));
 const planRows=dow=>planSort(((S.plan&&S.plan.rows)||[]).filter(r=>(r.days||PLAN_ALL).includes(dow)));
@@ -6048,7 +6065,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.55', APP_CACHE='family-plan-v64'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.56', APP_CACHE='family-plan-v65'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -7216,7 +7233,11 @@ function render(){
   document.getElementById('app').innerHTML=banner+`<div class="app-wrap" style="display:flex;flex-direction:column;height:${S.showBanner&&!isPWA()?'calc(100vh - 38px)':'100vh'}">${main}${nav}</div>${ov}`;
   wdFit(); const sc=document.querySelector('.screen');if(sc)sc.scrollTop=scrollTop;
   if(S.overlay){requestAnimationFrame(()=>requestAnimationFrame(()=>{const ov=document.getElementById('ov');if(ov)ov.classList.add('open');}));}
-  }catch(e){document.getElementById('app').innerHTML='<div style="padding:20px;color:red;font-size:calc(13px*var(--fs));background:#fff;min-height:100vh"><b>render 오류:</b><br>'+e.message+'<br><br>'+e.stack+'</div>';}
+    window.__up=true;
+  }catch(e){
+    try{console.warn('render',e);}catch(x){}
+    document.getElementById('app').innerHTML=`<div class="scr-err"><b>이 화면을 열지 못했어요</b><p>기록은 그대로 있어요. 다른 화면으로 가거나 앱을 다시 열어 보세요.</p><div>${[['stamp','우리집'],['events','일정'],['study','공부'],['backup','설정']].map(([t,n])=>`<button onclick="S.overlay=S.evtOverlay=null;S.planEdit=false;setTab('${t}')">${n}</button>`).join('')}<button onclick="location.reload()">다시 열기</button></div><small>render 오류: ${esc(e.message)}<br>${esc(String(e.stack||'').split('\n').slice(1,4).join(' '))}</small></div>`;
+  }
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -7295,8 +7316,7 @@ function openEdit(id){
 function shareItem(id){
   const item=S.items.find(i=>i.id===id);if(!item)return;
   const text=fmtItem(item);
-  if(navigator.share)navigator.share({title:`${item.subject} 수행평가`,text});
-  else navigator.clipboard.writeText(text).then(()=>notify('클립보드에 복사됐어요!',{kind:'ok'}));
+  shareOut(`${item.subject} 수행평가`,text);
 }
 function viewImg(src){setState({overlay:'img-view',imgViewSrc:src,imgViewId:null})}
 function closeImgView(){setState({overlay:S.activeId?'detail':null,imgViewSrc:null,imgViewId:null});}
@@ -7500,8 +7520,13 @@ function saveForm(){
 function fmtItem(item){const days=getDays(item.dueDate);const bd=dBadge(days,item.tasks.every(t=>t.done),{accent:''});return`[${item.subject}] ${bd.t}\n📅 ${fmt(item.dueDate)}\n${PRI_ICON[item.priority||2]} 중요도: ${PRI_NAME[item.priority||2]}\n진행률: ${pct(item)}%\n\n${item.tasks.map((t,i)=>`${i+1}. [${t.done?'✓':'　'}] ${t.text}`).join('\n')}${item.earnedScore!==null?`\n\n점수: ${item.earnedScore}/${item.maxScore}점 (${Math.round(item.earnedScore/item.maxScore*100)}%)`:''}`;
 }
 function fmtAll(){return`📚 패밀리 플랜 (${S.familyCode})\n${'='.repeat(28)}\n\n`+S.items.map(fmtItem).join('\n'+'-'.repeat(28)+'\n')+'\n\n'+new Date().toLocaleDateString('ko-KR')}
-function shareText(){if(navigator.share)navigator.share({title:'패밀리 플랜',text:fmtAll()});else navigator.clipboard.writeText(fmtAll()).then(()=>notify('복사됐어요!',{kind:'ok'}));}
-function copyText(){navigator.clipboard.writeText(fmtAll()).then(()=>notify('복사됐어요.',{kind:'ok'})).catch(()=>askInfo({title:'복사하지 못했어요',desc:fmtAll()}))}
+// 공유 창을 그냥 닫으면 AbortError가 온다: 실패가 아니다
+function shareOut(title,text){
+  const copy=()=>Promise.resolve().then(()=>navigator.clipboard.writeText(text)).then(()=>notify('복사됐어요.',{kind:'ok'})).catch(()=>askInfo({title:'복사하지 못했어요',desc:text}));
+  if(navigator.share)navigator.share({title,text}).catch(e=>{if(!e||e.name!=='AbortError')copy();}); else copy();
+}
+function shareText(){shareOut('패밀리 플랜',fmtAll());}
+function copyText(){Promise.resolve().then(()=>navigator.clipboard.writeText(fmtAll())).then(()=>notify('복사됐어요.',{kind:'ok'})).catch(()=>askInfo({title:'복사하지 못했어요',desc:fmtAll()}))}
 /* 전체 백업·되살리기: 가족 기록을 서버에서 직접 읽어 파일 하나로 만든다(화면에 일부만 올라와 있거나 오프라인일 때 반쪽 파일이 생기지 않게).
    라디오 열쇠·부모 PIN·기기 알림 주소는 파일에 넣지 않고, 되살릴 때도 지금 값을 건드리지 않는다. API 키와 기기 설정은 원래 이 기기에만 있다 */
 const BK_COLS=['items','events','preps','stamps','coupons','routine','images'], BK_DOCS={meta:['reward','routine','members','plan','radio','school','study'],config:['members','templates','goals']}, BK_SKIP={'meta/reward':['pinHash'],'meta/radio':['key']};

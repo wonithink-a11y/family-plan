@@ -15,7 +15,7 @@
     'families/TEST/stamps/s2':{id:'s2',date:plus(-1),reason:'동생을 도와줬어요',ts:Date.now()-86400000},
     'families/TEST/preps/p1':{id:'p1',date:plus(1),text:'리코더, 색연필 12색',ts:Date.now()-5000,by:'x',done:false},
     'families/TEST/preps/p2':{id:'p2',date:plus(4),text:'체육복',ts:Date.now()-4000,by:'x',done:false},
-    ['families/TEST/routine/'+T]:{date:T,done:{d0:true,d1:true,d2:true,d3:true},stamped:false},
+    ['families/TEST/routine/'+T]:{date:T,done:{s0:true},stamped:false},
   };
   Object.assign(store,JSON.parse(JSON.stringify(seed)));
   const fire=()=>listeners.slice().forEach(l=>l());

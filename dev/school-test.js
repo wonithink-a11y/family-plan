@@ -72,6 +72,23 @@ const SCH={office:'B10',code:'1234567',name:'시험중학교',kind:'중학교',g
   ok(/오늘 시간표진로와 직업 · 사회/.test(a),'아침: 오늘 시간표'); ok(/오늘 점심보리밥, 우거지순대국/.test(b),'점심 전: 오늘 점심'); ok(/내일 시간표체육 · 국어/.test(c),'하교 뒤: 내일 시간표'); ok(/월요일 시간표기술·가정/.test(d),'쉬는 날과 주말을 건너뛰어 월요일 '+d);
   ok(/방학 숙제/.test(e)&&!/점심/.test(e),'방학 기간이면 방학 시간표'); ok(/오늘 점심/.test(f),'방학 시작 전이면 학교'); ok(/사자성어/.test(g),'학교 자료가 없으면 라디오 띠');
 
+  console.log('\n[4b] 방학 루틴·오늘 할 일');
+  ({ctx,page,ev,run,strip}=await open('2026-12-29T08:40:00',null,{school:false}));
+  ok(await ev(()=>/오늘 시간표 확인/.test(document.querySelector('.home-cols').innerText)&&/오늘 정한 일이 없어요/.test(document.querySelector('.home-cols').innerText)),'시간표가 없으면 학기 중 루틴, 할 일은 빈 안내');
+  await ev(()=>routineRef().set({items:OLD_ROUTINE.map((t,i)=>({id:'d'+i,text:t}))})); await run(); ok(await ev(()=>S.routineItems.map(x=>x.id).join()==='s0,s1,s2'),'예전 기본 목록이 저장돼 있으면 새 3개로');
+  await ev(()=>routineRef().set({items:OLD_ROUTINE.map((t,i)=>({id:'d'+i,text:i?t:'8시 기상'}))})); await run(); ok(await ev(()=>S.routineItems.length===7&&S.routineItems[0].text==='8시 기상'),'직접 고친 목록은 그대로'); await ev(()=>routineRef().set({}));
+  await ev(()=>planRef().set({from:'2026-12-28',to:'2027-02-28',rows:planSample()})); await run();
+  const home=()=>ev(()=>document.querySelector('.home-cols').innerText); let hm=await home();
+  ok(/방학 아침 루틴/.test(hm)&&/정한 시간에 일어나기/.test(hm)&&!/오늘 시간표 확인|가방/.test(hm)&&!/등교까지/.test(await ev(()=>document.body.innerText)),'방학 기간이면 방학 루틴, 가방·등교 안내 없음');
+  ok(await ev(()=>{const r=[...document.querySelectorAll('.td-row')];return r[0].classList.contains('now')&&/사자성어/.test(r[0].textContent)&&/수학/.test(r[1].textContent);}),'할 일은 지금 할 일부터'); ok(/리코더/.test(hm),'요청된 준비물이 있으면 아래에 보임');
+  await ev(()=>{Object.keys(window.__store).filter(k=>/preps/.test(k)).forEach(k=>delete window.__store[k]);return prepsCol().doc('z').delete();}); await run(); ok(!/준비물/.test(await home()),'준비물이 없으면 준비물 칸도 없음');
+  await page.click('.td-row .pl-ck'); await run(); ok(await ev(()=>/1\/16/.test(document.querySelector('.home-cols').innerText)&&document.querySelector('.td-row').classList.contains('on')),'할 일 체크');
+  const n1=await ev(()=>S.reward.stampCount); for(let i=0;i<3;i++)await ev(i=>toggleRoutine('v'+i),i); await run(); ok(await ev(()=>S.reward.stampCount)===n1+1,'방학 루틴을 다 하면 도장 1개');
+  await ev(()=>{window.__askAnswer=[[{id:'v0',text:'8시에 일어나기'}]];return editRoutine();}); await run(); const rt=await store(ev,'meta/routine'); ok(rt.vac.length===1&&!rt.items,'방학 루틴 편집은 학기 중 목록을 건드리지 않음');
+  await ev(()=>planRef().set({from:'2027-01-08',to:'2027-02-28',rows:planSample()})); await run(); ok(/오늘 시간표 확인/.test(await home()),'기간이 아니면 학기 중 루틴으로 돌아옴');
+  await ev(()=>{window.__askAuto=()=>true;S.plan.rows=[];return planRef().set({from:'2027-01-08',to:'2027-02-28',rows:[{id:'q',s:'09:00',e:'',text:'옛 칸',days:[1],go:''}]});}); await run(); await ev(()=>planReset()); await run(); ok(await ev(()=>S.plan.rows.length===16&&S.plan.from==='2027-01-08'),'예시로 바꾸기: 칸만 바뀌고 기간은 그대로'); await ctx.close();
+  ({ctx,page,ev,run,strip}=await open('2026-12-29T08:40:00')); ok(/수업/.test(await ev(()=>document.querySelector('.td-row').textContent))&&/진로와 직업/.test(await ev(()=>document.querySelector('.td-row').textContent)),'학기 중에는 오늘 수업'); await ctx.close();
+
   console.log('\n[5] 받지 못했을 때');
   ({ctx,page,ev,run,strip}=await open('2026-12-29T08:00:00')); await ev(()=>openPlan()); await ev(()=>{window.__down=true;_schTry[schId()+'2026-12-28']=0;S.sch.w['2026-12-28'].at=0;render();}); await run(); ok(await ev(()=>/일부 자료를 받지 못했어요/.test(document.body.innerText)&&/우거지순대국/.test(document.body.innerText)),'끊겨도 받아 둔 자료는 남고 안내'); 
   await ev(()=>{window.__down=false;}); await page.click('text=다시 받기'); await run(); ok(await ev(()=>!/받지 못했어요/.test(document.querySelector('.screen').innerText)),'다시 받기'); await ctx.close();
@@ -83,13 +100,16 @@ const SCH={office:'B10',code:'1234567',name:'시험중학교',kind:'중학교',g
     for(const th of ['dark','light']){
       await ev(t=>{S.theme=t;applyPrefs();S.tab='stamp';render();},th); await shot('home',th);
       if(w>=1000)ok(await ev(()=>document.documentElement.scrollHeight<=innerHeight+1),`우리집 ${w}: 스크롤 없음`);
+      await ev(()=>{S.plan={from:'2000-01-01',to:'2099-01-01',rows:planSample()};render();}); await shot('vac',th); if(w>=1000){ok(await ev(()=>document.documentElement.scrollHeight<=innerHeight+1),`방학 우리집 ${w}: 스크롤 없음`); await ev(()=>{asSetCfg({homeView:'all'});render();}); await shot('vacall',th); await ev(()=>asSetCfg({homeView:'kid'}));} await ev(()=>{S.plan=null;});
       await ev(()=>openPlan()); await shot('week',th);
       await ev(()=>{S.planSeg='plan';S.plan={from:'2027-01-08',to:'2027-02-28',rows:PLAN_SAMPLE.map(([s,e,text,days,go],i)=>({id:'r'+i,s,e,text,days,go:go||''}))};S.planEdit=true;render();}); await shot('edit',th);
       await ev(()=>planForm('r1')); await shot('form',th); await ev(()=>closeOverlay()); await run(); await ev(()=>{S.planEdit=false;S.plan=null;});
     }
     await ctx.close();
     if(w>=1000)for(const l of ['lanes','cards']){const x=await open('2026-12-29T11:00:00',{width:w,height:h},{q:'?view=wall'}); await x.ev(l=>{asSetCfg({wallLayout:l,awakeMode:'always'});render();},l); await x.page.screenshot({path:path.join(tmp,`school_wall_${l}_${w}.png`)});
-      ok(/오늘 점심/.test(await x.strip())&&await x.ev(()=>[...document.querySelectorAll('.wall .w-card')].every(e=>e.getBoundingClientRect().bottom<=innerHeight+1)),`벽걸이 ${l} ${w}: 점심이 나오고 카드가 화면 안`); await x.ctx.close();}
+      ok(/오늘 점심/.test(await x.strip())&&await x.ev(()=>[...document.querySelectorAll('.wall .w-card')].every(e=>e.getBoundingClientRect().bottom<=innerHeight+1)),`벽걸이 ${l} ${w}: 점심이 나오고 카드가 화면 안`); await 
+      await x.ev(()=>planRef().set({from:'2000-01-01',to:'2099-01-01',rows:planSample()})); await x.run(); await x.page.screenshot({path:path.join(tmp,`school_wallvac_${l}_${w}.png`)});
+      ok(await x.ev(()=>/오늘 할 일/.test(document.querySelector('.wall').innerText)&&[...document.querySelectorAll('.wall .w-card')].every(e=>e.getBoundingClientRect().bottom<=innerHeight+1&&e.scrollHeight<=e.clientHeight+2)),`방학 벽걸이 ${l} ${w}: 내용이 안 잘림 `+await x.ev(()=>[...document.querySelectorAll('.wall .w-card')].map(e=>e.scrollHeight-e.clientHeight).join())); await x.ctx.close();}
   }));
   console.log('\n페이지 오류:',errs.length?errs.join('\n'):'없음'); await browser.close();
   console.log(fails||errs.length?'\n실패 '+fails:'\n모든 검사 통과'); process.exit(fails||errs.length?1:0);

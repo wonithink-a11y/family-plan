@@ -333,6 +333,13 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
   ok(wi.brief&&wi.noEmoji,'우리집 날씨 카드에 이모지가 남지 않음');
   ok(wi.strip,'3시간 단위 날씨 줄도 SVG 아이콘');
 
+  console.log('\n[7z] 소리 키우기');
+  const bo=await page.evaluate(async()=>{
+    const run=async(g,amp)=>{const ac=new OfflineAudioContext(1,48000,24000),b=ac.createBuffer(1,48000,24000),d=b.getChannelData(0);for(let i=0;i<48000;i++)d[i]=amp*Math.sin(i*.09)*(.6+.4*Math.sin(i*.0009));
+      const s=ac.createBufferSource();s.buffer=b;if(g){const o=asOutChain(ac,g);s.connect(o);}else s.connect(ac.destination);s.start();const o=(await ac.startRendering()).getChannelData(0);let p=0,q=0;for(let i=4800;i<48000;i++){p=Math.max(p,Math.abs(o[i]));q+=o[i]*o[i];}return[p,Math.sqrt(q/43200)];};
+    return{q0:await run(0,.15),q2:await run(2,.15),q3:await run(3.5,.15),l3:await run(3.5,1)};});
+  ok(bo.q2[1]>bo.q0[1]*1.5&&bo.q3[1]>bo.q2[1]*1.2,'작은 소리가 단계별로 커짐 '+JSON.stringify(bo)); ok(bo.l3[0]<=1,'큰 소리도 한도(1.0)를 넘지 않음 '+bo.l3[0].toFixed(2));
+  ok(await page.evaluate(()=>{const o=asCfg().boost;asSetCfg({boost:1});const a=asBoost();asSetCfg({boost:'x'});const b=asBoost();asSetCfg({boost:o});return a===1&&b===2;}),'설정값: 그대로/잘못된 값은 크게');
   console.log('\n[8] 말로 준비물 요청');
   await page.evaluate(()=>{asBack();window.__say='금요일에 체육복 가져가야 돼';asListen();}); await page.waitForTimeout(500);
   await page.evaluate(()=>asSavePrep()); await page.waitForTimeout(400);

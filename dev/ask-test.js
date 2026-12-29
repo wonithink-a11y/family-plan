@@ -532,6 +532,28 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
     await page.keyboard.press('Escape'); await wait();
   }
 
+  console.log('\n[9b] 전체 백업·되살리기');
+  const bk=await ev(async()=>{
+    const P='families/'+S.familyCode+'/', st=window.__store, keep=JSON.parse(JSON.stringify(st)), put=(k,v)=>{st[P+k]=v;}; const out={};
+    put('meta/reward',{stampCount:7,couponsIssued:1,pinHash:'PINHASH'}); put('meta/radio',{key:'RADIOKEY',sj:3}); put('meta/plan',{rows:[{id:'r'}]}); put('config/goals',{list:[{s:'수학'}]}); put('images/im1',{id:'im1',itemId:'a',data:'x'.repeat(1.6e6),createdAt:1}); put('images/im2',{id:'im2',itemId:'a',data:'y'.repeat(1.6e6),createdAt:1}); put('devices/d1',{token:'PUSHTOKEN'}); put('events/bk1',{id:'bk1',title:'백업 일정',startDate:todayStr(),date:todayStr()});
+    const oc=URL.createObjectURL; let blob; URL.createObjectURL=b=>{blob=b;return'blob:x';}; const ac=HTMLAnchorElement.prototype.click; let name=''; HTMLAnchorElement.prototype.click=function(){name=this.download;};
+    await exportJSON(); URL.createObjectURL=oc; HTMLAnchorElement.prototype.click=ac; const txt=await blob.text(), f=JSON.parse(txt); out.name=name;
+    out.cols=Object.keys(f.cols).sort().join(); out.has=!!(f.cols.events.bk1&&f.cols.images.im1&&f.cols.meta.plan&&f.cols.config.goals&&f.cols.stamps&&f.cols.meta.reward.stampCount===7); out.secret=/PINHASH|RADIOKEY|PUSHTOKEN/.test(txt);
+    // 지워진 것만
+    delete st[P+'events/bk1']; delete st[P+'images/im1']; delete st[P+'images/im2']; delete st[P+'meta/plan']; put('meta/reward',{stampCount:2,pinHash:'PINNEW'}); put('events/new1',{id:'new1',title:'백업 뒤 일정',startDate:todayStr()}); const e0=Object.keys(st).find(k=>k.startsWith(P+'preps/')); if(e0)st[e0]={...st[e0],text:'고친 것'};
+    _pinUntil=Date.now()+6e4; window.__batches=0; window.__askAnswer=['fill']; await importBackup(txt);
+    out.fill=!!st[P+'events/bk1']&&st[P+'images/im1'].data.length===1.6e6&&!!st[P+'meta/plan']&&st[P+'meta/reward'].stampCount===2&&st[P+'meta/reward'].couponsIssued===1&&st[P+'meta/reward'].pinHash==='PINNEW'&&(!e0||st[e0].text==='고친 것'); out.batches=window.__batches;
+    // 백업 내용으로 바꾸기
+    window.__askAnswer=['over']; await importBackup(txt); out.over=st[P+'meta/reward'].stampCount===7&&st[P+'meta/reward'].pinHash==='PINNEW'&&st[P+'meta/radio'].key==='RADIOKEY'&&!!st[P+'events/new1']&&(!e0||st[e0].text!=='고친 것');
+    // PIN 취소·취소·잘못된 파일·연결 끊김·예전 파일
+    delete st[P+'events/bk1']; _pinUntil=0; window.__askAnswer=[null]; await importBackup(txt); out.pin=!st[P+'events/bk1']; _pinUntil=Date.now()+6e4; window.__askAnswer=[null]; await importBackup(txt); out.cancel=!st[P+'events/bk1'];
+    const msgs=[], on=notify; notify=(m,o)=>msgs.push(o.kind+':'+m); await importBackup('{}'); await importBackup('엉터리'); window.__batchFail=true; window.__askAnswer=['fill']; await importBackup(txt); window.__batchFail=false; out.msgs=msgs.filter(m=>/^(warn|error)/.test(m)).length;
+    const g=rewardBase; rewardBase=()=>{throw new Error('offline');}; blob=null; await exportJSON(); rewardBase=g; out.off=!blob&&/^error/.test(msgs[msgs.length-1]); notify=on;
+    _pinUntil=0; window.__askAnswer=['fill']; await importBackup(JSON.stringify({version:3,items:[{id:'old1',subject:'과학',dueDate:todayStr(),tasks:[]}]})); out.old=!!st[P+'items/old1'];
+    Object.keys(st).forEach(k=>delete st[k]); Object.assign(st,keep); window.__askAnswer=[]; return out;});
+  ok(bk.has&&bk.cols==='config,coupons,events,images,items,meta,preps,routine,stamps'&&/백업/.test(bk.name),'백업 파일에 모든 기록이 들어감 '+bk.cols); ok(!bk.secret,'라디오 열쇠·PIN·알림 주소는 파일에 없음');
+  ok(bk.fill,'지워진 것만 되살리고 지금 기록·PIN은 그대로'); ok(bk.batches>=2,'사진이 크면 나눠서 올림 '+bk.batches); ok(bk.over,'백업 내용으로 바꿔도 PIN·열쇠·새 기록은 남음'); ok(bk.pin&&bk.cancel,'PIN이나 선택을 취소하면 아무것도 바꾸지 않음'); ok(bk.msgs===3&&bk.off,'잘못된 파일·연결 끊김은 알리고 반쪽 파일을 만들지 않음'); ok(bk.old,'예전 백업 파일(수행평가만)도 읽음');
+
   console.log('\n[10] 폼 오류 화면 (가짜 서버 기준 캡처)');
   for(const [w,h,th] of [[1138,712,'dark'],[390,844,'light'],[390,844,'dark']]){
     await page.setViewportSize({width:w,height:h}); await ev(t=>{S.theme=t;applyPrefs();},th); await page.waitForTimeout(400);

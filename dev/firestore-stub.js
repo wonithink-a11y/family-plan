@@ -24,11 +24,12 @@
     set:async(d,o)=>{store[path]=o&&o.merge?Object.assign({},store[path],d):d;fire();},
     update:async d=>{store[path]=Object.assign({},store[path],d);fire();},
     delete:async()=>{delete store[path];fire();},
+    get:async()=>({exists:store[path]!==undefined,data:()=>store[path]&&JSON.parse(JSON.stringify(store[path]))}),
     onSnapshot(cb){const f=()=>cb({exists:store[path]!==undefined,data:()=>store[path]&&JSON.parse(JSON.stringify(store[path])),metadata:{fromCache:false}});listeners.push(f);setTimeout(f,0);return()=>{const i=listeners.indexOf(f);if(i>=0)listeners.splice(i,1);};}});
   const mkCol=path=>{const q={doc:id=>mkDoc(path+'/'+id),orderBy:()=>q,limit:()=>q,
     onSnapshot(cb){const f=()=>{const docs=snapDocs(path);cb({docs,metadata:{fromCache:false},docChanges:()=>[]});};listeners.push(f);setTimeout(f,0);return()=>{const i=listeners.indexOf(f);if(i>=0)listeners.splice(i,1);};},
     get:async()=>({docs:snapDocs(path)})};return q;};
-  const db={collection:c=>mkCol(c),enablePersistence:()=>Promise.resolve(),
+  const db={collection:c=>mkCol(c),batch:()=>{const w=[];return{set:(r,d,o)=>w.push(()=>r.set(d,o)),delete:r=>w.push(()=>r.delete()),commit:async()=>{if(window.__batchFail)throw new Error('offline');window.__batches=(window.__batches||0)+1;for(const f of w)await f();}};},enablePersistence:()=>Promise.resolve(),
     runTransaction:async fn=>{const w=[];const tx={get:async ref=>({exists:store[ref.path]!==undefined,data:()=>store[ref.path]}),set:(ref,d,o)=>w.push([ref,d,o]),update:(ref,d)=>w.push([ref,d,{merge:true}])};await fn(tx);for(const [ref,d,o] of w)await ref.set(d,o);}};
   window.firebase={initializeApp(){},firestore:()=>db,auth:()=>({signInAnonymously:()=>Promise.resolve({})})};
   window.__store=store;

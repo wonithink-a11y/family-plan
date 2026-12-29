@@ -2101,8 +2101,7 @@ function ddayList(opt){
     if(d!==null&&d>=0)out.push({d,title:i.subject+' 수행평가',color:getColor(i.subject).accent});
   });
   (S.events||[]).forEach(e=>{
-    const sd=e.startDate||e.date; const ed=e.endDate||sd;
-    if(!sd||ed<today)return;
+    e=nextOccurrence(e,today); const sd=e&&(e.startDate||e.date); if(!sd)return;   // 반복 일정은 다음 회차
     out.push({d:Math.max(0,getDays(sd)),title:e.title,color:e.color||evtCatInfo(e.category||'일반')[2]});
   });
   return out.sort((a,b)=>a.d-b.d);
@@ -3015,17 +3014,19 @@ function mbResolve(s){
   return mbOfPerson(s);
 }
 // 구성원(또는 'all'=온 가족)의 오늘 이후 일정. d=시작까지 남은 날(진행 중이면 0)
+const mbEvRow=e=>{const sd=e.startDate||e.date; return{id:e.id,d:getDays(sd),from:sd,to:e.endDate||sd,title:e.title,time:e.allDay===false?(e.startTime||''):'',color:e.color||'#8A93B8'};};
+const mbEvIs=(e,mid)=>{const o=mbOfPerson(e.person); return mid==='all'?o===null:o===mid;};
+const mbVacRows=mid=>mid==='kid'?vacList().flatMap(v=>[v.from,vacBack(v)]).filter(ds=>!vacDup(ds)).map(ds=>({id:'vac',d:getDays(ds),from:ds,to:ds,title:vacMark(ds),time:'',color:'#3B55C8'})):[];   // 방학 시작·개학은 기간에서 저절로 만든다(저장하지 않음)
+const mbEvSort=l=>l.sort((a,b)=>(a.d-b.d)||(a.time||'').localeCompare(b.time||''));
+// 다가오는 일정(화면·브리핑용). 반복 일정은 다음 회차 하나만 보여 준다
 function mbEvents(mid,maxDays){
-  const today=todayStr(), out=[];
-  (S.events||[]).forEach(e=>{
-    const sd=e.startDate||e.date, ed=e.endDate||sd; if(!sd||ed<today)return;
-    const o=mbOfPerson(e.person); if(mid==='all'?o!==null:o!==mid)return;
-    const d=Math.max(0,getDays(sd)); if(maxDays!==undefined&&d>maxDays)return;
-    out.push({id:e.id,d,from:sd,title:e.title,time:e.allDay===false?(e.startTime||''):'',color:e.color||'#8A93B8'});
-  });
-  // 방학 시작·개학은 기간에서 저절로 만든다(저장하지 않음). 같은 날 직접 적은 방학·개학 일정이 있으면 겹쳐 넣지 않는다
-  if(mid==='kid')vacList().flatMap(v=>[v.from,vacBack(v)]).forEach(ds=>{const d=getDays(ds); if(d<0||(maxDays!==undefined&&d>maxDays)||vacDup(ds))return; out.push({id:'vac',d,from:ds,title:vacMark(ds),time:'',color:'#3B55C8'});});
-  return out.sort((a,b)=>(a.d-b.d)||(a.time||'').localeCompare(b.time||''));
+  const today=todayStr();
+  return mbEvSort((S.events||[]).filter(e=>mbEvIs(e,mid)).map(e=>nextOccurrence(e,today)).filter(e=>e&&(e.startDate||e.date)).map(mbEvRow).map(x=>({...x,d:Math.max(0,x.d)}))
+    .concat(mbVacRows(mid).filter(x=>x.d>=0)).filter(x=>maxDays===undefined||x.d<=maxDays));
+}
+// 정한 기간의 일정 전부(날짜를 물었을 때). 반복 일정은 그 기간의 회차를 모두 펼친다
+function mbRange(mid,from,to){
+  return mbEvSort((S.events||[]).filter(e=>mbEvIs(e,mid)).flatMap(e=>occurrences(e,from,to)).map(mbEvRow).concat(mbVacRows(mid).filter(x=>x.from>=from&&x.from<=to)));
 }
 const vacDup=ds=>(S.events||[]).some(e=>(e.startDate||e.date)===ds&&/방학|개학/.test(e.title||''));
 function asTimeKo(t){const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return'';let h=+m[1];const mi=+m[2];const ap=h<12?'오전':'오후';h=h%12||12;return ap+' '+h+'시'+(mi?' '+mi+'분':'');}
@@ -3204,7 +3205,7 @@ function asWxData(){
   const w=S.wx; if(!w)return{available:false};
   return{available:true,now:{temp:w.now.temp,sky:w.now.label},todayMin:w.min,todayMax:w.max,rainChancePercent:w.popMax||0,umbrellaNeeded:wxUmbrella(w),outfit:wxOutfit(w),tomorrow:w.tmr?{sky:w.tmr.label,min:w.tmr.min,max:w.tmr.max,rainChancePercent:w.tmr.pop||0}:null,source:w.src||''};
 }
-function asEventsOn(ds){const m=vacMark(ds);return (S.events||[]).filter(e=>{const sd=e.startDate||e.date,ed=e.endDate||sd;return sd&&sd<=ds&&ed>=ds;}).concat(m&&!vacDup(ds)?[{id:'vac',title:m,person:mbById('kid').name,startDate:ds,endDate:ds}]:[]);}
+function asEventsOn(ds){const m=vacMark(ds);return (S.events||[]).flatMap(e=>occurrences(e,ds,ds)).concat(m&&!vacDup(ds)?[{id:'vac',title:m,person:mbById('kid').name,startDate:ds,endDate:ds}]:[]);}
 function asPend(kind,payload,summary){
   A.pending={kind,payload,summary,turn:A.turn,ts:Date.now()}; asRenderSoft();
   return{status:'needs_user_confirmation',summary,next:'사용자에게 이 내용을 한 문장으로 되묻고, 사용자가 동의한 다음 말에서 confirm_pending_action 을 부르세요. 아직 저장되지 않았습니다.'};
@@ -3302,7 +3303,7 @@ async function asTool(name,a){
     case 'get_member_schedule':{
       const id=mbResolve(a.member); if(!id)return{error:'누구의 일정인지 알 수 없어요. 아빠, 엄마, 딸 중에서 물어보세요.'};
       const mm=id==='all'?{name:'온 가족'}:mbById(id); if(id!=='all')A.replyVoice=id;
-      const evs=mbEvents(id,14).map(x=>({title:x.title,date:x.from,time:x.time||undefined,daysLeft:x.d}));
+      const evs=mbRange(id,td,asYmd(asAddDays(now,14))).map(x=>({title:x.title,date:x.from,time:x.time||undefined,daysLeft:Math.max(0,x.d)}));
       const out={member:mm.name,events:evs};
       if(id==='kid'){const g=asAssessGroups(),rp=routineProgress(),pr=(S.preps||[]).filter(p=>!p.done);
         out.assessments=g.today.concat(g.soon,g.late).map(fa);out.preps=pr.map(p=>({date:p.date,text:p.text}));out.routine={done:rp.n,total:rp.total};}
@@ -3320,9 +3321,9 @@ async function asTool(name,a){
     }
     case 'list_events':{
       if(a.member){const id=mbResolve(a.member); if(!id)return{error:'누구의 일정인지 알 수 없어요.'}; if(id!=='all')A.replyVoice=id;
-        return{member:id==='all'?'온 가족':mbById(id).name,events:mbEvents(id,a.date?0:14).filter(x=>!a.date||x.from<=a.date).map(x=>({title:x.title,date:x.from,time:x.time||undefined}))};}
+        return{member:id==='all'?'온 가족':mbById(id).name,events:(asValidDate(a.date)?mbRange(id,a.date,a.date):mbRange(id,td,asYmd(asAddDays(now,14)))).map(x=>({title:x.title,date:x.from,time:x.time||undefined}))};}
       if(a.date){if(!asValidDate(a.date))return{error:'날짜 형식이 올바르지 않아요.'};return{date:a.date,events:asEventsOn(a.date).map(e=>({title:e.title,who:e.person||'온 가족'}))};}
-      const out=[]; for(let i=0;i<14;i++){const ds=asYmd(asAddDays(now,i)); asEventsOn(ds).forEach(e=>{if(!out.find(o=>o.title===e.title))out.push({title:e.title,who:e.person||'온 가족',from:e.startDate||e.date,to:e.endDate||e.startDate||e.date});});}
+      const out=[]; for(let i=0;i<14;i++){const ds=asYmd(asAddDays(now,i)); asEventsOn(ds).forEach(e=>{const from=e.startDate||e.date; if(!out.find(o=>o.title===e.title&&o.from===from))out.push({title:e.title,who:e.person||'온 가족',from:e.startDate||e.date,to:e.endDate||e.startDate||e.date});});}
       return{events:out};
     }
     case 'get_weather':{if(!S.wx)await Promise.race([fetchWeather(false),new Promise(r=>setTimeout(r,4000))]);return asWxData();}
@@ -3383,8 +3384,8 @@ function asParseTime(t){   // "오후 3시 반" → {time:'15:30', rest}. 오전
 }
 const asWhoRe=()=>new RegExp('('+members().map(m=>m.name.replace(/[^가-힣\w]/g,'')).filter(Boolean).concat(['아빠','아버지','엄마','어머니','딸','온\\s*가족','우리\\s*가족','가족']).join('|')+')(?:은|는|이|가|의|도|랑)?(?=\\s|$)');
 const asJoin=(l)=>l.join(', ')+asIyeyo(l[l.length-1]||'')+'.';
-function asEvSay(who,evs,lab,from,to){   // evs: mbEvents 결과
-  const l=evs.filter(x=>{const e=(S.events||[]).find(v=>v.id===x.id), end=e?(e.endDate||x.from):x.from; return x.from<=to&&end>=from;}), nm=who==='all'?'온 가족':mbById(who).name;
+function asEvSay(who,lab,from,to){
+  const l=mbRange(who,from,to), nm=who==='all'?'온 가족':mbById(who).name;
   if(!l.length)return nm+' '+lab+' 일정은 등록된 것이 없어요.';
   return nm+' '+lab+' 일정은 '+asJoin(l.slice(0,6).map(x=>(from===to?'':asDateKo(x.from)+' ')+mbLabel(x)));
 }
@@ -3453,9 +3454,9 @@ async function asLocal(raw){
   if(sched||where){
     let from=day,to=day,lb=lab; if(wk){const m=asAddDays(asMonday(now),wk[1]==='다음'?7:0); from=asYmd(m);to=asYmd(asAddDays(m,6));lb=wk[1]+' 주'; if(from<td)from=td;}
     keep('일정',w2?w2[1]:'');
-    if(who&&who!=='all'){A.replyVoice=who; const pre=/(언제\s*(와|오|들어|퇴근)|어디)/.test(t)?'그건 앱에 적혀 있지 않아요. ':''; if(dt||wk)return pre+asEvSay(who,mbEvents(who),lb,from,to);
-      const e=mbEvents(who,14), a=asEvSay(who,e,'오늘',td,td), up=e.filter(x=>x.d>0).slice(0,3); return pre+a+(up.length?' 다가오는 일정은 '+asJoin(up.map(x=>asDateKo(x.from)+' '+mbLabel(x))):'');}
-    const l=['all','kid','dad','mom'].flatMap(m=>mbEvents(m).filter(x=>{const e=(S.events||[]).find(v=>v.id===x.id);return x.from<=to&&(e?(e.endDate||x.from):x.from)>=from;}).map(x=>({...x,n:m==='all'?'온 가족':mbById(m).name}))).sort((a,b)=>a.d-b.d);
+    if(who&&who!=='all'){A.replyVoice=who; const pre=/(언제\s*(와|오|들어|퇴근)|어디)/.test(t)?'그건 앱에 적혀 있지 않아요. ':''; if(dt||wk)return pre+asEvSay(who,lb,from,to);
+      const e=mbEvents(who,14), a=asEvSay(who,'오늘',td,td), up=e.filter(x=>x.d>0).slice(0,3); return pre+a+(up.length?' 다가오는 일정은 '+asJoin(up.map(x=>asDateKo(x.from)+' '+mbLabel(x))):'');}
+    const l=['all','kid','dad','mom'].flatMap(m=>mbRange(m,from,to).map(x=>({...x,n:m==='all'?'온 가족':mbById(m).name}))).sort((a,b)=>a.d-b.d);
     return l.length?lb+' 가족 일정은 '+asJoin(l.slice(0,6).map(x=>x.n+' '+(from===to?'':asDateKo(x.from)+' ')+mbLabel(x))):lb+' 가족 일정은 등록된 것이 없어요.';
   }
   return null;
@@ -5569,7 +5570,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.46', APP_CACHE='family-plan-v55'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.47', APP_CACHE='family-plan-v56'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -6551,8 +6552,8 @@ function buildBackupView(){
   </div>
   <div class="bk-section">
     <div class="bk-title">${uiIco('save',16)} 데이터 백업</div>
-    <button class="bk-btn" onclick="exportJSON()"><span class="bk-ico">${uiIco('upload',22)}</span><div><div>JSON으로 내보내기</div><div class="bk-btn-desc">전체 데이터를 파일로 저장</div></div></button>
-    <button class="bk-btn" onclick="document.getElementById('import-file').click()"><span class="bk-ico">${uiIco('download',22)}</span><div><div>JSON 불러오기</div><div class="bk-btn-desc">저장된 파일로 복원 (Firestore에 업로드됨)</div></div></button>
+    <button class="bk-btn" onclick="exportJSON()"><span class="bk-ico">${uiIco('upload',22)}</span><div><div>전체 백업 파일 저장</div><div class="bk-btn-desc">일정·수행평가·사진·준비물·루틴·도장·보상·시간표. 가족 정보가 들어 있으니 다른 사람에게 보내지 마세요</div></div></button>
+    <button class="bk-btn" onclick="document.getElementById('import-file').click()"><span class="bk-ico">${uiIco('download',22)}</span><div><div>백업 파일로 되살리기</div><div class="bk-btn-desc">지워진 것만 채우거나 백업 내용으로 바꿔요</div></div></button>
   </div>
   <div class="bk-section">
     <div class="bk-title">${uiIco('upload',16)} 공유하기</div>
@@ -7020,26 +7021,63 @@ function fmtItem(item){const days=getDays(item.dueDate);const bd=dBadge(days,ite
 function fmtAll(){return`📚 패밀리 플랜 (${S.familyCode})\n${'='.repeat(28)}\n\n`+S.items.map(fmtItem).join('\n'+'-'.repeat(28)+'\n')+'\n\n'+new Date().toLocaleDateString('ko-KR')}
 function shareText(){if(navigator.share)navigator.share({title:'패밀리 플랜',text:fmtAll()});else navigator.clipboard.writeText(fmtAll()).then(()=>notify('복사됐어요!',{kind:'ok'}));}
 function copyText(){navigator.clipboard.writeText(fmtAll()).then(()=>notify('복사됐어요.',{kind:'ok'})).catch(()=>askInfo({title:'복사하지 못했어요',desc:fmtAll()}))}
-function exportJSON(){
-  const blob=new Blob([JSON.stringify({version:3,familyCode:S.familyCode,exportDate:todayStr(),items:S.items},null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`수행평가_${todayStr()}.json`;a.click();URL.revokeObjectURL(url);
+/* 전체 백업·되살리기: 가족 기록을 서버에서 직접 읽어 파일 하나로 만든다(화면에 일부만 올라와 있거나 오프라인일 때 반쪽 파일이 생기지 않게).
+   라디오 열쇠·부모 PIN·기기 알림 주소는 파일에 넣지 않고, 되살릴 때도 지금 값을 건드리지 않는다. API 키와 기기 설정은 원래 이 기기에만 있다 */
+const BK_COLS=['items','events','preps','stamps','coupons','routine','images'], BK_DOCS={meta:['reward','routine','members','plan','radio','school'],config:['members','templates','goals']}, BK_SKIP={'meta/reward':['pinHash'],'meta/radio':['key']};
+const BK_SAY=[['items','수행평가'],['events','일정'],['preps','준비물'],['stamps','도장 기록'],['coupons','보상'],['images','사진']], isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const bkSay=c=>BK_SAY.map(([k,n])=>[n,Object.keys(c[k]||{}).length]).filter(x=>x[1]).map(x=>x[0]+' '+x[1]+'개').join(' · ')||'설정만 있어요';
+const bkClean=(path,d)=>{const o={...d}; (BK_SKIP[path]||[]).forEach(k=>delete o[k]); return o;};
+let _bkBusy=false;
+async function bkRead(){
+  const base=rewardBase(), srv={source:'server'}, out={};
+  await Promise.all([...BK_COLS.map(async c=>{const q=await base.collection(c).get(srv); out[c]={}; q.docs.forEach(d=>{out[c][d.id]=d.data();});}),
+    ...Object.entries(BK_DOCS).flatMap(([c,ids])=>{out[c]={}; return ids.map(async id=>{const d=await base.collection(c).doc(id).get(srv); if(d.exists)out[c][id]=bkClean(c+'/'+id,d.data());});})]);
+  return out;
 }
-document.getElementById('import-file').addEventListener('change',e=>{
-  const file=e.target.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=async ev=>{
-    try{
-      const data=JSON.parse(ev.target.result);
-      const items=data.items||data;
-      if(!Array.isArray(items))throw new Error();
-      if(!(await askConfirm({title:`${items.length}개 항목을 업로드할까요?`,desc:'기존 데이터와 병합됩니다.',ok:'업로드'})))return;
-      // 보안 규칙: 문서 ID == data.id 이므로 id를 항상 명시
-      const docs=items.map(item=>{const id=item.id||uid();return{id,data:toFSDoc({attachments:[],...item,id})};});
-      batchWrite(docs.map(d=>b=>b.set(colRef().doc(d.id),d.data)))
-        .then(()=>notify('불러오기 완료! 잠시 후 목록이 업데이트됩니다.',{kind:'ok'})).catch(e=>notify('오류: '+e.message,{kind:'error'}));
-    }catch(err){notify('파일 형식이 올바르지 않습니다.',{kind:'warn'})}
-  };
-  reader.readAsText(file);e.target.value='';
+async function exportJSON(){
+  if(_bkBusy||!S.familyCode)return; _bkBusy=true; notify('가족 기록을 모으고 있어요.',{kind:'info'});
+  try{
+    const cols=await bkRead(), blob=new Blob([JSON.stringify({app:'family-plan',version:4,familyCode:S.familyCode,exportDate:todayStr(),cols})],{type:'application/json'});
+    const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=`패밀리플랜_백업_${todayStr()}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),60000);
+    notify('백업 파일을 만들었어요. '+bkSay(cols),{kind:'ok'});
+  }catch(e){notify('백업 파일을 만들지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요. ('+(e.code||e.message||e)+')',{kind:'error'});}
+  finally{_bkBusy=false;}
+}
+// 파일에서 우리가 아는 칸만 골라낸다
+function bkParse(data){
+  const c={}; let n=0; const put=(k,id,d)=>{if(!isObj(d)||!id||id.includes('/'))return; (c[k]=c[k]||{})[id]=bkClean(k+'/'+id,d); n++;};
+  if(isObj(data)&&isObj(data.cols)){BK_COLS.forEach(k=>Object.entries(isObj(data.cols[k])?data.cols[k]:{}).forEach(([id,d])=>put(k,id,d)));
+    Object.entries(BK_DOCS).forEach(([k,ids])=>ids.forEach(id=>put(k,id,(data.cols[k]||{})[id])));}
+  else{const l=Array.isArray(data)?data:data&&data.items; if(!Array.isArray(l))throw new Error('format'); l.filter(isObj).forEach(it=>{const id=String(it.id||uid());put('items',id,toFSDoc({attachments:[],...it,id}));});}   // 예전 파일(수행평가만)
+  if(!n)throw new Error('empty'); return c;
+}
+// mode 'fill': 지금 없는 것만 채운다. 'over': 같은 기록은 파일 내용으로 바꾼다. 어느 쪽도 지금 있는 기록을 지우지는 않는다
+async function bkRestore(c,mode){
+  const base=rewardBase(), now=await bkRead(), ops=[];
+  Object.entries(c).forEach(([k,docs])=>Object.entries(docs).forEach(([id,d])=>{
+    const cur=(now[k]||{})[id], ref=base.collection(k).doc(id), one=!!BK_DOCS[k];
+    if(mode==='fill'&&cur){if(!one)return; d=Object.fromEntries(Object.entries(d).filter(([f])=>cur[f]===undefined)); if(!Object.keys(d).length)return; ops.push([ref,d,true]);}
+    else ops.push([ref,d,!!BK_SKIP[k+'/'+id]||(one&&!cur)]);   // PIN·열쇠가 함께 있는 문서는 합쳐서 써서 지금 값을 지킨다
+  }));
+  // 한 번에 보낼 수 있는 양(10MB·500건)을 넘지 않게 나눈다. 사진이 크다
+  for(let i=0;i<ops.length;){const b=db.batch(); let n=0,size=0; while(i<ops.length&&n<300){const l=JSON.stringify(ops[i][1]).length; if(n&&size+l>2.5e6)break; const[ref,d,m]=ops[i++]; m?b.set(ref,d,{merge:true}):b.set(ref,d); n++;size+=l;} await b.commit();}
+  return ops.length;
+}
+async function importBackup(text){
+  let raw,c; try{raw=JSON.parse(text);c=bkParse(raw);}catch(e){notify('패밀리 플랜 백업 파일이 아니에요.',{kind:'warn'});return;}
+  if(_bkBusy||!S.familyCode)return;
+  const full=isObj(raw.cols), other=full&&raw.familyCode&&raw.familyCode!==S.familyCode;
+  if(full&&!(await parentAuth()))return;   // 도장·보상이 들어 있다
+  const mode=await askChoice({title:'백업을 어떻게 되살릴까요?',desc:(raw.exportDate?fmt(raw.exportDate)+' 백업\n':'')+bkSay(c)+(other?'\n다른 가족 코드에서 만든 파일이에요. 지금 연결된 가족에 넣어요.':'')+'\n지금 있는 기록은 지우지 않아요.',
+    choices:[{label:'지워진 것만 되살리기',value:'fill'},{label:'같은 기록도 백업 내용으로 바꾸기',value:'over',danger:true}]}); if(!mode)return;
+  _bkBusy=true; notify('되살리고 있어요. 화면을 닫지 마세요.',{kind:'info'});
+  try{const n=await bkRestore(c,mode); notify(n?'되살리기를 마쳤어요. 기록 '+n+'건을 넣었어요.':'지워진 기록이 없어요.',{kind:'ok'});}
+  catch(e){notify('끝까지 되살리지 못했어요. 인터넷 연결을 확인하고 같은 파일로 다시 해 주세요. ('+(e.code||e.message||e)+')',{kind:'error'});}
+  finally{_bkBusy=false;}
+}
+document.getElementById('import-file').addEventListener('change',async e=>{
+  const file=e.target.files[0]; if(!file)return; e.target.value='';
+  let t=''; try{t=await file.text();}catch(err){} importBackup(t);
 });
 async function clearDone(){
   if(!(await askConfirm({title:'완료된 수행평가를 모두 삭제할까요?',desc:'모든 가족 기기에 반영됩니다.',ok:'모두 삭제',danger:true})))return;

@@ -188,6 +188,13 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   a=await L('엄마는?'); ok(/엄마/.test(a)&&/치과/.test(a),'이어서 "엄마는?": '+a); a=await L('그럼 내일은?'); ok(/엄마 내일/.test(a)&&/오전 10시 30분 치과/.test(a),'이어서 "그럼 내일은?": '+a);
   a=await L('아빠 언제 와?'); ok(/적혀 있지 않아요/.test(a)&&/회의/.test(a),'앱에 없는 것은 없다고 하고 일정을 알려 줌: '+a);
   a=await L('치과 언제야'); ok(/엄마 치과는 내일/.test(a),'일정 이름으로 찾기: '+a); a=await L('모레 가족 일정 뭐 있어?'); ok(/가족 외식/.test(a),'가족 일정: '+a);
+  // 반복 일정: 첫 주가 지난 뒤에도 나와야 한다(2026-12-29에 빠진 것을 고침)
+  await ev(()=>{const d=n=>asYmd(asAddDays(new Date(),n)); window.__e4=S.events; S.events=[{id:'r1',title:'영어 학원',startDate:d(-14),endDate:d(-14),date:d(-14),allDay:false,startTime:'17:00',person:'딸',repeat:'weekly'},{id:'r2',title:'수학 학원',startDate:d(-6),date:d(-6),person:'딸',repeat:'weekly',exdates:[d(1)]},{id:'r3',title:'끝난 수업',startDate:d(-21),date:d(-21),person:'딸',repeat:'weekly',repeatUntil:d(-1)}];});
+  a=await L('딸 오늘 일정 알려줘'); ok(/오후 5시 영어 학원/.test(a)&&!/끝난 수업/.test(a),'매주 일정이 둘째 주 뒤에도 답에 나옴: '+a);
+  a=await L('딸 내일 일정'); ok(!/수학 학원/.test(a),'하루만 뺀 날은 나오지 않음: '+a); a=await L('영어 학원 언제야'); ok(/오늘|오후 5시/.test(a),'이름으로 찾아도 다음 회차: '+a);
+  const rp=await ev(async()=>{const d=n=>asYmd(asAddDays(new Date(),n));const t=async(n,x)=>JSON.stringify(await asTool(n,x));return{wall:mbEvents('kid',14).filter(x=>x.id[0]==='r').map(x=>x.id+x.d).join(),range:mbRange('kid',d(0),d(14)).filter(x=>x.id==='r1').length,day:asEventsOn(d(7)).some(e=>e.id==='r1'),brief:asBriefSegs().some(s=>/영어 학원/.test(s.text)),dd:ddayList().some(x=>x.title==='영어 학원'&&x.d===0),tool:await t('list_events',{member:'딸',date:d(7)}),list:(await asTool('list_events',{})).events.filter(e=>e.title==='영어 학원').length};});
+  ok(rp.wall==='r10,r28'&&rp.range===3&&rp.day&&rp.brief&&rp.dd&&/영어 학원/.test(rp.tool)&&rp.list===2,'벽걸이는 다음 회차 하나, 기간 질문은 모든 회차, 브리핑·D-day·AI 도구에도 나옴 '+JSON.stringify(rp));
+  await ev(()=>{S.events=window.__e4;});
   ok(/영어/.test(await L('오늘 수행평가 뭐 있어?')),'수행평가'); ok(/도예요/.test(await L('오늘 날씨 어때')),'날씨'); ok(/개학은/.test(await L('개학 언제야')),'개학'); ok(/도장은 \d+개/.test(await L('도장 몇 개야')),'도장'); ok(/요일이에요/.test(await L('오늘 무슨 요일이야')),'요일');
   const nul=await ev(async()=>{const o=[];for(const q of ['이차방정식이 뭐야','비가 왜 와','일석이조 뜻이 뭐야','광합성 설명해 줘','영어 수행평가 완료했어','오늘 배운 거 요약하는 방법','수학 수행평가 다음 주 금요일까지 서술형 풀이 등록해 줘','내일 리코더 준비물 등록해 줘'])if(await asLocal(q))o.push(q);return o;}); ok(!nul.length,'공부 질문·바꾸는 말은 건드리지 않음 '+nul);
   const tms=await ev(()=>['오후 3시 반','세 시에','저녁 7시','오전 9시 20분','낮 12시','열한 시','3시간'].map(t=>(asParseTime(t)||{}).time||'-').join()); ok(tms==='15:30,15:00,19:00,09:20,12:00,11:00,-','시각 알아듣기 '+tms);

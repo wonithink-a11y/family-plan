@@ -54,7 +54,7 @@ const MOCK=`
   };
   // 음성 인식: 한 번짜리는 __sayQ 에서 꺼내 말하고, continuous(호출어)는 테스트가 직접 결과를 밀어 넣는다
   window.__recs=[]; window.__sayQ=[];
-  window.__AS_SILENCE=150;window.__AS_IDLE=500;
+  window.__AS_HANDS=300;window.__AS_SILENCE=150;window.__AS_IDLE=500;
   window.SpeechRecognition=function(){window.__recs.push(this);
     this.start=()=>{ if(this.continuous){this.__active=true;return;}
       setTimeout(()=>{this.onstart&&this.onstart();const say=((this.__n=(this.__n||0)+1)===1&&window.__sayQ.length)?window.__sayQ.shift():'';
@@ -227,6 +227,13 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await ev(()=>{const r=window.__recs.filter(x=>x.continuous&&x.__active).pop();r.onresult({results:[[{transcript:'루미야 내일 준비물 알려줘'}]]});});
   await page.waitForFunction(()=>A.open&&A.msgs.some(m=>m.r==='u'&&m.t==='내일 준비물 알려줘'),null,{timeout:8000});
   ok(true,'호출어 + 뒤따르는 말이 바로 대화로 전달됨');
+  await ev(()=>{asConvStop();asClose();});
+  const yes=async()=>{await ev(()=>{window.__ord=[];const h=asHear;window.__h=window.__h||h;asHear=async()=>{window.__ord.push('hear:'+A.speaking);return window.__h();};const p=asPlayPcm;window.__p=window.__p||p;asPlayPcm=async(...a)=>{window.__ord.push('pcm');};window.__spoken.length=0;window.__sayQ=[];});
+    await page.waitForFunction(()=>!A.open&&_wk.rec&&_wk.rec.__active,null,{timeout:8000}); await ev(()=>{_wk.rec.onresult({results:[[{transcript:'루미야'}]]});}); await page.waitForFunction(()=>window.__ord.some(x=>/hear/.test(x)),null,{timeout:8000}); const r=await ev(()=>({ord:window.__ord.slice(0,2).join(),sp:window.__spoken.join()})); await ev(()=>{asConvStop();asClose();asHear=window.__h;asPlayPcm=window.__p;}); return r;};
+  await ev(()=>{asUnlock();window.__yes=_yes;_yes=null;}); let y=await yes(); ok(y.sp==='네'&&y.ord.startsWith('hear:false'),'이름만 부르면 "네" 하고 나서 듣기 시작(기기 음성) '+JSON.stringify(y));
+  await ev(()=>{_yes={v:asYesVoice(),a:{pcm:new Int16Array(10),rate:24000}};}); if(await ev(()=>_ac&&_ac.state==='running')){y=await yes(); ok(y.ord==='pcm,hear:false'&&!y.sp,'받아 둔 루미 목소리가 있으면 그것으로 대답 '+JSON.stringify(y));}
+  await page.waitForFunction(()=>!A.open&&_wk.rec&&_wk.rec.__active,null,{timeout:8000}); await ev(()=>{_wk.rec.onresult({results:[[{transcript:'루미야'}]]});}); await page.waitForFunction(()=>A.open,null,{timeout:4000}); ok(await page.waitForFunction(()=>!A.open&&_wk.rec&&_wk.rec.__active,null,{timeout:12000}).then(()=>true,()=>false),'말이 없으면 창을 닫고 다시 이름을 기다림(여러 번 부를 수 있음)');
+  await ev(()=>{asSetCfg({openTalk:true});window.__t=0;const f=asTalk;asTalk=()=>{window.__t++;};window.__f=f;const vis=v=>{Object.defineProperty(document,'visibilityState',{value:v,configurable:true});document.dispatchEvent(new Event('visibilitychange'));};vis('hidden');vis('visible');vis('hidden');_hidAt-=20000;vis('visible');}); await page.waitForTimeout(800); ok(await ev(()=>window.__t)===1,'앱을 열면 바로 듣기: 잠깐 다녀온 것은 빼고 한 번만'); await ev(()=>{delete document.visibilityState;asTalk=window.__f;asSetCfg({openTalk:false});});
   await ev(()=>{asConvStop();asClose();asSetCfg({wakeWord:false});asWakeToggleSaved();});
   ok(await ev(()=>!window.__recs.some(r=>r.continuous&&r.__active)),'끄면 듣기를 멈춤');
 

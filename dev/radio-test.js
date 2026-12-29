@@ -95,9 +95,11 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   ({ctx,page,ev,until}=await open('?view=wall&radio=all')); ok(await until(()=>R.phase==='done'),'?radio=all → 사자성어와 신화를 이어서'); d=await day(ev); ok(d.sj&&d.my&&/view=wall/.test(await ev(()=>location.search)),'둘 다 완료, 벽걸이 주소는 유지'); await ctx.close();
 
   console.log('\n[8b] 열쇠');
-  ({ctx,page,ev,until}=await open('',null,true)); await ev(()=>{_pinUntil=Date.now()+1e7;return radioOpen({});}); ok(await ev(()=>R.phase==='lock'&&/잠겨 있어요/.test(document.getElementById('rd-root').textContent)),'열쇠가 없으면 잠김 안내'); await page.screenshot({path:path.join(tmp,'radio_lock.png')});
-  await ev(()=>{window.__askAnswer=['틀린열쇠'];return rdSetKey();}); ok(!(await store(ev,'meta/radio')||{}).key&&await ev(()=>R.phase==='lock'),'틀린 열쇠는 저장하지 않음');
-  await ev(k=>{window.__askAnswer=[' '+k.slice(0,20)+'\n'+k.slice(20)];return rdSetKey();},K); ok((await store(ev,'meta/radio')||{}).key===K&&await ev(()=>R.phase==='home'),'맞는 열쇠는 저장하고 바로 열림(붙여 넣을 때 섞인 공백은 무시)');
+  ({ctx,page,ev,until}=await open('',null,true)); await ev(()=>{_pinUntil=Date.now()+1e7;return radioOpen({});}); ok(await ev(()=>R.phase==='lock'&&/아직 열지 않았어요/.test(document.getElementById('rd-root').textContent)),'열기 전 안내'); await page.screenshot({path:path.join(tmp,'radio_lock.png')});
+  ok(await ev(()=>!/열쇠/.test(document.getElementById('rd-root').textContent)&&typeof rdSetKey==='undefined'),'열쇠 넣는 화면이 없음');
+  await ev(()=>{location.hash='rk=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';}); await page.waitForTimeout(300); ok(!(await store(ev,'meta/radio')||{}).key&&await ev(()=>R.phase==='lock'&&!location.hash),'틀린 링크는 저장하지 않음');
+  await ev(k=>{location.hash='rk='+k;},K); ok(await until(()=>R.phase==='home')&&(await store(ev,'meta/radio')).key===K&&await ev(()=>!location.hash),'열기 링크: 저장하고 바로 열림, 주소에서 지움');
+  const x2=await open('#rk='+K,null,true); ok(await x2.until(()=>R.open&&R.phase==='home')&&(await store(x2.ev,'meta/radio')).key===K,'앱이 꺼져 있을 때 링크로 열어도 됨'); await x2.ctx.close();
   await ev(right); await ev(()=>{rdRun({kind:'sj'});}); await until(()=>R.phase==='done'); ok((await store(ev,'meta/radio')).key===K&&(await store(ev,'meta/radio')).sj===5,'완료를 저장해도 열쇠가 남음'); await ctx.close();
 
   console.log('\n[9] 화면 (가짜 서버 기준 캡처)');

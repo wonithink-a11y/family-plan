@@ -220,7 +220,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
   console.log('\n[5c] 기능별 배치: 도장은 루틴 아래, 루미 카드는 아래 끝까지 / 머리 오른쪽 아이콘은 화면 모드');
   await ev(()=>{setHomeView('kid');setTab('stamp');}); await page.waitForTimeout(300);
   const gm=await ev(()=>{const R=s=>{const e=document.querySelector(s);return e&&e.getBoundingClientRect();};const cols=[...document.querySelectorAll('.home-cols>*')];
-    const rt=cols.find(c=>/오늘 아침 루틴/.test(c.textContent)&&!c.classList.contains('st-card')), st=document.querySelector('.st-card'), lm=document.querySelector('.lm-card'), wx=document.querySelector('.bf');
+    const rt=document.querySelector('.rt-card'), st=document.querySelector('.st-card'), lm=document.querySelector('.lm-card'), wx=document.querySelector('.bf');
     const a=rt.getBoundingClientRect(), b=st.getBoundingClientRect(), c=lm.getBoundingClientRect(), d=wx.getBoundingClientRect();
     return{stBelowRt:b.top>=a.bottom-1&&Math.abs(b.left-a.left)<3,lmBottomEqSt:Math.abs(c.bottom-b.bottom)<3,lmUnderWx:c.top>=d.bottom-1&&Math.abs(c.left-d.left)<3,lmTallerThanWx:c.height>d.height,page:document.documentElement.scrollHeight<=innerHeight+2,lmH:Math.round(c.height),wxH:Math.round(d.height)};});
   ok(gm.stBelowRt,'칭찬 도장 카드가 오늘 아침 루틴 바로 아래(같은 세로줄)에 있음');

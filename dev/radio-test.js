@@ -44,10 +44,10 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   await ev(()=>planCreate()); await page.waitForTimeout(100);
   await ev(()=>{S.pf.to='2000-01-01';render();return planSave();}); ok(await ev(()=>!!document.querySelector('.f-err'))&&!await store(ev,'meta/plan'),'끝 날짜가 앞서면 입력칸 아래 오류, 저장 안 함');
   await ev(()=>{S.pf.to=asYmd(asAddDays(new Date(),40));return planSave();}); await page.waitForTimeout(400);
-  const p=await store(ev,'meta/plan'); ok(p&&p.rows.length===12&&p.rows.every(r=>r.id),'예시 시간표 12칸 저장');
+  const p=await store(ev,'meta/plan'); ok(p&&p.rows.length===16&&p.rows.every(r=>r.id),'예시 시간표 16칸 저장');
   await ev(()=>planForm('')); await ev(()=>Object.assign(S.pf,{text:'새 할 일',s:'00:00',e:'23:59',days:[0,1,2,3,4,5,6],go:'hist'})); await ev(()=>planSave()); await page.waitForTimeout(400);
-  ok(await ev(()=>S.plan.rows.length===13&&S.plan.rows[0].text==='새 할 일'),'칸 추가, 시간순 정렬');
-  await ev(()=>{const r=S.plan.rows.find(x=>x.text==='책 읽기');return planDel(r.id);}); ok(await ev(()=>S.plan.rows.length===12),'칸 지우기');
+  ok(await ev(()=>S.plan.rows.length===17&&S.plan.rows[0].text==='새 할 일'),'칸 추가, 시간순 정렬');
+  await ev(()=>{const r=S.plan.rows.find(x=>x.text==='책 읽기');return planDel(r.id);}); ok(await ev(()=>S.plan.rows.length===16),'칸 지우기');
   await ev(()=>planForm(S.plan.rows[0].id)); await page.waitForTimeout(80); await page.fill('#pf-text','입력 중'); await ev(()=>renderKeep()); await ev(()=>rewardRefresh());
   ok(await page.inputValue('#pf-text')==='입력 중','입력 중에 동기화가 와도 글자가 남음'); await ev(()=>closeOverlay()); await page.waitForTimeout(350);
 

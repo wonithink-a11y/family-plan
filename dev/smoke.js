@@ -31,7 +31,7 @@ fs.writeFileSync(path.join(tmp,'index.html'),html);
   await open(base,{width:390,height:844},'routine',async p=>{
     await p.evaluate(async()=>{await toggleRoutine('s1');await toggleRoutine('s2');await toggleRoutine('s2');await toggleRoutine('s2');});
     const r=await p.evaluate(()=>({stampCount:window.__store['families/TEST/meta/reward'].stampCount,rtStamps:Object.keys(window.__store).filter(k=>k.includes('/stamps/rt_')).length}));
-    console.log('루틴 완료 결과(기대: stampCount 8, rtStamps 1):',JSON.stringify(r));
+    console.log('루틴 완료 결과(도장은 쉬는 중. 기대: stampCount 7, rtStamps 0):',JSON.stringify(r));
   });
   // 시계·배터리 줄: 색이 화면과 같고, 태블릿만 전체 화면 설치 정보를 쓴다
   const bar=[]; const look=n=>async p=>{bar.push([n,...await p.evaluate(()=>{const q=s=>document.querySelector(s),c=t=>{S.theme=t;applyPrefs();return q('meta[name=theme-color]').content;};S.tab='stamp';render();const r=[q('link[rel=manifest]').getAttribute('href'),c('light'),c('dark')];if(!KIOSK){setTab('events');r.push(q('meta[name=theme-color]').content);}return r;})].join());};

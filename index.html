@@ -2766,7 +2766,7 @@ function asListen(){
   A.err='';A.notice='';A.mode='main';A.text='';A.interim='';A.viaVoice=true;
   const r=new SR(); _rec=r; r.lang='ko-KR'; r.interimResults=true; r.continuous=false; r.maxAlternatives=1;
   const K=asSrKeep(r); let fin='';
-  r.onstart=()=>{if(!A.listening){A.listening=true;asRender();} if(!K.t)K.arm();};
+  r.onstart=()=>{if(_rec!==r){try{r.abort();}catch(e){}return;} if(!A.listening){A.listening=true;asRender();} if(!K.t)K.arm();};
   r.onresult=e=>{
     let it=''; for(let i=e.resultIndex;i<e.results.length;i++){const s=e.results[i][0].transcript; if(e.results[i].isFinal)fin+=s; else it+=s;}
     A.text=(fin+it).trim(); asSetText(A.text); K.touch();
@@ -3420,7 +3420,8 @@ function asHear(){
     const r=new SR(); _rec=r; r.lang='ko-KR'; r.interimResults=true; r.continuous=false; r.maxAlternatives=1;
     const K=asSrKeep(r); let fin='',err='',done=false; const finish=o=>{if(done)return;done=true;_hearRes=null;A.listening=false;A.interim='';_rec=null;res(o);};
     _hearRes=()=>finish({err:'aborted'});
-    r.onstart=()=>{if(!A.listening){A.listening=true;A.stat='listening';A.interim='';asRenderSoft();} if(!K.t)K.arm();};
+    // 켜지는 사이에 창을 닫았으면 무시한다. 안 그러면 '듣는 중'으로 남아 호출어를 다시 듣지 않는다
+    r.onstart=()=>{if(done){try{r.abort();}catch(e){}return;} if(!A.listening){A.listening=true;A.stat='listening';A.interim='';asRenderSoft();} if(!K.t)K.arm();};
     r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const s=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=s;else it+=s;}A.interim=(fin+it).trim();asRenderStat();K.touch();};
     r.onerror=e=>{err=(e.error==='aborted'||(K.heard&&e.error==='no-speech'))?'':e.error;};
     r.onend=()=>{ if(!done&&!err&&K.again())return; finish({text:(fin||A.interim||'').trim(),err}); };
@@ -5255,7 +5256,7 @@ function applyPrefs(){
   r.style.setProperty('--fs',FS_MAP[S.fs]||1);
   syncBar();
 }
-// 시계·배터리 줄 색을 지금 화면 맨 위 색과 맞춘다(줄이 보이는 폰, 전체 화면으로 다시 설치하기 전의 태블릿)
+// 시계·배터리 줄 색을 지금 화면 맨 위 색과 맞춘다(폰. 태블릿용 크롬은 이 값을 무시한다)
 function syncBar(){
   const tc=document.querySelector('meta[name=theme-color]'); if(!tc)return;
   const c=KIOSK?'#060811':document.documentElement.dataset.theme!=='dark'?'#F5F4FF':S.tab==='stamp'?'#12162D':'#1E2133';
@@ -5296,7 +5297,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.37';
+const APP_VER='v4.38';
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -6796,6 +6797,13 @@ async function batchWrite(ops,size=400){
     await b.commit();
   }
 }
+/* 태블릿용 크롬은 theme-color를 무시해서 위아래 줄 색을 맞출 수 없다 → 설치된 앱에서 화면을 처음 누를 때 두 줄을 숨긴다.
+   전체 화면으로 설치된 앱은 이미 숨겨져 있어 건너뛴다. 전체 화면 요청은 누른 동작의 권한을 써 버리므로 새 창·파일 고르기가 먼저 끝나게 조금 늦춘다 */
+const tabApp=()=>navigator.maxTouchPoints>0&&!/phone/.test(document.querySelector('link[rel=manifest]').href)&&matchMedia('(display-mode:standalone)').matches;
+document.addEventListener('click',e=>{
+  if(document.fullscreenElement||!tabApp()||e.target.closest?.('a,input,select,textarea,label'))return;
+  setTimeout(()=>{if(document.visibilityState==='visible'&&!document.fullscreenElement)document.documentElement.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{});},300);
+});
 function isPWA(){return window.matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||window.navigator.standalone===true}
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

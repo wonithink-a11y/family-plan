@@ -4568,7 +4568,7 @@ function pcArc(s,e,o,i){e=Math.min(e,s+1439.9);const b=e-s>720?1:0;return`M${pcP
 function planClock(rows,dow,isT,now,demo){   // demo: 아직 만들기 전 예시 미리보기
   const sp=planSpans(rows), t=now.getHours()*60+now.getMinutes(), cur=isT?sp.filter(x=>(x.s<=t&&t<x.e)||t<x.wrap).pop():null, nx=isT?sp.find(x=>x.s>t):null, O=140, I=80;
   const mv=!demo&&S.planEdit, sel=mv?sp.find(x=>x.r.id===S.planSel):null;
-  const seg=x=>{const q=pcGeo(x), id=esc(x.r.id); return`<g class="pc-s pk-${x.k}${(sel?sel===x:cur===x)?' cur':''}" data-id="${id}" ${demo?'':mv?`onpointerdown="pdStart(event,'${id}','move',true)"`:`onclick="planForm('${id}')"`}><path d="${q.d}"/><svg x="${q.x}" y="${q.y}" width="20" height="20" viewBox="0 0 24 24"${q.ico?'':' style="display:none"'}>${UI_ICO[PK[x.k][1]]}</svg></g>`;};
+  const seg=x=>{const q=pcGeo(x), id=esc(x.r.id); return`<g class="pc-s pk-${x.k}${(sel?sel===x:cur===x)?' cur':''}" data-id="${id}" ${demo?'':mv?`onpointerdown="pdStart(event,'${id}','move',true)" onclick="pdTap('${id}')"`:`onclick="planForm('${id}')"`}><path d="${q.d}"/><svg x="${q.x}" y="${q.y}" width="20" height="20" viewBox="0 0 24 24"${q.ico?'':' style="display:none"'}>${UI_ICO[PK[x.k][1]]}</svg></g>`;};
   const hrs=[0,3,6,9,12,15,18,21].map(h=>{const c=pcPt(h*60,157).split(' ');return`<text x="${c[0]}" y="${+c[1]+4.5}">${h}</text>`;}).join(''), tick=Array.from({length:24},(_,h)=>h%3?`<path class="pc-k" d="M${pcPt(h*60,143)}L${pcPt(h*60,146)}"/>`:'').join('');
   const mid=demo?['예시','방학 하루',rows.length+'가지']:isT?(cur?['지금',cur.r.text,cur.wrap?'':phm(cur.e%1440)+'까지']:nx?['다음',nx.r.text,nx.r.s+' 시작']:['지금','빈 시간','']):[AS_DOW[dow]+'요일',rows.length?rows.length+'가지':'비어 있어요',''];
   return`<div class="pc${demo?' demo':mv?' mv':''}"><svg viewBox="0 0 340 340" role="img" aria-label="하루 생활계획표 그림. 자세한 내용은 시간표에 있어요">
@@ -4643,7 +4643,6 @@ async function planUndo(){
   const u=S.planUndo; S.planUndo=null; let ok=true; if(!u)return;
   await planWrite(p=>{ok=planKey(p.rows)===u.key;return ok?{...p,rows:u.was}:p;}); if(!ok)notify('그 사이 시간표가 바뀌어서 되돌리지 못했어요.',{kind:'info'}); render();
 }
-const planSel=id=>setState({planSel:S.planSel===id?null:id});
 // 끌지 않고 단추로: 앞뒤에 바로 붙은 칸이 있으면 그 칸과 자리를 바꾼다
 function planNudge(k,v){
   const dow=S.planDow==null?new Date().getDay():S.planDow, L=planLay(planRows(dow)), i=L.findIndex(x=>x.id===S.planSel), A=L[i]; if(!A)return; let O;
@@ -4651,7 +4650,9 @@ function planNudge(k,v){
   else{O=planMove(L,A.id,A.s+v); const n=L[i+(v>0?1:-1)]; if(!planDiff(L,O).length&&n&&!n.open)O=planMove(L,A.id,v>0?n.e-(A.e-A.s):n.s);}
   const ch=planDiff(L,O); if(!ch.length){notify(k==='len'?(v>0?'더 늘릴 자리가 없어요.':'더 줄일 수 없어요.'):'더 옮길 자리가 없어요.',{kind:'info'});return;} planCommit(ch,dow);
 }
-let PD=null;
+let PD=null, pdT=-1e3;
+// 짧게 누르기: 내용 고치기. 끌거나 꾹 눌렀다 뗀 직후에 따라오는 click은 무시한다(시트가 열리자마자 닫히지 않게 pointerup이 아니라 click에서 연다)
+function pdTap(id){if(performance.now()-pdT>400)planForm(id);}
 const pdAng=ev=>{const b=document.querySelector('.pc>svg').getBoundingClientRect();return Math.atan2(ev.clientX-b.left-b.width/2,-(ev.clientY-b.top-b.height/2))/(2*Math.PI);};
 // 손가락: 손잡이·고른 칸은 바로, 다른 칸은 꾹 누르면 들린다(그냥 밀면 화면이 움직인다). 마우스는 바로
 function pdStart(ev,id,kind,ring){
@@ -4676,7 +4677,7 @@ function pdScroll(){   // 위아래 끝에 가까이 끌고 가면 화면이 따
   if(v){const t=PD.sc.scrollTop; PD.sc.scrollTop=t+v; if(PD.sc.scrollTop!==t)pdCalc();} PD.raf=requestAnimationFrame(pdScroll);
 }
 function pdOff(){if(!PD)return null; const p=PD; PD=null; clearTimeout(p.t); cancelAnimationFrame(p.raf); removeEventListener('pointermove',pdMove); removeEventListener('pointerup',pdUp); removeEventListener('pointercancel',pdCancel); p.root.classList.remove('dragging'); return p;}
-function pdUp(ev){if(!PD||ev.pointerId!==PD.pid)return; const p=pdOff(); if(!p.root.isConnected)return; if(!p.on){if(p.kind==='move')planSel(p.id);return;} S.planSel=p.id; planCommit(planDiff(p.L,p.out),p.dow);}
+function pdUp(ev){if(!PD||ev.pointerId!==PD.pid)return; const p=pdOff(); if(!p.root.isConnected)return; if(!p.on)return; pdT=performance.now(); S.planSel=p.id; planCommit(planDiff(p.L,p.out),p.dow);}
 function pdCancel(ev){if(PD&&ev.pointerId===PD.pid){const p=pdOff(); if(p.on)render();}}
 const planT0=L=>Math.max(0,Math.floor((Math.min(L.length?L[0].s:480,480)-60)/60)*60), tlTime=(x)=>phm(x.s)+(x.open?'부터':' ~ '+phm(x.e%1440)+' · '+pdur(x.e-x.s));
 // 끄는 동안에는 요소를 새로 만들지 않고 자리만 바꾼다(손가락이 놓치지 않게)
@@ -4694,10 +4695,10 @@ function planLine(rows,dow){
   const L=planLay(rows), t0=planT0(L); let h='';
   for(let m=t0;m<1440;m+=60)h+=`<button class="tl-h" style="top:${(m-t0)*TLX}px;height:${60*TLX}px" onclick="planGap(${dow},${m})" aria-label="${m/60}시에 새로 적기"><span>${m/60}시</span></button>`;
   rows.forEach(r=>{const x=L.find(y=>y.id===r.id), k=planKind(r), i=esc(r.id);
-    h+=`<div class="tl-b pk-${k}${x.e-x.s<30?' sm':''}${S.planSel===r.id?' sel':''}" data-id="${i}" style="top:${(x.s-t0)*TLX}px;height:${(x.e-x.s)*TLX-3}px"><button class="tl-m" onpointerdown="pdStart(event,'${i}','move')" onclick="if(!event.detail)planSel('${i}')" aria-pressed="${S.planSel===r.id}" aria-label="${esc(r.text)} 고르기"><span class="pb-i">${uiIco(PK[k][1],20)}</span><span class="pb-t"><b>${esc(r.text)}</b><small>${tlTime(x)}</small></span></button><span class="tl-g" onpointerdown="pdStart(event,'${i}','move')">${uiIco('grip',20)}</span>${x.open?'':`<span class="tl-e" onpointerdown="pdStart(event,'${i}','tail')"></span>`}</div>`;});
+    h+=`<div class="tl-b pk-${k}${x.e-x.s<30?' sm':''}${S.planSel===r.id?' sel':''}" data-id="${i}" style="top:${(x.s-t0)*TLX}px;height:${(x.e-x.s)*TLX-3}px"><button class="tl-m" onpointerdown="pdStart(event,'${i}','move')" onclick="pdTap('${i}')" aria-label="${esc(r.text)} 고치기"><span class="pb-i">${uiIco(PK[k][1],20)}</span><span class="pb-t"><b>${esc(r.text)}</b><small>${tlTime(x)}</small></span></button><span class="tl-g" onpointerdown="pdStart(event,'${i}','move')" onclick="pdTap('${i}')">${uiIco('grip',20)}</span>${x.open?'':`<span class="tl-e" onpointerdown="pdStart(event,'${i}','tail')"></span>`}</div>`;});
   return`<div class="tl" style="height:${(1440-t0)*TLX}px" ontouchmove="if(PD&&PD.on)event.preventDefault()" oncontextmenu="return false">${h}</div>`;
 }
-const planTool=r=>`<div class="tl-t" role="group" aria-label="${esc(r.text)} 옮기기">${[["planNudge('at',-10)",'앞으로'],["planNudge('at',10)",'뒤로'],["planNudge('len',-10)",'짧게'],["planNudge('len',10)",'길게']].map(([f,n])=>`<button onclick="${f}">${n}</button>`).join('')}<button onclick="planForm('${esc(r.id)}')" aria-label="자세히 고치기">${uiIco('edit',18)}</button><button onclick="planDel('${esc(r.id)}')" aria-label="지우기">${uiIco('trash',18)}</button></div>`;
+const planTool=r=>`<div class="tl-t" role="group" aria-label="${esc(r.text)} 옮기기">${[["planNudge('at',-10)",'앞으로'],["planNudge('at',10)",'뒤로'],["planNudge('len',-10)",'짧게'],["planNudge('len',10)",'길게']].map(([f,n])=>`<button onclick="${f}">${n}</button>`).join('')}<button onclick="planDel('${esc(r.id)}')" aria-label="지우기">${uiIco('trash',18)}</button><button onclick="setState({planSel:null})" aria-label="고르기 끝">${uiIco('check',18)}</button></div>`;
 /* 원을 보며 넣고 빼기: 예시 하루를 목록으로 늘어놓고 누르면 원에서 바로 생기고 사라진다. 예시와 내 칸은 할 일 글로 짝을 맞춘다 */
 const exRows=()=>PLAN_SAMPLE.map(([s,e,text,days,go],i)=>({id:'ex'+i,s,e,text,days,go:go||'',ex:i})), exMine=(i,dow)=>{const l=((S.plan&&S.plan.rows)||[]).filter(r=>r.text===PLAN_SAMPLE[i][2]);return l.find(r=>(r.days||PLAN_ALL).includes(dow))||l[0];};
 async function planEx(i,dow){
@@ -4731,7 +4732,7 @@ function buildPlanView(){
   const edActs=`<div class="pl-acts"><button class="pl-go" onclick="planForm('')">${uiIco('plus',18)} 직접 적기</button><button class="pl-go" onclick="setState({planWeek:${!S.planWeek}})">${uiIco('cal',18)} ${S.planWeek?'원으로 고치기':'표로 고치기'}</button><button class="pl-go" onclick="planPeriod()">${uiIco('cal',18)} 방학 기간</button><button class="pl-go" onclick="planReset()">${uiIco('refresh',18)} 예시로 바꾸기</button>${pick&&wide?'':fin}</div>`;
   if(pick){
     const dr=S.planPane==='drag'&&rows.length>0, sel=rows.find(r=>r.id===S.planSel), seg2=`<div class="pl-days">${[['list','넣고 빼기'],['drag','끌어서 옮기기']].map(([k,n])=>`<button class="${(k==='drag')===dr?'sel':''}" aria-pressed="${(k==='drag')===dr}" onclick="setState({planPane:'${k}'})"${rows.length?'':' disabled'}>${n}</button>`).join('')}</div>`;
-    const right=dr?`<div class="note">꾹 눌러 위아래로 끌면 자리가 바뀌고, 아래 끝을 끌면 시간이 늘어나요. 원에서도 끌 수 있어요.</div><div class="tl-o"><button class="pl-go${S.planOne?' pri':''}" aria-pressed="${!!S.planOne}" onclick="setState({planOne:${!S.planOne}})">${AS_DOW[dow]}요일만 바꾸기</button>${S.planUndo?`<button class="pl-go" onclick="planUndo()">${uiIco('refresh',18)} 되돌리기</button>`:''}</div>${planLine(rows,dow)}${sel&&!wide?planTool(sel):''}`
+    const right=dr?`<div class="note">짧게 누르면 내용을 고쳐요. 꾹 눌러 끌면 자리가 바뀌고, 아래 끝을 끌면 시간이 늘어나요.</div><div class="tl-o"><button class="pl-go${S.planOne?' pri':''}" aria-pressed="${!!S.planOne}" onclick="setState({planOne:${!S.planOne}})">${AS_DOW[dow]}요일만 바꾸기</button>${S.planUndo?`<button class="pl-go" onclick="planUndo()">${uiIco('refresh',18)} 되돌리기</button>`:''}</div>${planLine(rows,dow)}${sel&&!wide?planTool(sel):''}`
       :`<div class="sec-h"><div class="sec-t">${AS_DOW[dow]}요일에 넣고 빼기</div><span class="sec-pill">${rows.length}가지</span></div><div class="note" style="margin-bottom:8px">누르면 원에 들어가고, 다시 누르면 빠져요. 연필은 시간과 요일 고치기예요.</div><div class="pb-l">${planPick(dow)}</div>`;
     return planPage(`<div class="pl-cols pl-two pl-pick${dr?' dr':''}"><div class="sec pc-c">${days}${planClock(rows,dow,isT,now)}${sel&&(wide||!dr)?planTool(sel):wide?`<div class="pl-acts">${fin}</div>`:''}</div><div class="sec">${seg2}${right}${edActs}</div></div>`);
   }
@@ -6013,7 +6014,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.52', APP_CACHE='family-plan-v61'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.53', APP_CACHE='family-plan-v62'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

@@ -1080,6 +1080,81 @@ mark{background:#FFE08A;color:#222;border-radius:3px;padding:0 1px}
 .w-lane-ic{color:#ECEEF8}   /* 벽걸이는 항상 어두운 바탕이라 테마와 상관없이 밝은 선 */
 .w-lane-ic .ui-i,.as-mb-ic .ui-i{vertical-align:baseline}
 .w-exit,.w-layout{display:flex;align-items:center}
+/* ── 방학 시간표 · 아침 라디오 (색은 --ask-* 토큰을 같이 쓴다) ── */
+.pl-strip{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 18px!important}
+.hh-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;max-width:100%}
+.hh .pl-strip{width:0;min-width:100%;margin:0;padding:0 4px 0 16px!important;border-radius:16px;gap:8px}   /* 가로 태블릿: 시계 오른쪽 빈 자리에 넣어 아래 카드 높이를 지킨다 */
+.hh .pl-now{flex-wrap:nowrap;gap:8px}.hh .pl-now b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hh .pl-sub{display:none}.hh .pl-strip .pl-go{min-height:44px;padding:0 12px;border-radius:12px}
+.pl-now{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;min-height:44px;color:var(--text);flex-wrap:wrap;row-gap:0}
+.pl-k{font-size:12px;font-weight:700;color:var(--ask-pri);flex:none}
+.pl-now b{font-size:16px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.pl-sub{font-size:13px;color:var(--ask-sub)}
+.pl-go{flex:none;min-height:44px;padding:0 16px;border-radius:14px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px;background:var(--ask-key);color:var(--ask-t);white-space:nowrap}
+.pl-go.pri{background:var(--ask-pri);color:var(--ask-pri-t)}
+.pl-ck{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.pl-ck i{width:28px;height:28px;border-radius:10px;border:2px solid var(--ask-dot);display:flex;align-items:center;justify-content:center;color:#fff}
+.pl-ck.on i{background:#0F9D6B;border-color:transparent}
+.pl-days{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(127,135,170,.16);margin-bottom:12px}
+.pl-days button{flex:1;min-height:44px;border-radius:12px;font-size:14px;font-weight:700;color:var(--ask-sub)}
+.pl-days button.sel{background:var(--ask-pri);color:var(--ask-pri-t)}
+.pl-days button.today:not(.sel){color:var(--ask-pri)}
+.pl-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 8px;border-radius:14px}
+.pl-row+.pl-row{border-top:1px solid var(--border)}
+.pl-row.now{background:rgba(127,135,170,.16)}
+.pl-time{flex:none;width:52px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+.pl-time small{display:block;font-size:12px;font-weight:500;color:var(--ask-sub)}
+.pl-txt{flex:1;min-width:0;font-size:15px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.pl-row.on .pl-txt{color:var(--ask-sub);text-decoration:line-through}
+.pl-cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.pl-cols .sec{margin:0}.pl-cols .note{font-size:14px;line-height:1.5;color:var(--ask-sub)}
+.pl-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pl-acts .pl-go{flex:1;justify-content:center}
+.pl-fs{border:0;display:flex;gap:4px;margin:4px 0 0}
+.pl-fs button{flex:1;min-height:44px;border-radius:12px;font-size:14px;font-weight:700;background:var(--ask-key);color:var(--ask-sub)}
+.pl-fs button.sel{background:var(--ask-pri);color:var(--ask-pri-t)}
+.pl-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:767px){.pl-cols{grid-template-columns:1fr}.pl-row .pl-go span{display:none}.pl-row .pl-go{padding:0 12px}.pl-strip{flex-wrap:wrap}.pl-strip .pl-now{flex-basis:100%}.pl-strip .pl-go{flex:1;justify-content:center}}
+.w-plan{display:flex;align-items:center;gap:14px;margin:0 0 8px;padding:0 4px 0 16px;min-height:46px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);--ask-pri:#818CF8;--ask-pri-t:#0A0E1F;--ask-sub:#A9B1D6;--ask-t:#ECEEF8;--ask-key:rgba(255,255,255,.08);--ask-dot:rgba(255,255,255,.28);--text:#ECEEF8}
+.w-plan .pl-now b{font-size:18px}
+.w-row{display:flex;gap:12px;align-items:stretch}.w-row .w-plan{flex:1.4;min-width:0}.w-row .w-shared{flex:1;min-width:0;margin-bottom:8px}
+@media (max-width:999px){.w-row{flex-direction:column;gap:0}}
+@media (min-width:1000px){.w-row .pl-now{flex-wrap:nowrap}.w-row .pl-now b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.w-row .pl-sub{display:none}}
+/* 라디오 화면: 식탁에서 멀리 봐도 읽히게 큰 글자 */
+.rd-ov{position:fixed;inset:0;z-index:940;background:var(--ask-sheet);color:var(--ask-t);display:flex;flex-direction:column;padding:calc(12px + var(--safe-top)) 24px calc(16px + var(--safe-bot));overflow-y:auto}
+.rd-hd{display:flex;align-items:center;gap:12px;flex:none}
+.rd-hd b{flex:1;font-size:18px;font-weight:700}
+.rd-hd .ask-ib{flex:none}
+.rd-in{flex:1;width:100%;max-width:960px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:12px 0}
+.rd-dots{display:flex;gap:8px;justify-content:center}
+.rd-dots i{width:28px;height:6px;border-radius:3px;background:var(--ask-dot)}
+.rd-dots i.on{background:var(--ask-pri)}
+.rd-dots i.ok{background:#22A36B}
+.rd-c{text-align:center;font-size:clamp(44px,9vw,96px);font-weight:300;line-height:1.15;letter-spacing:.06em}
+.rd-e{text-align:center;font-size:clamp(24px,3.4vw,38px);font-weight:700;line-height:1.35;word-break:keep-all}
+.rd-l{text-align:center;font-size:clamp(20px,2.7vw,30px);line-height:1.6;min-height:4.8em;color:var(--ask-t);word-break:keep-all;display:flex;align-items:center;justify-content:center}
+.rd-ctl{display:flex;gap:16px;justify-content:center;align-items:center}
+.rd-ctl button{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ask-key);color:var(--ask-t)}
+.rd-ctl .pp{width:84px;height:84px;background:var(--ask-pri);color:var(--ask-pri-t)}
+.rd-note{text-align:center;font-size:14px;line-height:1.5;color:var(--ask-sub);min-height:21px;word-break:keep-all}
+.rd-q{font-size:clamp(20px,2.6vw,30px);font-weight:600;line-height:1.5;text-align:center;word-break:keep-all}
+.rd-os{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rd-os button{min-height:76px;padding:12px 16px;border-radius:18px;background:var(--ask-key);color:var(--ask-t);font-size:clamp(18px,2.2vw,24px);font-weight:600;text-align:left;display:flex;align-items:center;gap:12px;line-height:1.4;word-break:keep-all;border:2px solid transparent}
+.rd-os button i{font-style:normal;flex:none;width:32px;color:var(--ask-sub);font-variant-numeric:tabular-nums}
+.rd-os button.ok{border-color:#22A36B}
+.rd-os button.no{border-color:var(--ask-err)}
+.rd-list{display:flex;flex-direction:column}
+.rd-it{display:flex;align-items:center;gap:16px;padding:12px 4px;min-height:72px}
+.rd-it+.rd-it{border-top:1px solid var(--ask-line)}
+.rd-it>div{flex:1;min-width:0}
+.rd-it b{display:block;font-size:18px;font-weight:700}
+.rd-it small{display:block;font-size:14px;line-height:1.5;color:var(--ask-sub);word-break:keep-all}
+.rd-it .pl-ck{pointer-events:none;width:28px}
+.rd-big{min-height:64px;border-radius:18px;font-size:20px;font-weight:700;background:var(--ask-pri);color:var(--ask-pri-t);display:flex;align-items:center;justify-content:center;gap:12px}
+.rd-act{display:flex;gap:12px;flex-wrap:wrap}
+.rd-act>*{flex:1;justify-content:center;min-height:52px;text-decoration:none}
+@media (max-width:767px){.rd-ov{padding-left:16px;padding-right:16px}.rd-os{grid-template-columns:1fr}.rd-os button{min-height:60px}}
+@media (max-width:479px){.rd-it{flex-wrap:wrap}.rd-it>div{flex-basis:calc(100% - 52px)}.rd-it .pl-go{flex:1 1 40%;justify-content:center}}
+@media (max-height:760px) and (min-width:768px){.rd-in{gap:10px;padding:4px 0}.rd-c{font-size:72px}.rd-it{min-height:64px;padding:8px 4px}}
 /* ── 우리집 가족별 3칸 (가로 태블릿) ── */
 .hh-who{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(127,135,170,.16);align-self:center}
 .hh-who button{min-height:36px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
@@ -1245,6 +1320,10 @@ const UI_ICO={
   music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   ball:'<circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10zM12 3v4M16 10l4-1M14.5 15l2.5 4M9.5 15 7 19M8 10 4 9"/>',
   laptop:'<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/>',
+  play:'<path d="M8 5v14l11-7z"/>',
+  pause:'<path d="M8 5v14M16 5v14"/>',
+  next:'<path d="M6 5v14l9-7zM18 5v14"/>',
+  prev:'<path d="M18 5v14l-9-7zM6 5v14"/>',
   chevD:'<path d="m6 9 6 6 6-6"/>',
   chevU:'<path d="m6 15 6-6 6 6"/>',
   grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
@@ -1432,7 +1511,7 @@ function prepsCol(){ return rewardBase().collection('preps'); }
 function defaultRoutineItems(){ return DEFAULT_ROUTINE.map((t,i)=>({id:'d'+i,text:t})); }
 
 function rewardRefresh(){
-  if(KIOSK||(S.tab==='stamp'&&S.overlay!=='prep'))render(); // 입력 시트가 열려 있으면 다시 그리지 않음
+  if(KIOSK||(S.overlay!=='prep'&&S.overlay!=='plan'&&(S.tab==='stamp'||(S.tab==='events'&&S.evSub==='plan'))))render(); // 입력 시트가 열려 있으면 다시 그리지 않음
 }
 function onRewardErr(e){
   S.rewardErr=e&&e.code==='permission-denied'?'Firestore 규칙에서 meta·routine·stamps·coupons·preps 컬렉션 접근을 허용해 주세요.':null;
@@ -1448,6 +1527,7 @@ function watchRoutineDay(){
     S.routineDay=Object.assign({done:{},stamped:false},s.exists?s.data():{});
     rewardRefresh();
   },onRewardErr);
+  watchPlanDay(d);
 }
 
 function startRewardSync(code){
@@ -1470,6 +1550,8 @@ function startRewardSync(code){
     S.routineItems=items.length?items:defaultRoutineItems();
     rewardRefresh();
   },onRewardErr));
+  unsubReward.push(base.collection('meta').doc('plan').onSnapshot(s=>{S.plan=s.exists?s.data():null; rewardRefresh();},onRewardErr));
+  unsubReward.push(base.collection('meta').doc('radio').onSnapshot(s=>{S.radio=s.exists?s.data():null; rewardRefresh();},onRewardErr));
   unsubReward.push(base.collection('stamps').orderBy('ts','desc').limit(30).onSnapshot(s=>{
     S.stamps=s.docs.map(d=>d.data()); rewardRefresh();
   },onRewardErr));
@@ -2039,9 +2121,10 @@ function buildStampView(){
   const log=(S.stamps||[]).slice(0,10).map(s=>`<div class="log-row"><span>${esc(s.reason)||'칭찬 도장'}</span><span>${fmt(s.date)}</span></div>`).join('');
   const hv=isHomeWide()?homeView():'kid';   // 딸 기준 = 예전 기능별 한 화면
   return`
-${buildClockHeader()}
+${buildClockHeader(isHomeWide()?_plHtml=buildPlanStrip():'')}
 <div class="screen home-fit">
   ${S.rewardErr?`<div class="welcome-err" style="margin:0 0 14px">${esc(S.rewardErr)}</div>`:''}
+  ${isHomeWide()?'':_plHtml=buildPlanStrip()}
   ${hv==='all'?buildHomeFamily({rp,rtRows,cnt,total,open,preps}):(hv==='dad'||hv==='mom')?buildHomeMember(hv):`<div class="home-cols">
   ${buildBriefCard()}
   ${buildAssessCard()}
@@ -2087,7 +2170,7 @@ function buildWallView(){
   const asRow=a=>{const b=dBadge(a.d,a.done,getColor(a.subject));return`<div class="w-dd"><span class="w-dd-b" style="background:${a.d<0?'#7B83A8':b.c}">${a.d<0?'지남':b.t}</span><span>${esc(a.subject)}${a.left?' · '+esc(a.left):''}${a.done?(' '+uiIco('check',16)):''}</span></div>`;};
   return`<div class="wall${night?' night':''}" style="padding:${24+shift}px ${28+shift}px">
   <div class="w-top"><div class="w-left"><div class="w-clock">${hh}:${mm}</div><div class="w-date">${now.getMonth()+1}월 ${now.getDate()}일 ${DOW[now.getDay()]}요일</div>${leave?`<div class="w-leave">${leave}</div>`:''}</div>${buildWallWeather()}</div>
-  ${asCfg().wallLayout==='cards'?`  <div class="w-grid">
+  ${asCfg().wallLayout==='cards'?buildPlanStrip(true)+`  <div class="w-grid">
     <div class="w-card w-c-rt"><div class="w-h">아침 루틴 <span>${rp.n} / ${rp.total}</span></div>${rtRows}${rp.all?'<div class="w-done">오늘 루틴 완료! 도장이 +1 됐어요</div>':''}</div>
     <div class="w-card w-c-as"><div class="w-h">수행평가 <span>${g.today.length?'오늘 마감 '+g.today.length+'개':''}</span></div>${asRows.length?asRows.map(asRow).join(''):'<div class="w-empty">마감이 다가오는 수행평가가 없어요</div>'}</div>
     <div class="w-card w-c-ev"><div class="w-h">다가오는 일정</div>${dd.length?dd.map(x=>ddRow(x.d,x.color,x.title)).join(''):'<div class="w-empty">예정된 일정이 없어요</div>'}</div>
@@ -2608,6 +2691,7 @@ function asReplay(){if(A.segs&&A.segsFor===A.answer)asSpeakSegs(A.segs);else asS
 
 async function asRun(){
   const el=document.getElementById('as-text'); if(el&&!A.listening)A.text=el.value;
+  const rc=radioCmd(A.text); if(rc){radioOpen({...rc,start:true});return;}
   const p=asParse(A.text); A.err='';A.notice='';
   if(p.kind==='empty'){A.err='먼저 말하거나 글자를 입력해 주세요.';asRender();return;}
   if(p.kind==='brief'){asBrief();return;}
@@ -2927,7 +3011,7 @@ ${evs.length?`<div class="w-h" style="margin-top:12px">일정</div>${evs.slice(0
 <div class="w-h" style="margin-top:12px">칭찬 도장 <span>${COUPON_TITLE} ${openCp}장</span></div><div class="w-stamps">${slots}</div>
 </div></div></div>`;
   };
-  return`${shared.length?`<div class="w-shared"><b>${uiIco('users',18)} 온 가족</b>${shared.map(x=>`<span><i style="background:${ddColor(x.d,x.color)}">${x.d===0&&x.time?esc(x.time):ddLabel(x.d)}</i>${esc(x.title)}</span>`).join('')}</div>`:''}<div class="w-lanes">${ms.map(lane).join('')}</div>`;
+  return`<div class="w-row">${buildPlanStrip(true)}${shared.length?`<div class="w-shared"><b>${uiIco('users',18)} 온 가족</b>${shared.map(x=>`<span><i style="background:${ddColor(x.d,x.color)}">${x.d===0&&x.time?esc(x.time):ddLabel(x.d)}</i>${esc(x.title)}</span>`).join('')}</div>`:''}</div><div class="w-lanes">${ms.map(lane).join('')}</div>`;
 }
 
 /* ── 일정 폼: 담당 가족 고르기 ── */
@@ -2975,6 +3059,7 @@ const AS_TOOLS=[
   {name:'add_event',description:'가족 일정을 새로 등록한다. 담당 가족을 지정할 수 있다. 사용자 확인을 기다린다.',parameters:{type:'OBJECT',properties:{title:{type:'STRING',description:'일정 제목'},date:{type:'STRING',description:'날짜 YYYY-MM-DD'},time:{type:'STRING',description:'시작 시각 HH:MM 24시간 (선택, 없으면 종일)'},member:{type:'STRING',description:'담당 가족: 아빠·엄마·딸 또는 온 가족 (선택)'}},required:['title','date']}},
   {name:'get_weather',description:'기상청 기준 오늘·내일 날씨, 우산·옷차림 안내를 가져온다.'},
   {name:'get_routine_status',description:'오늘 아침 루틴의 항목별 완료 여부와 도장 현황을 가져온다.'},
+  {name:'play_radio',description:'사자성어·신화를 들려주고 문제를 내는 아침 라디오 화면을 연다. "사자성어 들려줘", "신화 읽어 줘", "사자성어 문제 내 줘"에 쓴다. 뜻을 묻는 질문에는 쓰지 않는다.',parameters:{type:'OBJECT',properties:{kind:{type:'STRING',description:'sj=사자성어, my=신화, hist=역사 교과서, all=사자성어와 신화'},quiz_only:{type:'BOOLEAN',description:'듣지 않고 문제만 풀 때 true'}},required:['kind']}},
   {name:'resolve_date',description:'"다음 주 금요일", "모레", "12월 3일" 같은 말을 YYYY-MM-DD 로 바꾼다. 상대적인 날짜는 직접 계산하지 말고 이 도구를 쓴다.',parameters:{type:'OBJECT',properties:{text:{type:'STRING',description:'날짜 표현'}},required:['text']}},
   {name:'confirm_pending_action',description:'확인을 기다리는 등록·변경을 실제로 실행한다. 사용자가 방금 "네/응/맞아"처럼 동의한 경우에만 부른다.'},
   {name:'cancel_pending_action',description:'확인을 기다리는 등록·변경을 취소한다. 사용자가 거절하거나 내용을 바꾸려 할 때 부른다.'}
@@ -2982,7 +3067,7 @@ const AS_TOOLS=[
 /* 도구 노출 분리: 조회 전용 모드(lumiMode='readonly')에서는 쓰기·확인 도구를 모델에 보여 주지 않는다.
    REST 대화는 확인 대기(A.pending)가 있을 때만 confirm 그룹을 보여 주고, Live는 연결 때 도구가 고정되므로 항상 포함한다. */
 const AS_GROUPS={
-  read:['get_today_info','list_assessments','list_preps','list_events','get_member_schedule','get_weather','get_routine_status','resolve_date'],
+  read:['get_today_info','list_assessments','list_preps','list_events','get_member_schedule','get_weather','get_routine_status','play_radio','resolve_date'],
   write:['add_assessment','reschedule_assessment','mark_assessment_done','add_prep','add_event'],
   confirm:['confirm_pending_action','cancel_pending_action']
 };
@@ -3057,13 +3142,17 @@ async function asTool(name,a){
   if(!asToolNames(true).has(name))return{error:'지금은 쓸 수 없는 기능이에요.'};  // 목록에 없는 이름을 모델이 불러도 모드 기준으로 막는다
   const fa=x=>({subject:x.subject,date:x.date,daysLeft:x.d,done:x.done,remaining:x.left||undefined});
   switch(name){
+    case 'play_radio':{
+      const kind=['all','sj','my','hist'].includes(a.kind)?a.kind:'all'; A.radioGo={kind,quiz:!!a.quiz_only,start:true};
+      return{status:'opened',next:'라디오 화면이 열립니다. 내용을 직접 읽지 마세요.'};
+    }
     case 'get_today_info':{
       if(!S.wx)await Promise.race([fetchWeather(false),new Promise(r=>setTimeout(r,4000))]);
       const g=asAssessGroups(), rp=routineProgress(), pr=(S.preps||[]).filter(p=>!p.done);
       return{today:td,dayOfWeek:AS_DOW[now.getDay()]+'요일',time:asPad(now.getHours())+':'+asPad(now.getMinutes()),weather:asWxData(),
         assessmentsDueToday:g.today.map(fa),assessmentsSoon:g.soon.map(fa),assessmentsOverdue:g.late.map(fa),
         prepsToday:pr.filter(p=>p.date===td).map(p=>p.text),prepsTomorrow:pr.filter(p=>p.date===tm).map(p=>p.text),
-        eventsToday:asEventsOn(td).map(e=>e.title),routine:{done:rp.n,total:rp.total},stamps:{count:(S.reward&&S.reward.stampCount)||0,perCoupon:STAMPS_PER_COUPON}};
+        eventsToday:asEventsOn(td).map(e=>e.title),routine:{done:rp.n,total:rp.total},...(planOn(td)?{timetable:planRows(now.getDay()).map(r=>({start:r.s,end:r.e||undefined,todo:r.text,done:planDone(r)}))}:{}),stamps:{count:(S.reward&&S.reward.stampCount)||0,perCoupon:STAMPS_PER_COUPON}};
     }
     case 'list_assessments':{
       if(a.date&&!asValidDate(a.date))return{error:'날짜 형식이 올바르지 않아요. resolve_date 를 먼저 쓰세요.'};
@@ -3226,6 +3315,7 @@ function asMsg(r,t){A.msgs.push({r,t});if(A.msgs.length>60)A.msgs.shift();}
 async function asChatSend(text,voice){
   text=(text||'').trim(); if(!text||A.busy)return;
   asMsg('u',text); A.err='';
+  const rc=A.pending?null:radioCmd(text); if(rc){radioOpen({...rc,start:true});return;}   // Gemini 를 거치지 않고 바로 연다
   if(AS_END.test(text)&&!A.pending&&text.length<=14){
     const bye='네, 다음에 또 불러 주세요.'; asMsg('a',bye); A.conv=false; A.stat=voice?'speaking':''; asRenderSoft();
     if(voice)await asSpeak(bye); A.stat=''; asRenderSoft(); return;
@@ -3233,6 +3323,7 @@ async function asChatSend(text,voice){
   A.busy=true; A.stat='thinking'; asRenderSoft();
   let reply='';
   try{reply=await asAgentTurn(text);}catch(e){A.err=e.message||String(e);A.busy=false;A.stat='';A.conv=false;asRenderSoft();return;}
+  if(A.radioGo){const g=A.radioGo;A.radioGo=null;A.busy=false;A.stat='';if(A.open)radioOpen(g);return;}
   A.busy=false; asMsg('a',reply); A.answer=reply;
   if(voice||A.conv){A.stat='speaking';asRenderSoft();const mv=asCfg().multiVoice!==false&&A.replyVoice?mbById(A.replyVoice):null;await asSpeak(reply,mv?mv.voice:undefined,mv?mv.pitch:undefined);}
   A.stat=''; asRenderSoft();
@@ -3299,7 +3390,7 @@ function asChatBody(){
 ${A.err?`<div class="as-err">${esc(A.err)}</div>`:''}
 <div class="lm-stat" id="lm-stat">${esc(asStatText())}</div>
 <div class="lm-bar"><button class="lm-mic${A.listening?' on':A.speaking?' sp':''}" onclick="asMicTap()" aria-label="${esc(nm)}와 대화">${A.conv?(A.speaking?uiIco('speaker',16):uiIco('stop',16)):uiIco('mic',16)}</button><input id="lm-in" placeholder="${esc(nm)}에게 글자로 물어보기" onkeydown="if(event.key==='Enter'){asChatType()}" autocomplete="off"><button class="lm-send" onclick="asChatType()" aria-label="보내기">↑</button></div>
-<div class="as-chips"><button onclick="asQuick('오늘 브리핑 해 줘')">${uiIco('sun',16)} 브리핑</button><button onclick="asQuick('오늘 수행평가 뭐 있어?')">${uiIco('note',16)} 오늘 수행평가</button><button onclick="asQuick('내일 준비물 알려 줘')">${uiIco('bag',16)} 내일 준비물</button><button onclick="asLiveStart()">${uiIco('mic',16)} 실시간 대화 <small>(베타)</small></button><button onclick="asOpenExam(false)">${uiIco('book',16)} 문제은행</button><button onclick="asChatReset()">${uiIco('trash',16)} 새 대화</button></div>`;
+<div class="as-chips"><button onclick="asQuick('오늘 브리핑 해 줘')">${uiIco('sun',16)} 브리핑</button><button onclick="asQuick('오늘 수행평가 뭐 있어?')">${uiIco('note',16)} 오늘 수행평가</button><button onclick="asQuick('내일 준비물 알려 줘')">${uiIco('bag',16)} 내일 준비물</button><button onclick="asQuick('사자성어 들려줘')">${uiIco('speaker',16)} 사자성어 듣기</button><button onclick="asLiveStart()">${uiIco('mic',16)} 실시간 대화 <small>(베타)</small></button><button onclick="asOpenExam(false)">${uiIco('book',16)} 문제은행</button><button onclick="asChatReset()">${uiIco('trash',16)} 새 대화</button></div>`;
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -3409,6 +3500,7 @@ async function lvOnMsg(ev){
       let r; try{r=await asTool(c.name,c.args||{});}catch(e){r={error:String(e.message||e)};}
       rs.push({id:c.id,name:c.name,response:{result:r}});
     }
+    if(A.radioGo){const g=A.radioGo;A.radioGo=null;radioOpen(g);return;}   // 라디오가 열리면 실시간 대화는 끝낸다(asClose)
     lvSend({toolResponse:{functionResponses:rs}}); asLiveRender();
   }
   if(m.toolCallCancellation){/* 취소된 호출: 별도 처리 없음 */}
@@ -3507,7 +3599,7 @@ function asWakeStop(){asWakeDot(false);_wk.on=false; clearTimeout(_wk.timer); tr
 function asWakeLoop(){
   if(!_wk.on)return; clearTimeout(_wk.timer);
   // 대화 중이거나 화면이 가려져 있으면 쉰다
-  if(A.open||A.listening||A.speaking||document.visibilityState!=='visible'||_wk.rec){_wk.timer=setTimeout(asWakeLoop,1500);return;}
+  if(R.open||A.open||A.listening||A.speaking||document.visibilityState!=='visible'||_wk.rec){_wk.timer=setTimeout(asWakeLoop,1500);return;}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition; const r=new SR(); _wk.rec=r;
   r.lang='ko-KR'; r.continuous=true; r.interimResults=true; r.maxAlternatives=1; _wk.hit=''; _wk.txt='';
   r.onresult=e=>{
@@ -3642,20 +3734,21 @@ ${used.length?`<div class="note" style="margin:12px 0 8px;font-weight:700">사�
 <div class="form-btns"><button class="cancel-btn" onclick="closeOverlay()">닫기</button></div>`;
 }
 // 우리집 위쪽 시계 (C안의 큰 시계). 1분마다 글자만 갈아 끼운다
-function buildClockHeader(){
+function buildClockHeader(strip){
   const now=new Date(); const DOW=['일','월','화','수','목','금','토'];
   const hh=String(now.getHours()).padStart(2,'0'), mm=String(now.getMinutes()).padStart(2,'0');
   return`<header class="hh">
   <div class="hh-left"><div class="hh-clock"><span class="hh-time" id="fp-time">${hh}:${mm}</span><span class="hh-date" id="fp-date"><span>${now.getMonth()+1}월 ${now.getDate()}일</span> <span class="hh-dow">${DOW[now.getDay()]}요일</span></span></div><div class="hh-leave" id="fp-leave">${asLeaveText(now)}</div></div>
-  <div class="hh-right">
+  <div class="hh-side">${strip||''}<div class="hh-right">
     ${homeWho()}
     <button class="hh-ic" onclick="cycleTheme()" aria-label="화면 모드: ${THEME_NAME[S.theme]||'자동'} (눌러서 바꾸기)" title="화면 모드: ${THEME_NAME[S.theme]||'자동'}">${uiIco(THEME_ICO[S.theme]||'contrast',22)}</button>
     <button class="hh-ic" onclick="asOpen('listen')" aria-label="말하기"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     ${syncBadge()}
-  </div>
+  </div></div>
 </header>`;
 }
 function fpClockTick(){
+  const ps=document.getElementById('pl-strip'); if(ps){const h=buildPlanStrip(); if(h!==_plHtml)ps.outerHTML=_plHtml=h;}   // 시각이 되면 '지금 할 일'이 바뀐다
   const t=document.getElementById('fp-time'); if(!t)return;
   const now=new Date(), DOW=['일','월','화','수','목','금','토'];
   const v=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'); if(t.textContent!==v)t.textContent=v;
@@ -3704,7 +3797,7 @@ document.addEventListener('visibilitychange',()=>{if(KIOSK&&document.visibilityS
 
 /* ── 8. 부팅: 날씨 갱신, 벽걸이 자동 브리핑 ── */
 function asAutoBrief(){
-  if(!KIOSK||!S.familyCode)return; const cfg=asCfg(); if(!cfg.autoBrief)return;
+  if(!KIOSK||!S.familyCode||R.open)return; const cfg=asCfg(); if(!cfg.autoBrief)return;
   const now=new Date(); if(cfg.weekdaysOnly&&(now.getDay()===0||now.getDay()===6))return;
   const p=(cfg.briefTime||'07:00').split(':').map(Number); const diff=now.getHours()*60+now.getMinutes()-(p[0]*60+p[1]);
   if(diff<0||diff>40)return;
@@ -3721,6 +3814,331 @@ function asBoot(){
   setInterval(()=>{asAutoBrief();asWake();},30000);
   asWakeToggleSaved();
   setTimeout(asPushBoot,3000);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   방학 시간표 · 아침 라디오
+   - 시간표 meta/plan {from,to,rows:[{id,s,e,text,days:[0~6],go}]}, 하루 기록 routine/plan-{날짜} {done,sj,my,hist,exam}, 다음에 들을 자리 meta/radio {sj,my}.
+     새 컬렉션을 만들지 않으려고 하루 기록을 routine 아래에 둔다(규칙 변경 없음).
+   - 시간표를 다 해도 도장은 찍지 않는다(보상 규칙은 부모가 정한다).
+   - 라디오: radio/sj.json·my.json(dev/make-radio.js 가 만듦)의 글과 radio/a/*.mp3. mp3 를 못 받으면 기기 음성으로 읽는다.
+     사자성어 5개 듣기 → 문제. 틀린 문제는 다시 나오고, 다 맞혀야 완료. 완료하지 못한 날의 5개는 다음 날 다시 나온다.
+   - 문제은행(아티팩트)과는 링크로만 오간다. 갈 때 examUrl()#hist, 돌아올 때 ?done=hist. 교과서 본문은 여기 넣지 않는다(공개 저장소).
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const PLAN_GO={radio:['아침 라디오','speaker'],sj:['사자성어','speaker'],my:['신화','speaker'],hist:['역사 읽기','book'],exam:['문제은행','book']};
+const PLAN_WD=[1,2,3,4,5], PLAN_ALL=[0,1,2,3,4,5,6], RD_N=5;
+const PLAN_SAMPLE=[['08:00','08:20','일어나서 이불 정리·세수',PLAN_ALL],['08:20','08:50','아침 먹으며 사자성어 듣기',PLAN_ALL,'radio'],['09:00','09:30','역사 교과서 듣기',PLAN_WD,'hist'],['09:30','10:30','문제은행 풀기',PLAN_WD,'exam'],['10:40','11:40','방학 숙제',PLAN_WD],['12:00','13:00','점심',PLAN_ALL],['13:00','15:00','자유 시간',PLAN_ALL],['15:00','16:00','책 읽기',PLAN_WD],['16:00','17:30','운동·바깥 활동',PLAN_ALL],['18:30','19:30','저녁·가족 시간',PLAN_ALL],['21:30','22:00','내일 준비',PLAN_ALL],['22:30','','잠자기',PLAN_ALL]];
+let unsubPlanDay=null, _plHtml='';
+function planRef(){ return rewardBase().collection('meta').doc('plan'); }
+function radioRef(){ return rewardBase().collection('meta').doc('radio'); }
+function planDayRef(d){ return routineDayRef('plan-'+d); }
+function watchPlanDay(d){
+  if(unsubPlanDay)unsubPlanDay();
+  S.planDay={done:{}};
+  unsubPlanDay=planDayRef(d).onSnapshot(s=>{
+    S.planDay=Object.assign({done:{}},s.exists?s.data():{});
+    rewardRefresh(); if(R.open&&R.phase==='home')rdRender(); rdLink();
+  },onRewardErr);
+}
+const planOn=d=>!!(S.plan&&(S.plan.rows||[]).length&&S.plan.from<=d&&d<=S.plan.to);
+const planSort=l=>l.slice().sort((a,b)=>a.s.localeCompare(b.s));
+const planRows=dow=>planSort(((S.plan&&S.plan.rows)||[]).filter(r=>(r.days||PLAN_ALL).includes(dow)));
+// 연결된 활동을 끝내면 저절로 체크된다. 손으로 바꾼 값이 있으면 그 값이 먼저다
+const planAuto=r=>{const d=S.planDay||{};return !!(r.go==='radio'?d.sj:r.go&&d[r.go]);};
+const planDone=r=>{const v=((S.planDay||{}).done||{})[r.id];return v==null?planAuto(r):!!v;};
+function planNow(now){
+  if(!planOn(todayStr()))return null;
+  const t=asPad(now.getHours())+':'+asPad(now.getMinutes()), rows=planRows(now.getDay());
+  if(!rows.length)return null;
+  const cur=rows.filter(r=>r.s<=t&&(r.e?t<r.e:true)).pop(), next=rows.find(r=>r.s>t);
+  return{cur:cur&&(cur.e||!next)?cur:null,next,rows,n:rows.filter(planDone).length};
+}
+async function planToggle(id){
+  const r=((S.plan&&S.plan.rows)||[]).find(x=>x.id===id); if(!r)return;
+  const v=planDone(r)?(planAuto(r)?false:null):true, date=todayStr(), ref=planDayRef(date);
+  try{await db.runTransaction(async tx=>{const s=await tx.get(ref), day=Object.assign({},s.exists?s.data():{}); tx.set(ref,{...day,date,done:{...day.done,[id]:v}});});}
+  catch(e){notify('저장하지 못했어요. 인터넷 연결을 확인해 주세요.',{kind:'error'});}
+}
+const examLink=h=>{const u=examUrl();return h&&/claude\.ai/.test(u)&&!u.includes('#')?u+'#'+h:u;};
+function planGo(go){
+  if(go==='hist'||go==='exam')window.open(examLink(go==='hist'?'hist':''),'_blank','noopener');
+  else radioOpen({kind:go==='radio'?'all':go,start:true});
+}
+const planGoBtn=(go,pri)=>`<button class="pl-go${pri?' pri':''}" onclick="planGo('${go}')" aria-label="${PLAN_GO[go][0]} 열기">${uiIco(PLAN_GO[go][1],18)}<span>${PLAN_GO[go][0]}</span></button>`;
+const planCk=r=>{const on=planDone(r);return`<button class="pl-ck${on?' on':''}" onclick="planToggle('${esc(r.id)}')" aria-pressed="${on}" aria-label="${esc(r.text)} 완료">${`<i>${on?uiIco('check',16):''}</i>`}</button>`;};
+// 우리집·벽걸이 위쪽 한 줄: 지금 할 일 + 바로 시작
+function buildPlanStrip(wall){
+  const p=planNow(new Date()), d=S.planDay||{};
+  let txt,ck='',go='radio';
+  if(p&&(p.cur||p.next)){
+    const r=p.cur||p.next; if(p.cur){ck=planCk(r); if(PLAN_GO[r.go]&&!planDone(r))go=r.go;}
+    txt=`<span class="pl-k">${p.cur?'지금':'다음'}</span><b>${esc(r.s)} ${esc(r.text)}</b><span class="pl-sub">${p.cur&&p.next?'다음 '+esc(p.next.s)+' '+esc(p.next.text)+' · ':''}${p.n}/${p.rows.length} 완료</span>`;
+  }else txt=`<span class="pl-k">아침 라디오</span><b>${d.sj?'오늘 사자성어를 다 들었어요':'오늘의 사자성어 '+RD_N+'개'}</b>${p?`<span class="pl-sub">시간표 ${p.n}/${p.rows.length} 완료</span>`:''}`;
+  const now=wall?`<div class="pl-now">${txt}</div>`:`<button class="pl-now" onclick="openPlan()" aria-label="방학 시간표 열기">${txt}</button>`;
+  return`<div class="${wall?'w-plan':'sec pl-strip'}"${wall?'':' id="pl-strip"'}>${now}${planGoBtn(go,go!=='radio'||!d.sj)}${ck}</div>`;
+}
+function openPlan(){setState({tab:'events',evSub:'plan',overlay:null,activeId:null,form:null,planDow:null});}
+function buildPlanView(){
+  const now=new Date(), p=S.plan, has=!!(p&&(p.rows||[]).length), dow=S.planDow==null?now.getDay():S.planDow, isT=dow===now.getDay(), act=isT&&planOn(todayStr()), ed=!!S.planEdit;
+  const rows=has?planRows(dow):[], N=act?planNow(now):null, n=act?rows.filter(planDone).length:0;
+  const row=r=>`<div class="pl-row${act&&planDone(r)?' on':''}${N&&N.cur&&N.cur.id===r.id?' now':''}"><span class="pl-time">${esc(r.s)}${r.e?`<small>${esc(r.e)}</small>`:''}</span><div class="pl-txt">${esc(r.text)}</div>${ed?`<button class="ask-ib" onclick="planForm('${esc(r.id)}')" aria-label="${esc(r.text)} 고치기">${uiIco('edit',18)}</button><button class="ask-ib del" onclick="planDel('${esc(r.id)}')" aria-label="${esc(r.text)} 지우기">${uiIco('trash',18)}</button>`:(PLAN_GO[r.go]?planGoBtn(r.go):'')+(act?planCk(r):'')}</div>`;
+  const list=!has?`<div class="no-data">아직 시간표가 없어요.<br>예시 시간표로 시작한 뒤 우리 집에 맞게 고칠 수 있어요.</div><button class="save-btn" style="width:100%" onclick="planCreate()">방학 시간표 만들기</button>`
+    :`<div class="sec-h"><div class="sec-t">${isT?'오늘':AS_DOW[dow]+'요일'} 시간표</div>${act?`<span class="sec-pill${n===rows.length&&n?' ok':''}">${n}/${rows.length} 완료</span>`:''}</div>
+${isT&&!act?`<div class="note" style="margin-bottom:8px">오늘은 시간표 기간이 아니에요. 기간은 '시간표 고치기'에서 바꿀 수 있어요.</div>`:''}
+<div class="pl-days">${[1,2,3,4,5,6,0].map(i=>`<button class="${i===dow?'sel':''}${i===now.getDay()?' today':''}" onclick="setState({planDow:${i}})" aria-label="${AS_DOW[i]}요일" aria-pressed="${i===dow}">${AS_DOW[i]}</button>`).join('')}</div>
+${rows.length?rows.map(row).join(''):'<div class="no-data">이 요일에는 정한 일이 없어요</div>'}
+<div class="pl-acts">${ed?`<button class="pl-go" onclick="planForm('')">${uiIco('plus',18)} 칸 추가</button><button class="pl-go" onclick="planPeriod()">${uiIco('cal',18)} 기간</button><button class="pl-go pri" onclick="setState({planEdit:false})">고치기 끝내기</button>`:`<button class="pl-go" onclick="planEdit()">${uiIco('edit',18)} 시간표 고치기</button>`}</div>`;
+  const d=S.planDay||{}, cnt=(S.radio&&S.radio.sj)||0;
+  return`<header><div class="hd-row"><div><div class="hd-sub">${uiIco('cal',15)} ${has?fmt(p.from)+' ~ '+fmt(p.to):'하루 계획'}</div><div class="hd-title">방학 시간표</div></div><div class="hd-right">${syncBadge()}</div></div></header>
+<div class="screen"><div class="pl-cols"><div class="sec">${list}</div>
+<div class="sec"><div class="sec-h"><div class="sec-t">아침 라디오</div>${d.sj?'<span class="sec-pill ok">오늘 완료</span>':''}</div>
+<div class="note">아침 먹으면서 사자성어 ${RD_N}개를 듣고 문제를 풀어요. ${esc(asName())}에게 “사자성어 들려줘”라고 말해도 시작돼요.</div>
+${d.sj?`<div class="note">오늘 ${d.sj.total}문제 중 ${d.sj.first}개를 한 번에 맞혔어요.</div>`:''}<div class="note">지금까지 사자성어 ${cnt}개를 끝냈어요.</div>
+<div class="pl-acts"><button class="pl-go${d.sj?'':' pri'}" onclick="radioOpen({})">${uiIco('speaker',18)} 라디오 열기</button></div></div></div></div>`;
+}
+/* 편집: 부모 PIN 뒤에만 */
+async function planEdit(){if(await parentAuth())setState({planEdit:true});}
+async function planWrite(fn){
+  try{await db.runTransaction(async tx=>{const s=await tx.get(planRef()), p=Object.assign({from:'',to:'',rows:[]},s.exists?s.data():{}); tx.set(planRef(),fn({...p,rows:(p.rows||[]).slice()}));}); return true;}
+  catch(e){notify('시간표를 저장하지 못했어요. 인터넷 연결을 확인해 주세요.\n'+(e.code||e.message),{kind:'error'});return false;}
+}
+async function planCreate(){
+  if(!await parentAuth())return;
+  const now=new Date(), y=now.getFullYear()+(now.getMonth()>=8?1:0), summer=now.getMonth()>=4&&now.getMonth()<8;   // 겨울방학은 2월 말, 여름방학은 8월 중순까지를 기본으로
+  const to=summer?y+'-08-15':asYmd(new Date(y,2,0)), from=todayStr();
+  S.planNew=PLAN_SAMPLE.map(([s,e,text,days,go])=>({id:newId(),s,e,text,days,go:go||''}));
+  S.pf={kind:'period',from,to:to<from?asYmd(asAddDays(now,30)):to}; setState({overlay:'plan'});
+}
+async function planPeriod(){if(!await parentAuth())return; S.planNew=null; S.pf={kind:'period',from:S.plan.from,to:S.plan.to}; setState({overlay:'plan'});}
+async function planForm(id){
+  if(!await parentAuth())return;
+  const r=S.plan.rows.find(x=>x.id===id), dow=S.planDow==null?new Date().getDay():S.planDow;
+  S.pf=r?{kind:'row',...r,days:(r.days||PLAN_ALL).slice()}:{kind:'row',id:'',s:'',e:'',text:'',go:'',days:PLAN_WD.includes(dow)?PLAN_WD.slice():[0,6]}; setState({overlay:'plan'});
+}
+async function planDel(id){
+  if(!await parentAuth())return; const r=S.plan.rows.find(x=>x.id===id); if(!r)return;
+  if(!await askConfirm({title:'이 칸을 지울까요?',desc:r.s+' '+r.text+'\n표시된 모든 요일에서 지워져요.',ok:'지우기',danger:true}))return;
+  if(await planWrite(p=>({...p,rows:p.rows.filter(x=>x.id!==id)})))render();
+}
+function planFlip(v,el){const d=S.pf.days, i=d.indexOf(v); if(i<0)d.push(v);else d.splice(i,1); el.classList.toggle('sel',i<0); el.setAttribute('aria-pressed',i<0);}
+function buildPlanSheet(){
+  const f=S.pf||{}, inp=(id,k,type,x)=>`<input class="f-input" id="${id}" type="${type}" value="${esc(f[k])}" oninput="S.pf.${k}=this.value" ${x||''}>`;
+  const btn=`<div class="form-btns"><button class="cancel-btn" onclick="closeOverlay()">취소</button><button class="save-btn" style="background:var(--ask-pri);color:var(--ask-pri-t)" onclick="planSave()">저장</button></div>`;
+  if(f.kind==='period')return`<div class="drag-handle"></div><div class="form-title" style="font-size:16px">시간표 기간</div><div class="note">이 기간에만 우리집 화면에 지금 할 일이 보여요.${S.planNew?' 저장하면 예시 시간표가 만들어져요.':''}</div><div class="pl-2"><div><label class="f-label" for="pf-from">시작</label>${inp('pf-from','from','date')}</div><div><label class="f-label" for="pf-to">끝</label>${inp('pf-to','to','date')}</div></div>${btn}`;
+  return`<div class="drag-handle"></div><div class="form-title" style="font-size:16px">${f.id?'칸 고치기':'칸 추가'}</div>
+<label class="f-label" for="pf-text">할 일</label>${inp('pf-text','text','text','maxlength="40" placeholder="예: 책 읽기"')}
+<div class="pl-2"><div><label class="f-label" for="pf-s">시작</label>${inp('pf-s','s','time')}</div><div><label class="f-label" for="pf-e">끝 (선택)</label>${inp('pf-e','e','time')}</div></div>
+<div class="f-label">요일</div><div class="pl-fs" id="pf-days">${[1,2,3,4,5,6,0].map(i=>`<button class="${f.days.includes(i)?'sel':''}" onclick="planFlip(${i},this)" aria-pressed="${f.days.includes(i)}">${AS_DOW[i]}</button>`).join('')}</div>
+<label class="f-label" for="pf-go">바로 열기</label><select class="f-input f-select" id="pf-go" onchange="S.pf.go=this.value"><option value="">없음</option>${Object.keys(PLAN_GO).map(k=>`<option value="${k}"${f.go===k?' selected':''}>${PLAN_GO[k][0]}</option>`).join('')}</select>
+<div class="note">바로 열기를 정하면 그 활동을 끝냈을 때 저절로 체크돼요. 문제은행 풀기는 직접 체크해요.</div>${btn}`;
+}
+async function planSave(){
+  const f=S.pf, text=(f.text||'').trim();
+  if(f.kind==='period'){
+    if(!formCheck([{id:'pf-from',bad:!f.from,msg:'시작 날짜를 골라 주세요.'},{id:'pf-to',bad:!f.to||f.to<f.from,msg:'끝 날짜는 시작 날짜와 같거나 뒤여야 해요.'}]))return;
+    const add=S.planNew; if(!await planWrite(p=>({...p,from:f.from,to:f.to,rows:p.rows.length?p.rows:add||[]})))return;
+    S.planNew=null; closeOverlay(); return;
+  }
+  if(!formCheck([{id:'pf-text',bad:!text,msg:'할 일을 적어 주세요.'},{id:'pf-s',bad:!f.s,msg:'시작 시각을 골라 주세요.'},{id:'pf-e',bad:!!f.e&&f.e<=f.s,msg:'끝 시각은 시작보다 뒤여야 해요.'},{id:'pf-days',bad:!f.days.length,msg:'요일을 하나 이상 골라 주세요.'}]))return;
+  const r={id:f.id||newId(),s:f.s,e:f.e||'',text:text.slice(0,40),days:f.days.slice().sort(),go:PLAN_GO[f.go]?f.go:''};
+  if(await planWrite(p=>({...p,rows:planSort(p.rows.filter(x=>x.id!==r.id).concat(r))})))closeOverlay();
+}
+
+/* ── 아침 라디오 ── */
+const R={open:false,phase:'home',tok:0,data:null,items:[],i:0,li:0,playing:false,note:'',q:null,pick:null,mic:false,heard:''};
+const rdWait=ms=>new Promise(r=>setTimeout(r,window.__RD_WAIT!==undefined?window.__RD_WAIT:ms));
+let _rdAu=null,_rdWl=null,_rdLinkDone=false;
+async function rdLoad(){
+  if(R.data)return R.data;
+  const g=async n=>{const r=await fetch('radio/'+n+'.json'); if(!r.ok)throw new Error('radio '+r.status); return (await r.json()).d;};
+  const [sj,my]=await Promise.all([g('sj'),g('my')]); return R.data={sj,my};
+}
+// 오늘 이미 끝냈으면 같은 것을 다시, 아니면 다음 자리부터
+function rdSet(kind,more){
+  const d=R.data[kind], day=(S.planDay||{})[kind], n=kind==='sj'?RD_N:1, from=((day&&day.from!=null&&!more?day.from:((S.radio||{})[kind]||0))%d.length+d.length)%d.length;
+  return{kind,from,items:Array.from({length:Math.min(n,d.length)},(_,i)=>d[(from+i)%d.length])};
+}
+async function radioOpen(o){
+  o=o||{}; asUnlock(); if(A.open)asClose(); rdStop();
+  const tok=R.tok; R.open=true; R.phase='load'; R.note=''; R.err=''; rdRender(); rdAwake(true);
+  try{await rdLoad();}catch(e){if(tok!==R.tok)return; R.phase='err'; rdRender(); return;}
+  if(tok!==R.tok)return;
+  if(o.start&&o.kind!=='hist')return rdRun(o);
+  R.phase='home'; if(o.kind==='hist')R.note='역사 교과서는 문제은행에서 읽어 줘요. 아래 “역사 교과서”의 열기를 눌러 주세요.'; rdRender();
+}
+function rdStop(){R.tok++; R.playing=false; if(_rdAu){_rdAu.onended=_rdAu.onerror=_rdAu.ontimeupdate=null;try{_rdAu.pause();}catch(e){}} asStopSpeak(); asStopListen(); const f=R.end,g=R.ans; R.end=R.ans=null; if(f)f(null); if(g)g(null);}
+function rdClose(){rdStop(); R.open=false; rdAwake(false); const e=document.getElementById('rd-root'); if(e)e.remove(); render();}
+function rdHome(){rdStop(); R.phase='home'; R.note=''; rdRender();}
+async function rdAwake(on){
+  try{if(on&&!_rdWl&&'wakeLock' in navigator){const l=await navigator.wakeLock.request('screen'); if(!R.open){l.release();return;} _rdWl=l; if(l.addEventListener)l.addEventListener('release',()=>{if(_rdWl===l)_rdWl=null;});} else if(!on&&_rdWl){const l=_rdWl;_rdWl=null;await l.release();}}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(R.open&&document.visibilityState==='visible')rdAwake(true);});
+async function rdSay(t){asStopSpeak(); await asSpeakDevice(t,_speakId);}
+// 순서: 사자성어 5개 → 문제 → (kind 'all' 이면) 신화 1편 → 문제
+async function rdRun(o){
+  rdStop(); const tok=R.tok, all=!o.kind||o.kind==='all'; R.phase='play'; R.note=''; R.res=[];
+  for(const k of all?['sj','my']:[o.kind]){
+    const set=rdSet(k,o.more); R.kind=k;
+    if(!o.quiz){
+      R.items=set.items; R.i=0; R.phase='play'; R.li=0; R.playing=true; rdRender();
+      await rdSay(k==='sj'?'사자성어 '+set.items.length+'개를 들려드릴게요.':'오늘의 신화예요.'); if(tok!==R.tok)return;
+      while(R.i<set.items.length){const d=await rdPlay(set.items[R.i]); if(tok!==R.tok)return; if(d===9)break; R.i=Math.max(0,R.i+(d||1));}
+    }
+    const r=await rdQuiz(rdMake(k,set.items),tok); if(tok!==R.tok)return;
+    R.res.push({kind:k,...r}); await rdFinish(set,r); if(tok!==R.tok)return;
+  }
+  R.phase='done'; rdRender(); await rdSay('다 맞혔어요. 오늘 라디오를 끝냈어요.');
+}
+/* 듣기 */
+function rdPlay(it){
+  return new Promise(res=>{
+    const tok=R.tok; R.li=0; R.dev=false; R.playing=true; R.end=d=>{R.end=null;if(_rdAu){_rdAu.onended=_rdAu.onerror=_rdAu.ontimeupdate=null;_rdAu.pause();} asStopSpeak(); res(d);}; rdRender();
+    const a=_rdAu||(_rdAu=new Audio()), mine=()=>tok===R.tok&&R.items[R.i]===it&&!!R.end;
+    const dev=()=>{if(mine()&&!R.dev){a.onended=a.onerror=a.ontimeupdate=null;R.dev=true;rdDev(it);}};
+    if(!it.t){dev();return;}
+    a.onended=async()=>{R.playing=false; await rdWait(900); if(mine())R.end(1);};
+    a.onerror=dev;
+    a.ontimeupdate=()=>{const t=a.currentTime*10; let i=0; while(i+1<it.t.length&&it.t[i+1]<=t+1)i++; if(i!==R.li){R.li=i;rdLine();}};
+    a.src='radio/a/'+it.a+'.mp3'; a.defaultPlaybackRate=a.playbackRate=Math.min(1.3,asSpeed()/1.15); a.load();
+    const p=a.play(); if(p&&p.catch)p.catch(e=>{if(!mine())return; if(e.name==='NotAllowedError'){R.playing=false;R.note='재생 단추를 한 번 눌러 주세요.';rdRender();}else if(e.name!=='AbortError')dev();});
+  });
+}
+async function rdDev(it){
+  if(!('speechSynthesis' in window)){R.playing=false;R.note='이 기기에서는 소리를 낼 수 없어요. 글로 읽어 주세요.';rdRender();return;}
+  asStopSpeak(); const id=_speakId; R.playing=true; rdRender();
+  for(;R.li<it.L.length;R.li++){rdLine(); await asSpeakDevice(it.L[R.li],id,1); if(id!==_speakId)return;}
+  await rdWait(900); if(id===_speakId&&R.end)R.end(1);
+}
+function rdToggle(){
+  const it=R.items[R.i]; if(!it||!R.end)return; asUnlock(); R.note='';
+  if(R.dev){if(R.playing){R.playing=false;asStopSpeak();rdRender();}else rdDev(it);return;}
+  if(R.playing){R.playing=false;_rdAu.pause();}else{R.playing=true;_rdAu.play().catch(()=>{});} rdRender();
+}
+const rdMove=d=>{if(R.end)R.end(d);};
+/* 문제 만들기: 뜻 → 성어, 예문 빈칸 → 성어. 뜻이 겹치는 성어는 보기에 같이 넣지 않는다 */
+const rdShuf=l=>{const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function rdOpts(right,wrong){const o=rdShuf([right,...wrong]);return{o,a:o.indexOf(right)};}
+function rdMake(kind,items){
+  if(kind==='my')return items[0].q.map(q=>({t:q[0],w:q[3],...rdOpts(q[1],q[2])}));
+  return rdShuf(items).map((it,k)=>{
+    const near=x=>it.g.includes(x.e)||x.g.includes(it.e), pool=R.data.sj.filter(x=>x!==it&&x.l===it.l&&!near(x));
+    const own=rdShuf(items.filter(x=>x!==it&&!near(x))).slice(0,2), wrong=own.concat(rdShuf(pool.filter(x=>!own.includes(x))).slice(0,3-own.length)).map(x=>x.e);
+    const blank=k%2===1&&it.x&&it.x.includes(it.e);
+    return{t:blank?'빈칸에 들어갈 사자성어는?\n'+it.x.replace(it.e,'○○○○'):'“'+it.m+'”\n이런 뜻의 사자성어는?',s:blank?'빈칸에 들어갈 사자성어는 무엇일까요? '+it.x.replace(it.e,', 무엇무엇, '):it.m+'. 이런 뜻의 사자성어는 무엇일까요?',w:it.e+'의 뜻은 '+it.m+'.',...rdOpts(it.e,wrong)};
+  });
+}
+/* 말로 한 답 → 보기 번호, 못 알아들으면 -1 */
+function rdMatch(t,o){
+  const n=s=>String(s).replace(/[\s.,!?·“”'"—-]/g,''), s=n(t); if(!s)return-1;
+  const hit=o.map((x,i)=>s.includes(n(x))?i:-1).filter(i=>i>=0); if(hit.length===1)return hit[0];
+  const m=s.match(/([1-4])번|^([1-4])$/); if(m)return +(m[1]||m[2])-1;
+  const w=[/일번|첫번째|첫째|하나/,/이번|두번째|둘째/,/삼번|세번째|셋째/,/사번|네번째|넷째/].map((r,i)=>r.test(s)?i:-1).filter(i=>i>=0); if(w.length===1&&!hit.length)return w[0];
+  const f=o.map((x,i)=>{const k=n(x);if(k.length<4)return-1;for(let p=0;p+k.length<=s.length;p++){let c=0;for(let j=0;j<k.length;j++)if(s[p+j]===k[j])c++;if(c>=k.length-1)return i;}return-1;}).filter(i=>i>=0);   // 네 글자 중 세 글자가 맞으면 인정(음성 인식 오차)
+  return f.length===1?f[0]:-1;
+}
+async function rdQuiz(qs,tok){
+  R.phase='quiz'; R.total=qs.length; R.got=0; let first=0; const todo=qs.slice();
+  while(todo.length){
+    const q=todo.shift(); R.q=q; R.pick=null; R.heard=''; rdRender();
+    const a=await rdAsk(q,tok); if(tok!==R.tok)return;
+    const ok=a===q.a; R.pick=a; R.note=ok?'맞았어요.':'정답은 '+q.o[q.a]+'. '+q.w;
+    if(ok){R.got++; if(!q.re)first++;}else{const right=q.o[q.a];todo.push({...q,re:true,...rdOpts(right,q.o.filter(x=>x!==right))});}
+    rdRender(); await Promise.all([rdSay(ok?'맞았어요.':'아쉬워요. 정답은 '+q.o[q.a]+'. '+q.w+' 조금 있다 다시 물어볼게요.'),rdWait(ok?1200:3500)]); if(tok!==R.tok)return;
+    R.note='';
+  }
+  return{first,total:qs.length};
+}
+const rdMicOn=()=>asCfg().radioMic!==false&&!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+function rdAsk(q,tok){
+  return new Promise(res=>{
+    R.ans=v=>{R.ans=null;asStopSpeak();asStopListen();res(v);};
+    rdHear(q,tok,true);
+  });
+}
+async function rdHear(q,tok,read){
+  const live=()=>tok===R.tok&&R.q===q&&!!R.ans, run=R.hr=(R.hr||0)+1, on=()=>live()&&R.hr===run;
+  const ask=()=>rdSay((q.s||q.t)+' '+q.o.map((x,i)=>(i+1)+'번, '+x+'.').join(' '));
+  if(read){await ask(); if(!on())return;}
+  let miss=0;
+  while(on()&&rdMicOn()&&miss<3){
+    R.mic=true; R.note='듣고 있어요. 번호나 답을 말해 보세요.'; rdRender();
+    const h=await asHear(); R.mic=false; if(!on())return;
+    if(h.err&&h.err!=='no-speech'){R.note='마이크를 쓸 수 없어요. 보기를 눌러 답해 주세요.'; break;}
+    const t=(h.text||'').trim(); if(!t){miss++;continue;} R.heard=t;
+    if(/그만|종료|꺼줘|꺼 줘/.test(t)){rdHome();return;}
+    if(/다시|한번더|한 번 더/.test(t)&&rdMatch(t,q.o)<0){R.note='';rdRender();await ask();if(!on())return;continue;}
+    if(/모르|패스|몰라/.test(t)){R.ans(-1);return;}
+    const i=rdMatch(t,q.o); if(i>=0){R.ans(i);return;}
+    miss++; R.note='“'+t+'”은 보기에 없어요. 한 번 더 말해 주세요.'; rdRender(); await rdSay('다시 한 번 말해 주세요.'); if(!on())return;
+  }
+  if(on()){if(miss>=3||!R.note||R.mic)R.note='보기를 눌러 답해 주세요.'; if(!rdMicOn())R.note=''; rdRender();}
+}
+function rdPick(i){if(R.ans)R.ans(i);}
+function rdMicTap(){asUnlock(); asSetCfg({radioMic:true}); asStopListen(); if(R.ans){asStopSpeak();rdHear(R.q,R.tok,false);}}
+function rdMicOff(){asSetCfg({radioMic:false}); R.hr=(R.hr||0)+1; asStopListen(); R.mic=false; R.note=''; rdRender();}
+// 완료 저장: 하루 기록 + 다음에 들을 자리. 오늘 것을 다시 들었을 때는 자리를 옮기지 않는다
+async function rdFinish(set,r){
+  const date=todayStr(), ref=planDayRef(date), len=R.data[set.kind].length;
+  try{await db.runTransaction(async tx=>{
+    const s=await tx.get(ref), m=await tx.get(radioRef()), day=Object.assign({done:{}},s.exists?s.data():{}), pos=Object.assign({sj:0,my:0},m.exists?m.data():{});
+    tx.set(ref,{...day,date,[set.kind]:{from:set.from,n:set.items.length,first:r.first,total:r.total,ts:Date.now()}});
+    if((pos[set.kind]||0)%len===set.from)tx.set(radioRef(),{...pos,[set.kind]:pos[set.kind]+set.items.length});
+  });}catch(e){notify('완료를 저장하지 못했어요. 인터넷 연결을 확인하고 문제를 다시 풀어 주세요.',{kind:'error'});}
+}
+async function rdMark(kind){   // 문제은행에서 돌아왔을 때, 또는 직접 "다 들었어요"
+  const date=todayStr(), ref=planDayRef(date);
+  try{await db.runTransaction(async tx=>{const s=await tx.get(ref), day=Object.assign({done:{}},s.exists?s.data():{}); if(!day[kind])tx.set(ref,{...day,date,[kind]:{ts:Date.now()}});}); return true;}
+  catch(e){notify('완료를 저장하지 못했어요. 인터넷 연결을 확인해 주세요.',{kind:'error'});return false;}
+}
+async function rdHist(){if(await rdMark('hist'))rdRender();}
+// 주소로 들어온 신호: ?done=hist|exam (문제은행에서 완료), ?radio=all|sj|my (삼성 루틴 등으로 바로 열기)
+async function rdLink(){
+  if(_rdLinkDone)return; _rdLinkDone=true;
+  const u=new URL(location.href), d=u.searchParams.get('done'), r=u.searchParams.get('radio'); if(!d&&!r)return;
+  u.searchParams.delete('done'); u.searchParams.delete('radio'); try{history.replaceState(null,'',u.href);}catch(e){}
+  if((d==='hist'||d==='exam')&&await rdMark(d))notify((d==='hist'?'역사 교과서 듣기':'문제은행 풀기')+'를 완료로 표시했어요.',{kind:'ok'});
+  if(['all','sj','my'].includes(r))radioOpen({kind:r,start:true});
+}
+/* 말로 시키기. 등록·질문 문장은 건드리지 않는다 */
+function radioCmd(t){
+  const s=(t||'').replace(/\s+/g,''); if(!s||s.length>40||/등록|추가|수행평가|일정|준비물|무슨|뭐야|뭔지|알려/.test(s))return null;
+  if(!/들려|들을|듣|틀어|읽어|시작|켜|문제|퀴즈/.test(s))return null;
+  const sj=/사자성어|고사성어/.test(s), my=/신화/.test(s), quiz=/문제|퀴즈/.test(s)&&!/들려|듣|들을|틀어|읽어/.test(s);
+  if(/라디오/.test(s)||(sj&&my))return{kind:'all',quiz};
+  if(sj)return{kind:'sj',quiz}; if(my)return{kind:'my',quiz};
+  return /역사/.test(s)&&/읽어|들려|듣|들을|틀어/.test(s)?{kind:'hist'}:null;
+}
+/* 화면 */
+function rdLine(){const e=document.getElementById('rd-l'), it=R.items[R.i]; if(e&&it)e.textContent=it.L[R.li]||'';}
+function rdRender(){
+  if(!R.open)return;
+  let el=document.getElementById('rd-root'); if(!el){el=document.createElement('div');el.id='rd-root';document.body.appendChild(el);}
+  const day=S.planDay||{}, ck=on=>`<span class="pl-ck${on?' on':''}" role="img" aria-label="${on?'오늘 완료':'아직'}"><i>${on?uiIco('check',16):''}</i></span>`, note=`<div class="rd-note" aria-live="polite">${esc(R.note)}</div>`;
+  const dots=(n,on)=>`<div class="rd-dots" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${on(i)}"></i>`).join('')}</div>`;
+  let ttl='아침 라디오', b='';
+  if(R.phase==='load')b='<div class="rd-note">불러오는 중…</div>';
+  else if(R.phase==='err')b='<div class="rd-note">라디오 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div><button class="rd-big" onclick="radioOpen({})">다시 불러오기</button>';
+  else if(R.phase==='home'){
+    const s=rdSet('sj'), m=rdSet('my');
+    b=`<button class="rd-big" onclick="rdRun({kind:'all'})">${uiIco('speaker',24)} 이어서 모두 듣기</button>
+<div class="rd-list"><div class="rd-it">${ck(day.sj)}<div><b>사자성어 ${s.items.length}개</b><small>${s.items.map(x=>esc(x.e)).join(', ')}</small></div><button class="pl-go" onclick="rdRun({kind:'sj'})">듣기</button><button class="pl-go" onclick="rdRun({kind:'sj',quiz:true})">문제만</button></div>
+<div class="rd-it">${ck(day.my)}<div><b>신화 1편</b><small>${esc(m.items[0].e)}</small></div><button class="pl-go" onclick="rdRun({kind:'my'})">듣기</button></div>
+<div class="rd-it">${ck(day.hist)}<div><b>역사 교과서</b><small>문제은행에서 읽어 줘요</small></div><a class="pl-go" style="text-decoration:none" href="${esc(examLink('hist'))}" target="_blank" rel="noopener">열기</a>${day.hist?'':'<button class="pl-go" onclick="rdHist()">다 들었어요</button>'}</div></div>
+${note}${day.sj?`<div class="rd-act"><button class="pl-go" onclick="rdRun({kind:'sj',more:true})">다음 사자성어 ${RD_N}개 더 듣기</button></div>`:''}`;
+  }else if(R.phase==='play'){
+    const it=R.items[R.i]; ttl=R.kind==='sj'?'사자성어 '+(R.i+1)+' / '+R.items.length:'오늘의 신화';
+    b=`${R.items.length>1?dots(R.items.length,i=>i<=R.i?'on':''):''}<div>${it.c?`<div class="rd-c" lang="zh-Hant">${esc(it.c)}</div>`:''}<div class="rd-e">${esc(it.e)}</div></div><div class="rd-l" id="rd-l">${esc(it.L[R.li]||'')}</div>
+<div class="rd-ctl"><button onclick="rdMove(-1)" aria-label="이전">${uiIco('prev',26)}</button><button class="pp" onclick="rdToggle()" aria-label="${R.playing?'잠시 멈춤':'재생'}">${uiIco(R.playing?'pause':'play',34)}</button><button onclick="rdMove(1)" aria-label="다음">${uiIco('next',26)}</button></div>${note}
+<div class="rd-act"><button class="pl-go" onclick="rdMove(9)">바로 문제 풀기</button></div>`;
+  }else if(R.phase==='quiz'){
+    const q=R.q, done=R.pick!==null; ttl='문제 풀기';
+    b=`${dots(R.total,i=>i<R.got?'ok':'')}<div class="rd-q">${esc(q.t).replace(/\n/g,'<br>')}</div>
+<div class="rd-os">${q.o.map((x,i)=>`<button class="${done&&i===q.a?'ok':done&&i===R.pick?'no':''}" onclick="rdPick(${i})"${done?' disabled':''}><i>${i+1}</i>${esc(x)}</button>`).join('')}</div>${note}
+${done?'':`<div class="rd-act">${(window.SpeechRecognition||window.webkitSpeechRecognition)?(R.mic?`<button class="pl-go" onclick="rdMicOff()">${uiIco('stop',18)} 말로 답하기 끄기</button>`:`<button class="pl-go" onclick="rdMicTap()">${uiIco('mic',18)} 말로 답하기</button>`):''}<button class="pl-go" onclick="rdPick(-1)">모르겠어요</button></div>`}`;
+  }else if(R.phase==='done'){
+    b=`<div class="rd-e">오늘 라디오를 끝냈어요</div><div class="rd-note">${(R.res||[]).map(r=>(r.kind==='sj'?'사자성어':'신화')+' '+r.total+'문제 중 '+r.first+'개를 한 번에 맞혔어요').join('<br>')}</div><div class="rd-act"><button class="pl-go" onclick="rdHome()">처음으로</button><button class="pl-go pri" onclick="rdClose()">닫기</button></div>`;
+  }
+  el.innerHTML=`<div class="rd-ov" role="dialog" aria-modal="true" aria-label="아침 라디오"><div class="rd-hd"><b>${ttl}</b>${R.phase==='play'||R.phase==='quiz'?`<button class="pl-go" onclick="rdHome()">처음으로</button>`:''}<button class="ask-ib" onclick="rdClose()" aria-label="닫기">${uiIco('x',20)}</button></div><div class="rd-in">${b}</div></div>`;
 }
 
 function evtDdayBadge(ev){
@@ -4548,7 +4966,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.30';
+const APP_VER='v4.31';
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -5676,6 +6094,7 @@ ${personChips(f.person,'setFPerson')}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 실시간 동기화로 갱신될 때 열려 있는 수행평가 폼의 입력값 보존
 function renderKeep(){
+  if(S.overlay==='plan')return;   // 시간표 입력 중에는 다시 그리지 않는다(닫을 때 그려진다)
   if(S.overlay==='form'&&S.form&&document.getElementById('f-subj'))syncFormFromDOM();
   render();
 }
@@ -5687,7 +6106,7 @@ function render(){
   const scrollTop=document.querySelector('.screen')?.scrollTop||0;
   let main='';
   if(S.tab==='list')main=subSeg(S.lsSub,'setLsSub',[['list',(uiIco('clipboard',16)+' 목록')],['stats',(uiIco('chart',16)+' 통계·성적')]])(S.lsSub==='stats'?buildStatsView():buildListView());
-  else if(S.tab==='events')main=subSeg(S.evSub,'setEvSub',[['cal',(uiIco('cal',16)+' 달력')],['list',(uiIco('note',16)+' 일정 목록')]])(S.evSub==='list'?buildEventsView():buildCalView());
+  else if(S.tab==='events')main=subSeg(S.evSub,'setEvSub',[['cal',(uiIco('cal',16)+' 달력')],['list',(uiIco('note',16)+' 일정 목록')],['plan',(uiIco('clock',16)+' 시간표')]])(S.evSub==='list'?buildEventsView():S.evSub==='plan'?buildPlanView():buildCalView());
   else if(S.tab==='stamp')main=buildStampView();
   else if(S.tab==='guide')main=buildGuideView();
   else if(S.tab==='backup')main=buildBackupView();
@@ -5697,6 +6116,7 @@ function render(){
   else if(S.overlay==='txt-attach')ov=`<div class="overlay" id="ov" onclick="bgClick(event)"><div class="sheet" onclick="event.stopPropagation()"><div class="drag-handle"></div><div class="form-title" style="font-size:calc(16px*var(--fs))">텍스트 메모 추가</div><textarea class="f-input" id="txt-area" placeholder="참고 내용, 필기 메모 등..." style="min-height:120px;resize:vertical"></textarea><div class="form-btns" style="margin-top:12px"><button class="cancel-btn" onclick="closeOverlay()">취소</button><button class="save-btn" style="background:var(--p)" onclick="saveTxtAttach()">추가하기</button></div></div></div>`;
   else if(S.overlay==='coupons')ov=`<div class="overlay" id="ov" onclick="bgClick(event)"><div class="sheet" onclick="event.stopPropagation()">${buildCouponSheet()}</div></div>`;
   else if(S.overlay==='prep')ov=`<div class="overlay" id="ov" onclick="bgClick(event)"><div class="sheet" onclick="event.stopPropagation()">${buildPrepSheet()}</div></div>`;
+  else if(S.overlay==='plan')ov=`<div class="overlay" id="ov" onclick="bgClick(event)"><div class="sheet" onclick="event.stopPropagation()">${buildPlanSheet()}</div></div>`;
   else if(S.overlay==='img-view')ov=`<div class="img-viewer" onclick="closeImgView()"><img src="${S.imgViewSrc}" alt="첨부 이미지"></div>`;
   const navDef=[
     ['stamp',`<span class="nav-ico" style="position:relative">🏠${pendingPreps().length?'<i class="nav-dot"></i>':''}</span>`,'우리집'],

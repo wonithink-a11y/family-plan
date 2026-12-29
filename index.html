@@ -3821,7 +3821,7 @@ function asBoot(){
    - 시간표 meta/plan {from,to,rows:[{id,s,e,text,days:[0~6],go}]}, 하루 기록 routine/plan-{날짜} {done,sj,my,hist,exam}, 다음에 들을 자리 meta/radio {sj,my}.
      새 컬렉션을 만들지 않으려고 하루 기록을 routine 아래에 둔다(규칙 변경 없음).
    - 시간표를 다 해도 도장은 찍지 않는다(보상 규칙은 부모가 정한다).
-   - 라디오: radio/sj.json·my.json(dev/make-radio.js 가 만듦)의 글과 radio/a/*.mp3. mp3 를 못 받으면 기기 음성으로 읽는다.
+   - 라디오: radio/*.bin 은 잠근 글·mp3(dev/make-radio.js, AES-256-GCM). 열쇠는 meta/radio.key 에만 두고 코드·문서에 적지 않는다. 음성을 못 받으면 기기 음성으로 읽는다.
      사자성어 5개 듣기 → 문제. 틀린 문제는 다시 나오고, 다 맞혀야 완료. 완료하지 못한 날의 5개는 다음 날 다시 나온다.
    - 문제은행(아티팩트)과는 링크로만 오간다. 갈 때 examUrl()#hist, 돌아올 때 ?done=hist. 교과서 본문은 여기 넣지 않는다(공개 저장소).
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
@@ -3950,9 +3950,36 @@ const rdWait=ms=>new Promise(r=>setTimeout(r,window.__RD_WAIT!==undefined?window
 let _rdAu=null,_rdWl=null,_rdLinkDone=false;
 async function rdLoad(){
   if(R.data)return R.data;
-  const g=async n=>{const r=await fetch('radio/'+n+'.json'); if(!r.ok)throw new Error('radio '+r.status); return (await r.json()).d;};
-  const [sj,my]=await Promise.all([g('sj'),g('my')]); return R.data={sj,my};
+  for(let i=0;S.radio===undefined&&i<50;i++)await new Promise(r=>setTimeout(r,100));   // 앱을 막 열었으면 열쇠가 동기화될 때까지 잠깐 기다린다
+  const k=(S.radio||{}).key; if(!k)throw new Error('nokey');
+  return R.data=await rdOpenData(k);
 }
+async function rdKey(k){const b=atob(k.replace(/-/g,'+').replace(/_/g,'/')); return crypto.subtle.importKey('raw',Uint8Array.from(b,c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);}
+async function rdUnlock(name,key){
+  const r=await fetch('radio/'+name+'.bin'); if(!r.ok)throw new Error('radio '+r.status); const b=await r.arrayBuffer();
+  try{return await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:new TextEncoder().encode(name)},key,b.slice(12));}catch(e){throw new Error('badkey');}
+}
+async function rdOpenData(k){
+  let key; try{key=await rdKey(k);}catch(e){throw new Error('badkey');}
+  const g=async n=>JSON.parse(new TextDecoder().decode(await rdUnlock(n,key))).d, [sj,my]=await Promise.all([g('sj'),g('my')]);
+  R.key=key; return{sj,my};
+}
+// 열쇠는 부모가 한 번만 넣는다. 맞는지 풀어 본 뒤에만 저장하고, 같은 가족 코드를 쓰는 기기는 같이 쓴다
+async function rdSetKey(){
+  if(!await parentAuth())return;
+  const v=await askText('라디오 열쇠',{desc:'받은 열쇠를 그대로 붙여 넣어 주세요. 가족 기기에는 저절로 적용돼요.',required:true}); if(v===null)return;
+  const k=v.replace(/\s+/g,'');
+  try{R.data=await rdOpenData(k);}catch(e){notify(e.message==='badkey'?'열쇠가 맞지 않아요. 빠진 글자가 없는지 확인해 주세요.':'라디오 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',{kind:'error'});return;}
+  try{await radioRef().set({key:k},{merge:true});}catch(e){notify('열쇠를 저장하지 못했어요. 인터넷 연결을 확인해 주세요.',{kind:'error'});return;}
+  notify('라디오 열쇠를 저장했어요.',{kind:'ok'}); if(R.open)rdHome();
+}
+const _rdUrl=new Map();
+function rdAudio(it){   // 풀어 둔 음성 주소. 다음 것도 미리 불러 이어지게 한다
+  if(!it||!it.t)return null;
+  if(!_rdUrl.has(it.a)){const p=rdUnlock('a/'+it.a,R.key).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))); p.catch(()=>_rdUrl.delete(it.a)); _rdUrl.set(it.a,p);}
+  return _rdUrl.get(it.a);
+}
+function rdFree(){_rdUrl.forEach(p=>p.then(u=>URL.revokeObjectURL(u),()=>{})); _rdUrl.clear();}
 // 오늘 이미 끝냈으면 같은 것을 다시, 아니면 다음 자리부터
 function rdSet(kind,more){
   const d=R.data[kind], day=(S.planDay||{})[kind], n=kind==='sj'?RD_N:1, from=((day&&day.from!=null&&!more?day.from:((S.radio||{})[kind]||0))%d.length+d.length)%d.length;
@@ -3961,13 +3988,13 @@ function rdSet(kind,more){
 async function radioOpen(o){
   o=o||{}; asUnlock(); if(A.open)asClose(); rdStop();
   const tok=R.tok; R.open=true; R.phase='load'; R.note=''; R.err=''; rdRender(); rdAwake(true);
-  try{await rdLoad();}catch(e){if(tok!==R.tok)return; R.phase='err'; rdRender(); return;}
+  try{await rdLoad();}catch(e){if(tok!==R.tok)return; R.phase=/key/.test(e.message)?'lock':'err'; R.err=e.message; rdRender(); return;}
   if(tok!==R.tok)return;
   if(o.start&&o.kind!=='hist')return rdRun(o);
   R.phase='home'; if(o.kind==='hist')R.note='역사 교과서는 문제은행에서 읽어 줘요. 아래 “역사 교과서”의 열기를 눌러 주세요.'; rdRender();
 }
 function rdStop(){R.tok++; R.playing=false; if(_rdAu){_rdAu.onended=_rdAu.onerror=_rdAu.ontimeupdate=null;try{_rdAu.pause();}catch(e){}} asStopSpeak(); asStopListen(); const f=R.end,g=R.ans; R.end=R.ans=null; if(f)f(null); if(g)g(null);}
-function rdClose(){rdStop(); R.open=false; rdAwake(false); const e=document.getElementById('rd-root'); if(e)e.remove(); render();}
+function rdClose(){rdStop(); R.open=false; rdFree(); rdAwake(false); const e=document.getElementById('rd-root'); if(e)e.remove(); render();}
 function rdHome(){rdStop(); R.phase='home'; R.note=''; rdRender();}
 async function rdAwake(on){
   try{if(on&&!_rdWl&&'wakeLock' in navigator){const l=await navigator.wakeLock.request('screen'); if(!R.open){l.release();return;} _rdWl=l; if(l.addEventListener)l.addEventListener('release',()=>{if(_rdWl===l)_rdWl=null;});} else if(!on&&_rdWl){const l=_rdWl;_rdWl=null;await l.release();}}catch(e){}
@@ -3992,15 +4019,19 @@ async function rdRun(o){
 /* 듣기 */
 function rdPlay(it){
   return new Promise(res=>{
-    const tok=R.tok; R.li=0; R.dev=false; R.playing=true; R.end=d=>{R.end=null;if(_rdAu){_rdAu.onended=_rdAu.onerror=_rdAu.ontimeupdate=null;_rdAu.pause();} asStopSpeak(); res(d);}; rdRender();
+    const tok=R.tok; R.li=0; R.dev=false; R.playing=true; R.loading=false; R.end=d=>{R.end=null;if(_rdAu){_rdAu.onended=_rdAu.onerror=_rdAu.ontimeupdate=null;_rdAu.pause();} asStopSpeak(); res(d);}; rdRender();
     const a=_rdAu||(_rdAu=new Audio()), mine=()=>tok===R.tok&&R.items[R.i]===it&&!!R.end;
     const dev=()=>{if(mine()&&!R.dev){a.onended=a.onerror=a.ontimeupdate=null;R.dev=true;rdDev(it);}};
     if(!it.t){dev();return;}
+    R.loading=true;
+    rdAudio(it).then(url=>{if(!mine())return; R.loading=false;
     a.onended=async()=>{R.playing=false; await rdWait(900); if(mine())R.end(1);};
     a.onerror=dev;
     a.ontimeupdate=()=>{const t=a.currentTime*10; let i=0; while(i+1<it.t.length&&it.t[i+1]<=t+1)i++; if(i!==R.li){R.li=i;rdLine();}};
-    a.src='radio/a/'+it.a+'.mp3'; a.defaultPlaybackRate=a.playbackRate=Math.min(1.3,asSpeed()/1.15); a.load();
+    a.src=url; a.defaultPlaybackRate=a.playbackRate=Math.min(1.3,asSpeed()/1.15); a.load(); const nx=rdAudio(R.items[R.i+1]); if(nx)nx.catch(()=>{});
+    if(!R.playing)return;   // 불러오는 사이에 멈춤을 눌렀으면 기다린다
     const p=a.play(); if(p&&p.catch)p.catch(e=>{if(!mine())return; if(e.name==='NotAllowedError'){R.playing=false;R.note='재생 단추를 한 번 눌러 주세요.';rdRender();}else if(e.name!=='AbortError')dev();});
+    },()=>{R.loading=false;dev();});
   });
 }
 async function rdDev(it){
@@ -4011,6 +4042,7 @@ async function rdDev(it){
 }
 function rdToggle(){
   const it=R.items[R.i]; if(!it||!R.end)return; asUnlock(); R.note='';
+  if(R.loading){R.playing=!R.playing;rdRender();return;}
   if(R.dev){if(R.playing){R.playing=false;asStopSpeak();rdRender();}else rdDev(it);return;}
   if(R.playing){R.playing=false;_rdAu.pause();}else{R.playing=true;_rdAu.play().catch(()=>{});} rdRender();
 }
@@ -4117,6 +4149,7 @@ function rdRender(){
   const dots=(n,on)=>`<div class="rd-dots" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${on(i)}"></i>`).join('')}</div>`;
   let ttl='아침 라디오', b='';
   if(R.phase==='load')b='<div class="rd-note">불러오는 중…</div>';
+  else if(R.phase==='lock')b=`<div class="rd-e">라디오가 잠겨 있어요</div><div class="rd-note">${R.err==='badkey'?'저장된 열쇠가 자료와 맞지 않아요. 새 열쇠를 넣어 주세요.':'부모님이 열쇠를 한 번 넣으면 가족 기기에서 모두 들을 수 있어요.'}</div><button class="rd-big" onclick="rdSetKey()">${uiIco('key',24)} 열쇠 넣기</button>`;
   else if(R.phase==='err')b='<div class="rd-note">라디오 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div><button class="rd-big" onclick="radioOpen({})">다시 불러오기</button>';
   else if(R.phase==='home'){
     const s=rdSet('sj'), m=rdSet('my');

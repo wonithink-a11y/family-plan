@@ -56,7 +56,7 @@
 3. **`KR_HOL`(공휴일 2025–2031)과 `EVT_CATS` 상수를 지우지 않는다.** 통계 화면을 리팩터링하다 지워서 흰 화면이 난 적이 있다.
 4. **중요한 기록은 localStorage에만 두지 않는다.** 삼성 One UI의 기기 관리가 Chrome 저장소를 주기적으로 지운다. 도장·루틴·구성원은 Firestore, 가족 코드는 Firestore 백업/복원 경로를 쓴다.
 5. **API 키(기상청·Gemini)와 기기별 설정은 localStorage(`fp_assist_cfg`)에만** 저장하고 Firestore에 올리지 않는다. 코드·커밋·문서에 키를 적지 않는다.
-5-1. **교과서 본문·기출은 이 저장소에 넣지 않는다(공개 저장소).** 역사 읽기는 문제은행 아티팩트 링크로만 연다. `radio/`에는 직접 쓴 사자성어·신화 글과 그 음성만 둔다.
+5-1. **교과서 본문·기출은 이 저장소에 넣지 않는다(공개 저장소).** 역사 읽기는 문제은행 아티팩트 링크로만 연다. `radio/`에는 직접 쓴 사자성어·신화 글과 그 음성만, **반드시 잠근 `.bin`으로** 둔다(`dev/make-radio.js`). 열쇠는 Firestore `meta/radio.key`에만 있고 코드·커밋·문서에 적지 않는다.
 6. 동기화 배지가 초록이어도 `events` 구독은 따로 실패할 수 있다. 동기화 문제는 컬렉션별로 확인한다.
 7. **Gemini 모델 이름은 자주 바뀐다.** TTS·Live는 여러 모델·요청 형식을 차례로 시도하는 폴백 구조이고, 성공한 조합을 기억한다. 이름을 하나로 고정하지 않는다.
 8. **`prompt()`·`alert()`·`confirm()`은 쓰지 않는다.** 입력은 `askText`·`askPin`, 확인은 `askConfirm`(예/아니오)·`askChoice`(3지선다)·`askInfo`(읽고 닫는 안내), 항목 목록 편집은 `askList`, 알림은 `notify(msg,{kind:'ok'|'info'|'warn'|'error'})` 토스트를 쓴다(도장·구입권 같은 보상 순간은 `{big:true}`로 가운데에 크게. 예전 `asToast`·`flashStamp`는 없앴다). 시트는 `render()`와 별개로 body에 붙으므로 재렌더에 안 사라진다. 화면에는 **이모지가 남아 있지 않다**(하단 메뉴와 공유 텍스트·.ics 글자·데이터 상수 제외, `dev/ask-test.js` [8l]이 모든 탭·시트·루미·벽걸이를 검사한다). 새 화면에서도 이모지를 쓰지 않고 화면 아이콘은 `uiIco('이름')`(선 SVG 세트 `UI_ICO`)·`mbIcon`(구성원)·`catIco`(일정 분류)·`priStars`(중요도)를 쓴다(`EVT_CATS`의 이모지는 삭제하지 말고 .ics 내보내기 글자에만 쓴다). 폼의 필드 오류는 토스트가 아니라 `formCheck([{id,bad,msg,after?}])`로 입력칸 아래에 붙인다. `dev/ask-test.js`가 소스에 `alert(`·`confirm(`·`prompt(` 호출이 남았는지 검사한다.

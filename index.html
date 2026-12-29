@@ -32,7 +32,7 @@ window.addEventListener('unhandledrejection',function(e){
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
 :root{
-  --fs:1;--p:#5B7FFF;--bg:#F5F4FF;--card:#fff;--text:#1A1A2E;--muted:#888;
+  --fs:1;--p:#5B7FFF;--bg:#F5F4FF;--card:#fff;--text:#1A1A2E;--muted:#888;--wd-sub:#565E7E;
   --border:#ECEEF8;--danger:#FF5252;--warn:#FF9800;--ok:#4CAF50;
   --r:16px;--sh:0 4px 20px rgba(91,127,255,.10);
   --safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);
@@ -487,6 +487,15 @@ header.hh,[data-theme=dark] header.hh{display:flex;align-items:flex-end;justify-
 .bf-chip{font-size:13px;font-weight:500;color:#2E3A78;background:rgba(91,127,255,.1);border-radius:16px;padding:6px 12px}
 .bf-chip.rain{color:#fff;background:#3B55C8;font-weight:700}
 .lm-card{display:flex;align-items:center;gap:14px}
+.wd-body{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.wd-hs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wd-h{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:rgba(127,135,170,.10)}
+.wd-h b{font-size:32px;font-weight:500;line-height:1.2;color:var(--text)}
+.wd-h span{font-size:13px;font-weight:500;color:var(--wd-sub)}
+.wd-is{display:flex;flex-direction:column;gap:8px}
+.wd-i>div{display:flex;align-items:baseline;gap:8px}
+.wd-i b{font-size:15px;font-weight:700;color:var(--text)}.wd-i small{font-size:13px;color:var(--wd-sub)}
+.wd-i p{margin:1px 0 0;font-size:13px;line-height:1.4;color:var(--wd-sub)}
 .orb{position:relative;width:92px;height:92px;flex-shrink:0;border-radius:50%;border:0;padding:0;background:none}
 .orb::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(107,143,175,.5)}
 .orb::after{content:"";position:absolute;inset:11px;border-radius:50%;border:1px solid rgba(107,143,175,.7)}
@@ -581,7 +590,7 @@ header,[data-theme=dark] header{background:transparent;box-shadow:none}
   .screen.home-fit>*{max-width:1500px}
   header .hd-row{margin-bottom:4px!important}
   .home-fit .home-cols{column-count:auto;display:grid;flex:1;min-height:0;width:100%;gap:10px;
-    grid-template-columns:1.05fr 1fr 1fr;grid-template-rows:auto minmax(0,1fr)}
+    grid-template-columns:1.05fr 1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto}
   .home-fit .home-cols>*{margin:0!important;min-height:0;min-width:0}
   .home-fit .sec{overflow:auto;scrollbar-width:none}
   .home-fit .sec::-webkit-scrollbar{display:none}
@@ -594,9 +603,11 @@ header,[data-theme=dark] header{background:transparent;box-shadow:none}
   .home-fit .note{margin-top:4px;font-size:10px;line-height:1.4}
   .home-fit .wx-hr{padding:4px 0}.home-fit .wx-hrs{margin-top:6px}.home-fit .bf-tips{margin-top:8px}
   .home-fit .home-cols>:nth-child(1){grid-column:1;grid-row:1}          /* 날씨·브리핑 */
-  .home-fit .home-cols>:nth-child(3){grid-column:1;grid-row:2}          /* 루미: 아래 끝까지 길게 */
-  .home-fit .home-cols>:nth-child(2){grid-column:2;grid-row:1 / span 2} /* 오늘 할 일·준비물: 가운데 큰 칸 */
-  .home-fit .home-r{grid-column:3;grid-row:1 / span 2;display:flex;flex-direction:column;gap:10px} /* 수행평가 → 루틴 → 도장. 날씨 칸 높이에 끌려가지 않게 따로 묶는다 */
+  .home-fit .home-cols>:nth-child(3){grid-column:1;grid-row:2 / span 2} /* 루미: 아래 끝까지 길게 */
+  .home-fit .home-cols>.wd-card{grid-column:2;grid-row:3}               /* 오늘의 한자·사자성어: 오늘 할 일 아래 */
+  .home-fit .wd-body{gap:8px;margin-top:6px}.home-fit .wd-h{gap:0;padding:4px}.home-fit .wd-h b{font-size:26px}.home-fit .wd-is{gap:4px}
+  .home-fit .home-cols>:nth-child(2){grid-column:2;grid-row:1 / span 2} /* 오늘 할 일·준비물 */
+  .home-fit .home-r{grid-column:3;grid-row:1 / span 3;display:flex;flex-direction:column;gap:10px} /* 수행평가 → 루틴 → 도장. 날씨 칸 높이에 끌려가지 않게 따로 묶는다 */
   .home-fit .home-r>*{margin:0!important;flex:none}.home-fit .home-r>:first-child{flex:1 1 0;min-height:0}
   .home-fit .st-card .sec-h{flex-wrap:nowrap;gap:8px}.home-fit .st-card .sec-t,.home-fit .st-card .sec-pill{white-space:nowrap}.home-fit .st-card .st-btn{padding:0 14px}
   .home-fit .ghost-btn{margin:0!important;padding:7px;font-size:12px}
@@ -854,7 +865,7 @@ header,[data-theme=dark] header{background:transparent;box-shadow:none}
 .seg button.sel{border-color:var(--p);background:var(--p);color:#fff}
 
 /* ── 다크 모드 ── */
-:root[data-theme=dark]{color-scheme:dark;--bg:#12141F;--card:#1E2133;--text:#ECEEF8;--muted:#9AA0B8;--border:#2E3248;--sh:0 4px 20px rgba(0,0,0,.35)}
+:root[data-theme=dark]{color-scheme:dark;--wd-sub:#A9B1D6;--bg:#12141F;--card:#1E2133;--text:#ECEEF8;--muted:#9AA0B8;--border:#2E3248;--sh:0 4px 20px rgba(0,0,0,.35)}
 [data-theme=dark] header,[data-theme=dark] .bot-nav,[data-theme=dark] .sheet,[data-theme=dark] .welcome-card,
 [data-theme=dark] .stat-section,[data-theme=dark] .bk-section,[data-theme=dark] .cal-popup,[data-theme=dark] .guide-card,
 [data-theme=dark] .guide-common-btn,[data-theme=dark] .evt-card,[data-theme=dark] .f-input,[data-theme=dark] .f-select,
@@ -2197,6 +2208,7 @@ ${buildClockHeader(isHomeWide()?_plHtml=buildPlanStrip():'')}
     ${buildTodo()}${prepSec(preps,12)}
   </div>
   ${buildLumiCard()}
+  ${buildWordsCard()}
   <div class="home-r">
   ${buildAssessCard()}
   <div class="sec rt-card">
@@ -3830,6 +3842,113 @@ function buildBriefCard(){
 </div>`;
 }
 // 루미 카드: 음성 구슬을 누르면 말하기 시작 (C안의 음성 구슬을 우리집 화면에 가져옴)
+/* 오늘의 한자 3개 · 사자성어 3개. 뜻만 보여 주는 읽기용 칸이라 누르는 것이 없다. 날짜만으로 골라 모든 기기가 같고,
+   각각 90개라 30일마다 한 바퀴 돈다. 직접 쓴 글이며, 라디오의 사자성어(잠근 파일)와는 따로다 */
+const HANJA90='學 배울 학|習 익힐 습|知 알 지|信 믿을 신|義 옳을 의|勇 날랠 용|心 마음 심|情 뜻 정|思 생각 사|天 하늘 천|地 땅 지|海 바다 해|春 봄 춘|夏 여름 하|秋 가을 추|冬 겨울 동|雪 눈 설|風 바람 풍|讀 읽을 독|書 글 서|問 물을 문|答 대답 답|話 말씀 화|語 말씀 어|友 벗 우|愛 사랑 애|和 화할 화|平 평평할 평|安 편안 안|幸 다행 행|家 집 가|族 겨레 족|孝 효도 효|力 힘 력|勝 이길 승|成 이룰 성|時 때 시|間 사이 간|朝 아침 조|夜 밤 야|星 별 성|光 빛 광|花 꽃 화|樹 나무 수|林 수풀 림|山 메 산|川 내 천|石 돌 석|音 소리 음|樂 즐거울 락|歌 노래 가|美 아름다울 미|色 빛 색|畫 그림 화|言 말씀 언|行 다닐 행|直 곧을 직|正 바를 정|善 착할 선|德 큰 덕|古 예 고|今 이제 금|新 새 신|始 비로소 시|終 마칠 종|進 나아갈 진|開 열 개|閉 닫을 폐|見 볼 견|聞 들을 문|感 느낄 감|覺 깨달을 각|强 강할 강|弱 약할 약|輕 가벼울 경|重 무거울 중|多 많을 다|少 적을 소|遠 멀 원|近 가까울 근|高 높을 고|深 깊을 심|淸 맑을 청|明 밝을 명|夢 꿈 몽|希 바랄 희|望 바랄 망|志 뜻 지|道 길 도|路 길 로'.split('|').map(x=>({c:x[0],t:x.slice(2)}));
+const IDIOM90=`일석이조|一石二鳥|한 가지 일로 두 가지 이익을 얻음
+유비무환|有備無患|미리 준비하면 걱정할 일이 없음
+고진감래|苦盡甘來|고생 끝에 즐거움이 옴
+대기만성|大器晩成|큰 인물은 늦게 이루어짐
+온고지신|溫故知新|옛것을 익혀 새것을 앎
+이심전심|以心傳心|말하지 않아도 마음이 통함
+작심삼일|作心三日|결심이 사흘을 못 감
+칠전팔기|七顚八起|여러 번 실패해도 다시 일어남
+죽마고우|竹馬故友|어릴 때부터 함께 놀던 친구
+형설지공|螢雪之功|어려움 속에서도 꾸준히 공부함
+청출어람|靑出於藍|제자가 스승보다 나아짐
+역지사지|易地思之|처지를 바꾸어 생각함
+과유불급|過猶不及|지나침은 모자람과 같음
+우공이산|愚公移山|꾸준히 하면 큰일도 이룸
+새옹지마|塞翁之馬|좋은 일과 나쁜 일은 알 수 없음
+다다익선|多多益善|많으면 많을수록 좋음
+동문서답|東問西答|물음과 상관없는 엉뚱한 대답
+동고동락|同苦同樂|괴로움과 즐거움을 함께함
+결초보은|結草報恩|죽어서도 은혜를 잊지 않고 갚음
+각골난망|刻骨難忘|은혜를 뼈에 새겨 잊지 않음
+타산지석|他山之石|남의 잘못도 내게 도움이 됨
+설상가상|雪上加霜|어려운 일이 겹쳐서 일어남
+금상첨화|錦上添花|좋은 일에 좋은 일이 더해짐
+일취월장|日就月將|날마다 달마다 발전함
+자업자득|自業自得|자기가 한 일의 결과를 자기가 받음
+사필귀정|事必歸正|모든 일은 바른 데로 돌아감
+인과응보|因果應報|한 일에 따라 결과를 받음
+권선징악|勸善懲惡|착한 일을 권하고 나쁜 일을 벌함
+십시일반|十匙一飯|여럿이 조금씩 도우면 큰 힘이 됨
+상부상조|相扶相助|서로서로 도움
+견물생심|見物生心|물건을 보면 갖고 싶어짐
+소탐대실|小貪大失|작은 것을 탐내다 큰 것을 잃음
+조삼모사|朝三暮四|얕은꾀로 남을 속임
+어부지리|漁夫之利|둘이 다투는 사이 남이 이익을 봄
+와신상담|臥薪嘗膽|목표를 위해 괴로움을 참고 견딤
+난형난제|難兄難弟|누가 더 나은지 가리기 어려움
+막상막하|莫上莫下|실력 차이가 거의 없음
+백발백중|百發百中|하는 일마다 잘 들어맞음
+백문불여일견|百聞不如一見|백 번 듣기보다 한 번 보는 것이 나음
+천고마비|天高馬肥|하늘이 높고 말이 살찌는 가을
+주경야독|晝耕夜讀|바쁜 가운데서도 틈틈이 공부함
+마이동풍|馬耳東風|남의 말을 귀담아듣지 않음
+우이독경|牛耳讀經|아무리 말해도 알아듣지 못함
+용두사미|龍頭蛇尾|시작은 좋으나 끝이 흐지부지함
+화룡점정|畫龍點睛|가장 중요한 부분을 마무리함
+군계일학|群鷄一鶴|여럿 가운데 가장 뛰어난 사람
+괄목상대|刮目相對|실력이 놀랄 만큼 늚
+관포지교|管鮑之交|서로 깊이 믿는 친구 사이
+수어지교|水魚之交|떨어질 수 없는 가까운 사이
+오리무중|五里霧中|어디로 갈지 알 수 없는 상태
+오십보백보|五十步百步|조금 차이는 있어도 결국 비슷함
+동병상련|同病相憐|비슷한 처지끼리 서로 가엾게 여김
+동상이몽|同床異夢|함께 있어도 생각은 서로 다름
+자포자기|自暴自棄|스스로 포기하고 돌보지 않음
+전화위복|轉禍爲福|나쁜 일이 바뀌어 좋은 일이 됨
+초지일관|初志一貫|처음 먹은 뜻을 끝까지 지킴
+시종일관|始終一貫|처음부터 끝까지 한결같음
+심사숙고|深思熟考|깊이 잘 생각함
+언행일치|言行一致|말과 행동이 같음
+유언비어|流言蜚語|근거 없이 떠도는 소문
+이구동성|異口同聲|여러 사람의 말이 한결같음
+이실직고|以實直告|사실 그대로 말함
+일편단심|一片丹心|변하지 않는 참된 마음
+임기응변|臨機應變|그때그때 알맞게 대처함
+자화자찬|自畫自讚|자기가 한 일을 스스로 칭찬함
+적반하장|賊反荷杖|잘못한 사람이 도리어 화를 냄
+좌정관천|坐井觀天|우물 안에서 하늘을 봄, 좁은 생각
+천재일우|千載一遇|좀처럼 만나기 어려운 좋은 기회
+천진난만|天眞爛漫|꾸밈없이 있는 그대로 순수함
+청천벽력|靑天霹靂|뜻밖에 일어난 큰 사건
+파죽지세|破竹之勢|막힘없이 나아가는 기세
+풍전등화|風前燈火|매우 위태로운 상황
+함흥차사|咸興差使|심부름 간 뒤 소식이 없음
+호시탐탐|虎視眈眈|기회를 노리며 지켜봄
+호연지기|浩然之氣|넓고 큰 마음과 기운
+반신반의|半信半疑|반쯤은 믿고 반쯤은 의심함
+배은망덕|背恩忘德|은혜를 잊고 저버림
+살신성인|殺身成仁|자기를 희생해 옳은 일을 함
+삼고초려|三顧草廬|인재를 얻으려고 정성을 다함
+선견지명|先見之明|앞일을 미리 내다보는 지혜
+속수무책|束手無策|손쓸 방법이 없음
+아전인수|我田引水|자기에게만 이롭게 생각함
+안하무인|眼下無人|잘난 체하며 남을 얕봄
+외유내강|外柔內剛|겉은 부드러우나 속은 굳셈
+일거양득|一擧兩得|한 번에 두 가지를 얻음
+일장일단|一長一短|장점도 있고 단점도 있음
+입신양명|立身揚名|출세하여 이름을 널리 알림
+절차탁마|切磋琢磨|학문과 실력을 갈고닦음
+지피지기|知彼知己|상대를 알고 나를 앎
+촌철살인|寸鐵殺人|짧은 말로 핵심을 찌름`.split('\n').map(x=>{const[e,c,m]=x.split('|');return{e,c,m};});
+const WD_N=3;
+function wordsToday(d=new Date()){
+  const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);   // 이 기기 날짜의 순번(자정에 바뀜)
+  const pick=l=>{const i=n%(l.length/WD_N)*WD_N;return l.slice(i,i+WD_N);};
+  return{hanja:pick(HANJA90),idiom:pick(IDIOM90)};
+}
+function buildWordsCard(){
+  const w=wordsToday();
+  return`<div class="sec wd-card">
+  <div class="sec-t">오늘의 한자 · 사자성어</div>
+  <div class="wd-body"><div class="wd-hs">${w.hanja.map(h=>`<div class="wd-h"><b>${h.c}</b><span>${h.t}</span></div>`).join('')}</div>
+  <div class="wd-is">${w.idiom.map(x=>`<div class="wd-i"><div><b>${x.e}</b><small>${x.c}</small></div><p>${x.m}</p></div>`).join('')}</div></div>
+</div>`;
+}
 function buildLumiCard(){
   const nm=asName(), wake=!!asCfg().wakeWord;
   return`<div class="sec lm-card">
@@ -5276,7 +5395,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.42', APP_CACHE='family-plan-v51'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.43', APP_CACHE='family-plan-v52'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -6943,7 +7062,7 @@ window.addEventListener('popstate', () => {
 // 자정이 지나면 오늘 루틴 구독을 새 날짜로 교체, 벽걸이 화면은 시계를 갱신
 setInterval(()=>{
   if(!S.familyCode)return;
-  if(S.routineDate&&S.routineDate!==todayStr())watchRoutineDay();
+  if(S.routineDate&&S.routineDate!==todayStr()){watchRoutineDay(); rewardRefresh();}   // 오늘의 한자·사자성어도 새 날짜로
   if(KIOSK)render();
 },30000);
 // 인증 완료 후 시작 (실패해도 진행: 오프라인 대응)

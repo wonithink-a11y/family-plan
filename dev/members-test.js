@@ -79,6 +79,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required']});
   const ctx=await browser.newContext({viewport:{width:1280,height:800},deviceScaleFactor:2});
+  await ctx.clock.install({time:new Date(2026,10,24,9,0)});   // 학기 중 화면을 보는 검사라 날짜를 방학 밖으로 고정
   await ctx.addInitScript(MOCK);
   const page=await ctx.newPage(); page.on('pageerror',e=>errs.push(e.message)); page.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
   const ev=(f,a)=>page.evaluate(f,a);

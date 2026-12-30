@@ -80,9 +80,9 @@ const SCH={office:'B10',code:'1234567',name:'시험중학교',kind:'중학교',g
   await ev(()=>planRef().set({periods:[{from:'2026-12-28',to:'2027-02-28'}],rows:planSample()})); await run();
   const home=()=>ev(()=>document.querySelector('.home-cols').innerText); let hm=await home();
   ok(/방학 시간표/.test(hm)&&!/아침 루틴|오늘 시간표 확인|가방/.test(hm)&&!/등교까지/.test(await ev(()=>document.body.innerText)),'방학 기간이면 가로 화면은 루틴 대신 시간 줄, 가방·등교 안내 없음');
-  ok(await ev(()=>{const r=[...document.querySelectorAll('.td-row')];return r[0].classList.contains('now')&&/사자성어/.test(r[0].textContent)&&/수학/.test(r[1].textContent);}),'할 일은 지금 할 일부터'); ok(/리코더/.test(hm),'요청된 준비물이 있으면 아래에 보임');
+  ok(await ev(()=>{const n=document.querySelector('.dl-b.now');return !!n&&/사자성어/.test(n.textContent)&&!/사자성어 듣기/.test(document.querySelector('.td-list').textContent);}),'지금 할 일은 시간 줄에, 할 일 칸에는 시간표 없음'); ok(/리코더/.test(hm),'요청된 준비물이 있으면 아래에 보임');
   await ev(()=>{Object.keys(window.__store).filter(k=>/preps/.test(k)).forEach(k=>delete window.__store[k]);return prepsCol().doc('z').delete();}); await run(); ok(!/준비물/.test(await home()),'준비물이 없으면 준비물 칸도 없음');
-  await page.click('.td-row .pl-ck'); await run(); ok(await ev(()=>/완료\s*1\s*\/\s*16/.test(document.querySelector('.home-cols').innerText)&&document.querySelector('.td-row').classList.contains('on')),'할 일 체크');
+  await page.click('.dl-b.now .pl-ck'); await run(); ok(await ev(()=>/1\s*\/\s*16\s*완료/.test(document.querySelector('.dl-card').innerText)&&document.querySelector('.dl-b.now .pl-ck').classList.contains('on')),'시간 줄에서 할 일 체크');
   const n1=await ev(()=>S.reward.stampCount); for(let i=0;i<3;i++)await ev(i=>toggleRoutine('v'+i),i); await run(); ok(await ev(()=>S.reward.stampCount)===n1&&await ev(()=>routineProgress().all),'방학 루틴을 다 해도 도장은 오르지 않음');
   await ev(()=>{window.__askAnswer=[[{id:'v0',text:'8시에 일어나기'}]];return editRoutine();}); await run(); const rt=await store(ev,'meta/routine'); ok(rt.vac.length===1&&!rt.items,'방학 루틴 편집은 학기 중 목록을 건드리지 않음');
   await ev(()=>planRef().set({periods:[{from:'2027-01-08',to:'2027-02-28'}],rows:planSample()})); await run(); ok(/오늘 시간표 확인/.test(await home()),'기간이 아니면 학기 중 루틴으로 돌아옴');

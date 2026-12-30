@@ -10,6 +10,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox','--allow-file-access-from-files']});
   const ctx=await browser.newContext({viewport:{width:1138,height:712},deviceScaleFactor:1});
+  await ctx.clock.install({time:new Date(2026,10,24,9,0)});   // 학기 중 화면을 보는 검사라 날짜를 방학 밖으로 고정
   await ctx.addInitScript(()=>{localStorage.setItem('fc','TEST');const real=window.fetch.bind(window);window.fetch=(u,o)=>String(u).includes('open-meteo')||String(u).includes('apis.data.go.kr')?Promise.resolve(new Response('{}',{status:500})):real(u,o);});  // 날씨 외부 요청은 가짜로 막음
   const page=await ctx.newPage(); page.on('pageerror',e=>errs.push(e.message)); page.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
   await page.goto('file://'+path.join(tmp,'index_ask.html')); await page.waitForTimeout(800);

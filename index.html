@@ -1277,6 +1277,18 @@ button.td-t{text-align:left;min-height:44px}
 @container (min-height:300px){.nc .pc-m small,.nc .pc-m span{font-size:14px}.nc .pc-m b{font-size:19px}}
 .nc-a{position:absolute;right:8px;bottom:8px;min-width:60px;min-height:44px;padding:8px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--ask-key);color:var(--text);font-size:12px;font-weight:700}
 .demo .pc-s,.demo .pc-0{cursor:default}
+.home-fit .dl-card{overflow:hidden}.dl-card>.sec-h{flex:none}
+.dl-a{min-height:44px;margin:-8px 0 0;padding:0 10px;border-radius:14px;display:flex;align-items:center;gap:6px;background:var(--ask-key);color:var(--text);font-size:12px;font-weight:700;white-space:nowrap}
+.dl-sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}.dl-sc::-webkit-scrollbar{display:none}
+.dl{position:relative}
+.dl-h{position:absolute;left:0;right:0;border-top:1px solid rgba(127,135,170,.28);font-style:normal;color:var(--ask-sub);font-size:12px;font-variant-numeric:tabular-nums}.dl-h span{position:absolute;left:0;top:4px}
+.dl-b{position:absolute;left:40px;right:0;border-radius:14px;display:flex;align-items:center;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--pk) 34%,transparent),color-mix(in srgb,var(--pk) 34%,transparent)),var(--ask-bg,var(--card));color:var(--text)}
+.dl-m{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;gap:10px;padding:0 8px;text-align:left;color:inherit}
+.dl-m .pb-i{width:36px;height:36px;border-radius:12px}.dl-m .pb-t b{font-size:15px;line-height:1.3}.dl-m .pb-t small{display:block;font-size:12px;line-height:1.3;color:inherit}
+.dl-b.sm .pb-i{display:none}.dl-b.sm .pb-t b{font-size:14px;line-height:1.2}.dl-b.sm .pb-t small{line-height:1.2}
+.dl-b.past{opacity:.55}
+.dl-b.now{background:var(--pk);color:var(--pk-ink);z-index:1}.dl-b.now .pb-i{background:rgba(255,255,255,.35)}.dl-b.now .pl-ck i{border-color:var(--pk-ink)}.dl-b.now .pl-ck.on i{border-color:transparent}
+.dl-now{position:absolute;left:0;width:48px;height:3px;margin-top:-1px;border-radius:2px;background:var(--text);z-index:2;pointer-events:none}
 .pk-l{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:20px;font-size:14px;color:var(--ask-sub)}.pk-l>span{display:flex;align-items:center;gap:8px}.pk-l .pb-i{width:32px;height:32px;border-radius:10px}
 .pb.off{background:none;box-shadow:inset 0 0 0 1.5px var(--ask-dot)}.pb.off .pb-i{background:rgba(127,135,170,.16);color:var(--ask-sub)}.pb.off b{color:var(--ask-sub)}
 .pp-s{flex:none;margin-left:auto;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--pk);color:var(--pk-ink)}.pb.off .pp-s{background:var(--ask-key);color:var(--ask-t)}
@@ -2334,7 +2346,7 @@ ${buildClockHeader(isHomeWide()?_plHtml=buildPlanStrip():'')}
   ${buildLumiCard()}
   ${buildHanjaCard()}
   <div class="home-r">
-  ${buildAssessCard()}
+  ${dayLineOn()?buildDayCard():`  ${buildAssessCard()}
   <div class="sec rt-card">
     <div class="sec-h"><div class="sec-t">${isVac()?'방학 아침 루틴':'오늘 아침 루틴'}</div><span class="sec-pill${rp.all?' ok':''}">${rp.n}/${rp.total}${rp.all?' 완료':''}</span></div>
     <div class="rt-prog"><div class="rt-prog-fill" style="width:${rp.total?Math.round(rp.n/rp.total*100):0}%"></div></div>
@@ -2342,7 +2354,8 @@ ${buildClockHeader(isHomeWide()?_plHtml=buildPlanStrip():'')}
     ${STAMP_ON?'<div class="note">모두 체크하면 칭찬 도장이 자동으로 +1 돼요 (하루 한 번)</div>':''}
     <button class="ghost-btn" onclick="editRoutine()">루틴 항목 편집</button>
   </div>
-  ${STAMP_ON?buildStampCard(cnt,total,open):''}
+  ${STAMP_ON?buildStampCard(cnt,total,open):''}`}
+  ${dayLineOn()&&STAMP_ON?buildStampCard(cnt,total,open):''}
   </div>
   </div>`}
 </div>`;
@@ -4276,6 +4289,7 @@ function buildClockHeader(strip){
 function fpClockTick(){
   const ps=document.getElementById('pl-strip'); if(ps){const h=buildPlanStrip(); if(h!==_plHtml)ps.outerHTML=_plHtml=h;}   // 시각이 되면 '지금 할 일'이 바뀐다
   const nc=document.getElementById('nc-ring'); if(nc&&planOn(todayStr())){const h=nowRing(); if(h!==_ncHtml)nc.innerHTML=_ncHtml=h;}
+  const dl=document.getElementById('dl-sc'); if(dl&&planOn(todayStr())){const was=_dlCur, h=dayLine(); if(h!==_dlHtml){const top=dl.scrollTop; dl.innerHTML=_dlHtml=h; dl.scrollTop=top; if(was!==_dlCur)dayLineSeek();}}
   const t=document.getElementById('fp-time'); if(!t)return;
   const now=new Date(), DOW=['일','월','화','수','목','금','토'];
   const v=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'); if(t.textContent!==v)t.textContent=v;
@@ -4291,6 +4305,27 @@ const nowRing=()=>{const n=new Date();return planClock(planRows(n.getDay()),n.ge
 function buildNowCard(rows){
   const a=rows[0], b=a&&dBadge(a.d,a.done,getColor(a.subject));
   return`<div class="sec nc${a?' has':''}"><button class="nc-b" id="nc-ring" onclick="S.planSeg='plan';openPlan()" aria-label="방학 시간표 열기">${_ncHtml=nowRing()}</button>${a?`<button class="nc-a" onclick="setTab('list')" aria-label="수행평가 ${rows.length}개 보기"><span class="as-dd" style="background:${b.c}">${b.t}</span><span>수행평가 ${rows.length}</span></button>`:''}</div>`;
+}
+// 가로 화면의 방학: 원과 아침 루틴 대신 시간표를 세로 한 줄로 길게 보여 준다(허남원님 요청 2026-12-30). 높이는 걸리는 시간만큼, 지금 시각이 보이게 맞춘다
+const DLX=2.4;   // 1분 = 2.4px: 가장 짧은 20분 칸도 누를 수 있는 높이
+let _dlHtml='', _dlCur='';
+const dayLineOn=()=>isHomeWide()&&ringOn();
+function dayLine(){
+  const n=new Date(), t=n.getHours()*60+n.getMinutes(), sp=planSpans(planRows(n.getDay()));
+  const wrap=sp.find(x=>t<x.wrap), L=wrap?[{...wrap,s:0,e:wrap.wrap,cont:true},...sp]:sp;   // 새벽에는 어젯밤부터 이어지는 잠 칸을 맨 위에
+  const t0=Math.floor(Math.max(0,Math.min(L[0].s,t))/60)*60, y=m=>(m-t0)*DLX, cur=L.filter(x=>x.s<=t&&t<x.e).pop();
+  _dlCur=cur?cur.r.id:'';
+  let h=''; for(let m=t0;m<1440;m+=60)h+=`<i class="dl-h" style="top:${y(m)}px"><span>${m/60}시</span></i>`;
+  L.forEach(x=>{const r=x.r, c=x===cur, on=planDone(r), d=x.e-x.s;
+    h+=`<div class="dl-b pk-${x.k}${c?' now':x.e<=t?' past':''}${d<30?' sm':''}" style="top:${y(x.s)}px;height:${d*DLX-3}px"><button class="dl-m" onclick="S.planSeg='plan';openPlan()" aria-label="${esc(r.s)} ${esc(r.text)}, 방학 시간표 열기"><span class="pb-i">${uiIco(PK[x.k][1],20)}</span><span class="pb-t"><b>${esc(r.text)}</b><small>${x.cont?phm(x.e)+'까지':esc(r.s)+(r.e?' ~ '+esc(r.e):'부터')}${c?' · 지금':''}</small></span></button>${c&&!on&&PLAN_GO[r.go]?planGoBtn(r.go):''}${planCk(r)}</div>`;});
+  return`<div class="dl" style="height:${y(1440)}px">${h}<i class="dl-now" style="top:${y(t)}px"></i></div>`;
+}
+// 지금 시각을 칸 위에서 3분의 1쯤에 둔다
+function dayLineSeek(){const b=document.getElementById('dl-sc'), l=b&&b.querySelector('.dl-now'); if(l)b.scrollTop=l.offsetTop-b.clientHeight/3;}
+function buildDayCard(){
+  const g=asAssessGroups(), rows=[...g.today,...g.soon,...g.late], a=rows[0], bd=a&&dBadge(a.d,a.done,getColor(a.subject));
+  const all=planRows(new Date().getDay()), n=all.filter(planDone).length;
+  return`<div class="sec dl-card"><div class="sec-h"><div class="sec-t">방학 시간표</div><span class="hf-pe">${a?`<button class="dl-a" onclick="setTab('list')" aria-label="수행평가 ${rows.length}개 보기"><span class="as-dd" style="background:${bd.c}">${bd.t}</span>수행평가 ${rows.length}</button>`:''}<span class="sec-pill${n===all.length?' ok':''}">${n}/${all.length} 완료</span></span></div><div class="dl-sc" id="dl-sc">${_dlHtml=dayLine()}</div></div>`;
 }
 function buildAssessCard(){
   const g=asAssessGroups();
@@ -6076,7 +6111,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.58', APP_CACHE='family-plan-v67'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.59', APP_CACHE='family-plan-v68'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -7218,7 +7253,7 @@ function render(){
   if(!S.familyCode){document.getElementById('app').innerHTML=buildWelcome();return;}
   syncBar();
   if(KIOSK){document.getElementById('app').innerHTML=buildWallView();wdFit();return;}
-  const scrollTop=document.querySelector('.screen')?.scrollTop||0, tdTop=document.querySelector('.td-list')?.scrollTop||0;
+  const scrollTop=document.querySelector('.screen')?.scrollTop||0, tdTop=document.querySelector('.td-list')?.scrollTop||0, dlTop=document.getElementById('dl-sc')?.scrollTop;
   let main='';
   if(S.tab==='list')main=subSeg(S.lsSub,'setLsSub',[['study',(uiIco('book',16)+' 플래너')],['list',(uiIco('clipboard',16)+' 수행평가')],['stats',(uiIco('chart',16)+' 통계·성적')]])(S.lsSub==='study'?buildStudyView():S.lsSub==='stats'?buildStatsView():buildListView());
   else if(S.tab==='events')main=subSeg(S.evSub,'setEvSub',[['cal',(uiIco('cal',16)+' 달력')],['list',(uiIco('note',16)+' 일정 목록')],['plan',(uiIco('clock',16)+' 시간표')]])(S.evSub==='list'?buildEventsView():S.evSub==='plan'?buildPlanView():buildCalView());
@@ -7243,6 +7278,7 @@ function render(){
   const banner=S.showBanner&&!isPWA()?`<div class="install-banner" onclick="setState({showBanner:false})"><span>홈 화면에 추가하면 앱처럼 사용할 수 있어요!</span><span></span></div>`:'';
   document.getElementById('app').innerHTML=banner+`<div class="app-wrap" style="display:flex;flex-direction:column;height:${S.showBanner&&!isPWA()?'calc(100vh - 38px)':'100vh'}">${main}${nav}</div>${ov}`;
   wdFit(); const sc=document.querySelector('.screen');if(sc)sc.scrollTop=scrollTop; const tl=tdTop&&document.querySelector('.td-list'); if(tl)tl.scrollTop=tdTop;   // 체크해도 보던 자리 그대로
+  const dl=document.getElementById('dl-sc'); if(dl){if(dlTop==null)dayLineSeek(); else dl.scrollTop=dlTop;}
   if(S.overlay){requestAnimationFrame(()=>requestAnimationFrame(()=>{const ov=document.getElementById('ov');if(ov)ov.classList.add('open');}));}
     window.__up=true;
   }catch(e){

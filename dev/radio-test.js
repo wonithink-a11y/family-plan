@@ -110,6 +110,17 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   await ev(()=>{rdRun({kind:'sj',quiz:true});}); ok(await until(()=>R.phase==='quiz'&&R.kind==='sj'),'"문제만"은 그대로 문제를 냄'); await ev(()=>rdClose()); await page.waitForTimeout(150); await ev(()=>radioOpen({}));
   await ev(()=>document.querySelectorAll('.rd-seg button')[0].click()); ok(await until(()=>S.radio.noq===false),'다시 문제도 풀기'); await ev(right);
 
+  console.log('\n[5d] 왼쪽 칸으로 이어 들을 것 고르기(실제 누르기)');
+  await ev(()=>rdHome()); const picks=()=>ev(()=>[...document.querySelectorAll('.rd-pick')].map(b=>+(b.getAttribute('aria-checked')==='true')).join('')), big=()=>ev(()=>document.querySelector('.rd-big span').firstChild.textContent);
+  ok(await picks()==='1111'&&await big()==='이어서 모두 듣기','처음에는 모두 고름');
+  await page.click('.rd-seg button >> nth=1'); ok(await until(()=>S.radio.noq===true),'문제 선택 단추가 손가락 누르기로 바뀜'); await page.click('.rd-seg button >> nth=0'); await until(()=>S.radio.noq===false);
+  await page.click('.rd-pick >> nth=2'); await page.click('.rd-pick >> nth=3'); ok(await until(()=>String(S.radio.off)==='en,my')&&await picks()==='1100'&&await big()==='고른 것 이어 듣기'&&String((await store(ev,'meta/radio')).off)==='en,my','눌러서 빼면 가족 기록에 남음');
+  const before=await store(ev,'meta/radio'); await ev(()=>{window.__reply=()=>R.q&&R.phase==='quiz'?(R.q.a+1)+'번':'';}); await page.click('.rd-big'); ok(await until(()=>R.phase==='done')&&await ev(()=>R.res.map(r=>r.kind).join())==='sj,vc','고른 것만 이어서 들음'); const after=await store(ev,'meta/radio'); ok(after.en===before.en&&after.my===before.my,'뺀 것은 자리가 그대로');
+  await page.waitForTimeout(150); await ev(()=>rdHome()); await page.click('.rd-pick >> nth=0'); await page.click('.rd-pick >> nth=1'); ok(await until(()=>!!document.querySelector('.rd-big:disabled'))&&await big()==='들을 것을 골라 주세요','다 빼면 큰 단추는 안 눌림');
+  await ev(()=>{rdRun({kind:'all'});}); ok(await until(()=>R.phase==='home'&&/골라 주세요/.test(R.note)),'말로 "라디오" 해도 안내만');
+  await page.click('.rd-pick >> nth=1'); await until(()=>rdKinds().join()==='vc'); ok(await ev(()=>{S.planDay={vc:{n:10}};const a=rdDoneToday();S.planDay={sj:{n:5}};return a&&!rdDoneToday();}),'사자성어를 뺀 날은 고른 것을 들으면 아침 라디오 완료');
+  for(const i of [0,2,3]){await page.click(`.rd-pick >> nth=${i}`);} ok(await until(()=>String(S.radio.off)==='')&&await picks()==='1111','다시 모두 고름'); await ev(()=>{S.planDay=null;rdClose();return radioOpen({});}); await ev(right);
+
   console.log('\n[6] 신화, 소리·마이크가 안 될 때');
   await ev(()=>{window.__noMp3=true;window.__said=[];rdRun({kind:'my'});}); ok(await until(()=>R.phase==='done')&&(await day(ev)).my&&(await ev(()=>window.__said)).includes('옛날 옛날에.'),'mp3 를 못 받으면 기기 음성으로 읽고 완료까지');
   await ev(()=>{window.__noMp3=false;window.__reply=()=>'음 글쎄';rdRun({kind:'my',quiz:true});}); ok(await until(()=>R.phase==='quiz'&&!R.mic&&/눌러/.test(R.note)),'세 번 못 알아들으면 단추로 안내');

@@ -1336,6 +1336,10 @@ button.td-t{text-align:left;min-height:44px}
 .rd-it b{display:block;font-size:18px;font-weight:700}
 .rd-it small{display:block;font-size:14px;line-height:1.5;color:var(--ask-sub);word-break:keep-all}
 .rd-it .pl-ck{pointer-events:none;width:28px}
+.rd-it>.rd-seg{display:flex;flex:none;gap:4px;padding:4px;border-radius:16px;border:1px solid var(--ask-line)}
+.rd-seg button{flex:1;min-height:44px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:700;color:var(--ask-sub);white-space:nowrap}
+.rd-seg button[aria-pressed=true]{background:var(--ask-pri);color:var(--ask-pri-t)}
+@media (max-width:767px){.rd-it>.rd-seg{flex-basis:100%}}
 .rd-big{min-height:64px;border-radius:18px;font-size:20px;font-weight:700;background:var(--ask-pri);color:var(--ask-pri-t);display:flex;align-items:center;justify-content:center;gap:12px}
 .rd-act{display:flex;gap:12px;flex-wrap:wrap}
 .rd-act>*{flex:1;justify-content:center;min-height:52px;text-decoration:none}
@@ -5151,7 +5155,7 @@ async function rdRun(o){
   if(!kinds.length){R.phase='home'; R.note=RD_NM[o.kind]+' 라디오는 아직 열지 않았어요. 받은 링크를 한 번 눌러 주세요.'; rdRender(); return;}
   R.phase='play'; R.ran=all?'all':o.kind;
   for(const k of kinds){
-    const set=rdSet(k,o.more), asks=k==='sj'||k==='my'; R.kind=R.last=k;
+    const set=rdSet(k,o.more), asks=k==='my'||(k==='sj'&&(!!o.quiz||!rdNoQ())); R.kind=R.last=k;
     if(!o.quiz||!asks){
       R.items=set.items; R.i=0; R.phase='play'; R.li=0; R.playing=true; rdRender();
       await rdSay(k==='my'?'오늘의 신화예요.':RD_NM[k]+' '+set.items.length+'개를 들려드릴게요.'); if(tok!==R.tok)return;
@@ -5165,6 +5169,13 @@ async function rdRun(o){
   R.phase='done'; rdRender(); await rdSay('오늘 라디오를 끝냈어요.'); if(tok===R.tok&&R.phase==='done'&&rdMicOn())rdVoice();
 }
 /* 라디오 안에서 말로 고르기: "어휘", "영어 단어 들려줘", "더 들려줘", "그만" */
+/* 사자성어를 들은 뒤 문제를 낼지. 바꾸기 전까지 가족 기록(meta/radio.noq)에 남는다. '문제만'·"문제 내 줘"는 따로 시킨 것이라 그대로 낸다 */
+const rdNoQ=()=>!!(S.radio||{}).noq;
+async function rdSetNoQ(noq){
+  S.radio={...S.radio,noq}; rdRender();
+  try{await radioRef().set({noq},{merge:true});}catch(e){notify('저장하지 못했어요. 인터넷을 확인해 주세요.',{kind:'error'});}
+}
+const rdQSeg=()=>`<span class="rd-seg" role="group" aria-label="사자성어를 들은 뒤 문제">${[[false,'문제도 풀기'],[true,'이야기만']].map(x=>`<button aria-pressed="${rdNoQ()===x[0]}" onclick="rdSetNoQ(${x[0]})">${x[1]}</button>`).join('')}</span>`;
 /* 들은 것을 문제은행에 남기기: 문제은행은 바깥 자료를 못 받으므로 링크의 주소 끝(#fp-v30-e20-s10-m2)에 종류마다 지금까지 들은 개수를 담아 연다 */
 function fpRecLink(){
   const r=S.radio||{}, h=[['v','vc'],['e','en'],['s','sj'],['m','my']].filter(x=>r[x[1]]>0).map(x=>'-'+x[0]+r[x[1]]).join('');
@@ -5333,7 +5344,7 @@ function rdRender(){
       const nm=RD_NM[k]+' '+rdUnit(k);
       if(!R.data[k])return`<div class="rd-it">${ck(false)}<div><b>${nm}</b><small>받은 '어휘·영어 라디오' 링크를 한 번 누르면 열려요</small></div></div>`;
       const set=rdSet(k), on=!!day[k];
-      return`<div class="rd-it">${ck(on)}<div><b>${nm}</b><small>${esc(set.items.map(x=>x.e).join(', '))}</small></div><button class="pl-go" onclick="rdRun({kind:'${k}'})">${on?'다시':'듣기'}</button>${on?`<button class="pl-go" onclick="rdRun({kind:'${k}',more:true})">${rdUnit(k)} 더</button>`:''}${k==='sj'?`<button class="pl-go" onclick="rdRun({kind:'sj',quiz:true})">문제만</button>`:''}</div>`;
+      return`<div class="rd-it">${ck(on)}<div><b>${nm}</b><small>${esc(set.items.map(x=>x.e).join(', '))}</small></div>${k==='sj'?rdQSeg():''}<button class="pl-go" onclick="rdRun({kind:'${k}'})">${on?'다시':'듣기'}</button>${on?`<button class="pl-go" onclick="rdRun({kind:'${k}',more:true})">${rdUnit(k)} 더</button>`:''}${k==='sj'?`<button class="pl-go" onclick="rdRun({kind:'sj',quiz:true})">문제만</button>`:''}</div>`;
     };
     b=`<button class="rd-big" onclick="rdRun({kind:'all'})">${uiIco('speaker',24)} 이어서 모두 듣기</button>
 <div class="rd-list">${RD_KINDS.map(row).join('')}
@@ -5343,7 +5354,7 @@ ${fpRecLink()}${note}${sr?`<div class="rd-act">${R.mic?`<button class="pl-go" on
     const it=R.items[R.i]; ttl=R.kind==='my'?'오늘의 신화':RD_NM[R.kind]+' '+(R.i+1)+' / '+R.items.length;
     b=`${R.items.length>1?dots(R.items.length,i=>i<=R.i?'on':''):''}<div>${it.c?`<div class="rd-c" lang="zh-Hant">${esc(it.c)}</div>`:''}<div class="rd-e">${esc(it.e)}</div>${R.kind==='en'?`<div class="rd-note">${esc(it.m)}</div>`:''}</div><div class="rd-l" id="rd-l">${esc(it.L[R.li]||'')}</div>
 <div class="rd-ctl"><button onclick="rdMove(-1)" aria-label="이전">${uiIco('prev',26)}</button><button class="pp" onclick="rdToggle()" aria-label="${R.playing?'잠시 멈춤':'재생'}">${uiIco(R.playing?'pause':'play',34)}</button><button onclick="rdMove(1)" aria-label="다음">${uiIco('next',26)}</button></div>${note}
-${R.kind==='sj'||R.kind==='my'?'<div class="rd-act"><button class="pl-go" onclick="rdMove(9)">바로 문제 풀기</button></div>':''}`;
+${(R.kind==='sj'&&!rdNoQ())||R.kind==='my'?'<div class="rd-act"><button class="pl-go" onclick="rdMove(9)">바로 문제 풀기</button></div>':''}`;
   }else if(R.phase==='quiz'){
     const q=R.q, done=R.pick!==null; ttl='문제 풀기';
     b=`${dots(R.total,i=>i<R.got?'ok':'')}<div class="rd-q">${esc(q.t).replace(/\n/g,'<br>')}</div>
@@ -6187,7 +6198,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.63', APP_CACHE='family-plan-v72'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.64', APP_CACHE='family-plan-v73'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

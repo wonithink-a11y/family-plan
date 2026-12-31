@@ -101,7 +101,7 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   await ev(()=>{window.__reply=()=>'그만';rdVoiceTap();}); ok(await until(()=>!R.open),'"그만"이라고 하면 닫힘'); await ev(()=>{window.__reply=()=>'';return radioOpen({});}); await ev(right);
 
   console.log('\n[5c] 사자성어 "이야기만": 바꾸기 전까지 문제 없이');
-  await ev(()=>rdHome()); const seg=()=>ev(()=>[...document.querySelectorAll('.rd-seg button')].map(b=>b.textContent+':'+b.getAttribute('aria-pressed')).join());
+  await ev(()=>rdHome()); const seg=()=>ev(()=>[...document.querySelectorAll('.rd-seg:not(.rd-cnt) button')].map(b=>b.textContent+':'+b.getAttribute('aria-pressed')).join());
   ok(await seg()==='문제도 풀기:true,이야기만:false','처음에는 문제도 풀기');
   await ev(()=>document.querySelectorAll('.rd-seg button')[1].click()); ok(await until(()=>S.radio.noq===true)&&(await store(ev,'meta/radio')).noq===true&&await seg()==='문제도 풀기:false,이야기만:true','이야기만을 고르면 가족 기록에 저장');
   const sj0=(await store(ev,'meta/radio')).sj; await ev(()=>{window.__reply=()=>'';rdRun({kind:'sj',more:true});}); ok(await until(()=>R.phase==='play'&&!!R.end)&&await ev(()=>!/바로 문제 풀기/.test(document.getElementById('rd-root').textContent)),'듣는 화면에 문제 단추 없음');
@@ -120,6 +120,12 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   await ev(()=>{rdRun({kind:'all'});}); ok(await until(()=>R.phase==='home'&&/골라 주세요/.test(R.note)),'말로 "라디오" 해도 안내만');
   await page.click('.rd-pick >> nth=1'); await until(()=>rdKinds().join()==='vc'); ok(await ev(()=>{S.planDay={vc:{n:10}};const a=rdDoneToday();S.planDay={sj:{n:5}};return a&&!rdDoneToday();}),'사자성어를 뺀 날은 고른 것을 들으면 아침 라디오 완료');
   for(const i of [0,2,3]){await page.click(`.rd-pick >> nth=${i}`);} ok(await until(()=>String(S.radio.off)==='')&&await picks()==='1111','다시 모두 고름'); await ev(()=>{S.planDay=null;rdClose();return radioOpen({});}); await ev(right);
+
+  console.log('\n[5e] 어휘·영어 단어 10개/20개(실제 누르기)');
+  await ev(()=>rdHome()); const pos=(await store(ev,'meta/radio')).vc; await page.click('.rd-cnt >> nth=0 >> text=20개'); ok(await until(()=>S.radio.cnt&&S.radio.cnt.vc===20)&&(await store(ev,'meta/radio')).cnt.vc===20&&await ev(()=>/어휘 20개/.test(document.querySelector('.rd-list').textContent)&&/영어 단어 10개/.test(document.querySelector('.rd-list').textContent)),'어휘만 20개로, 가족 기록에 저장');
+  await ev(()=>{window.__srcs=[];window.__reply=()=>'';rdRun({kind:'vc',more:true});}); ok(await until(()=>R.phase==='done')&&(await page.waitForTimeout(150),(await store(ev,'meta/radio')).vc===pos+20)&&await ev(()=>window.__srcs.length)===20,'20개를 듣고 다음 자리는 20개 뒤');
+  ok(await ev(()=>[...document.querySelectorAll('.rd-act button')].some(b=>b.textContent==='어휘 20개 더 듣기')&&stAll().some(t=>t.t==='어휘 20개 듣기')),'끝 화면 "20개 더", 공부 기록도 20개');
+  await page.waitForTimeout(150); await ev(()=>rdHome()); await page.click('.rd-cnt >> nth=0 >> text=10개'); ok(await until(()=>S.radio.cnt.vc===10),'다시 10개'); await ev(right);
 
   console.log('\n[6] 신화, 소리·마이크가 안 될 때');
   await ev(()=>{window.__noMp3=true;window.__said=[];rdRun({kind:'my'});}); ok(await until(()=>R.phase==='done')&&(await day(ev)).my&&(await ev(()=>window.__said)).includes('옛날 옛날에.'),'mp3 를 못 받으면 기기 음성으로 읽고 완료까지');

@@ -1335,7 +1335,9 @@ button.td-t{text-align:left;min-height:44px}
 .rd-it>div{flex:1;min-width:0}
 .rd-it b{display:block;font-size:18px;font-weight:700}
 .rd-it small{display:block;font-size:14px;line-height:1.5;color:var(--ask-sub);word-break:keep-all}
-.rd-it .pl-ck{pointer-events:none;width:28px}
+.rd-it .pl-ck.on i{background:var(--ask-pri);color:var(--ask-pri-t)}
+.rd-done{font-style:normal;font-weight:700;color:#0B7A53}[data-theme=dark] .rd-done{color:#4ADE9A}
+.rd-big span{display:flex;flex-direction:column;align-items:center;line-height:1.3}.rd-big small{font-size:13px;font-weight:500}.rd-big:disabled{opacity:.55}
 .rd-it>.rd-seg{display:flex;flex:none;gap:4px;padding:4px;border-radius:16px;border:1px solid var(--ask-line)}
 .rd-seg button{flex:1;min-height:44px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:700;color:var(--ask-sub);white-space:nowrap}
 .rd-seg button[aria-pressed=true]{background:var(--ask-pri);color:var(--ask-pri-t)}
@@ -1344,7 +1346,7 @@ button.td-t{text-align:left;min-height:44px}
 .rd-act{display:flex;gap:12px;flex-wrap:wrap}
 .rd-act>*{flex:1;justify-content:center;min-height:52px;text-decoration:none}
 @media (max-width:767px){.rd-ov{padding-left:16px;padding-right:16px}.rd-os{grid-template-columns:1fr}.rd-os button{min-height:60px}}
-@media (max-width:479px){.rd-it{flex-wrap:wrap}.rd-it>div{flex-basis:calc(100% - 52px)}.rd-it .pl-go{flex:1 1 40%;justify-content:center}}
+@media (max-width:479px){.rd-it{flex-wrap:wrap}.rd-it>div{flex-basis:calc(100% - 68px)}.rd-it .pl-go{flex:1 1 40%;justify-content:center}}
 @media (max-height:760px) and (min-width:768px){.rd-in{gap:10px;padding:4px 0}.rd-c{font-size:72px}.rd-it{min-height:64px;padding:8px 4px}}
 /* ── 우리집 가족별 3칸 (가로 태블릿) ── */
 .hh-who{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(127,135,170,.16);align-self:center}
@@ -3326,7 +3328,7 @@ const AS_TOOLS=[
   {name:'add_study',description:'공부 플래너에 할 공부를 넣는다. 사용자 확인을 기다린다.',parameters:{type:'OBJECT',properties:{subject:{type:'STRING',description:'과목'},text:{type:'STRING',description:'할 공부 (예: 2단원 문제 풀기)'},date:{type:'STRING',description:'YYYY-MM-DD'},minutes:{type:'NUMBER',description:'걸리는 시간(분, 선택)'}},required:['subject','text','date']}},
   {name:'get_weather',description:'기상청 기준 오늘·내일 날씨, 우산·옷차림 안내를 가져온다.'},
   {name:'get_routine_status',description:'오늘 아침 루틴의 항목별 완료 여부와 오늘 할 일 완료 수를 가져온다.'},
-  {name:'play_radio',description:'사자성어·어휘·영어 단어·신화를 들려주는 아침 라디오 화면을 연다. "사자성어 들려줘", "어휘 들려줘", "영어 단어 더 들려줘", "사자성어 문제 내 줘"에 쓴다. 뜻을 묻는 질문에는 쓰지 않는다.',parameters:{type:'OBJECT',properties:{kind:{type:'STRING',description:'sj=사자성어, vc=어휘, en=영어 단어, my=신화, hist=역사 교과서, all=넷 모두'},quiz_only:{type:'BOOLEAN',description:'듣지 않고 문제만 풀 때 true (사자성어·신화만)'},more:{type:'BOOLEAN',description:'"더", "다음 것"을 들려 달라고 하면 true'}},required:['kind']}},
+  {name:'play_radio',description:'사자성어·어휘·영어 단어·신화를 들려주는 아침 라디오 화면을 연다. "사자성어 들려줘", "어휘 들려줘", "영어 단어 더 들려줘", "사자성어 문제 내 줘"에 쓴다. 뜻을 묻는 질문에는 쓰지 않는다.',parameters:{type:'OBJECT',properties:{kind:{type:'STRING',description:'sj=사자성어, vc=어휘, en=영어 단어, my=신화, hist=역사 교과서, all=골라 둔 것 모두'},quiz_only:{type:'BOOLEAN',description:'듣지 않고 문제만 풀 때 true (사자성어·신화만)'},more:{type:'BOOLEAN',description:'"더", "다음 것"을 들려 달라고 하면 true'}},required:['kind']}},
   {name:'resolve_date',description:'"다음 주 금요일", "모레", "12월 3일" 같은 말을 YYYY-MM-DD 로 바꾼다. 상대적인 날짜는 직접 계산하지 말고 이 도구를 쓴다.',parameters:{type:'OBJECT',properties:{text:{type:'STRING',description:'날짜 표현'}},required:['text']}},
   {name:'confirm_pending_action',description:'확인을 기다리는 등록·변경을 실제로 실행한다. 사용자가 방금 "네/응/맞아"처럼 동의한 경우에만 부른다.'},
   {name:'cancel_pending_action',description:'확인을 기다리는 등록·변경을 취소한다. 사용자가 거절하거나 내용을 바꾸려 할 때 부른다.'}
@@ -4453,7 +4455,7 @@ function stWrite(rows,meta){
 const ST_RD={sj:'사자성어 5개 듣기',vc:'어휘 10개 듣기',en:'영어 단어 10개 듣기',my:'신화 1편 듣기'}, stRdId=(k,d)=>'rd-'+k+'-'+d;
 function stRadioDone(k,d){if(ST_RD[k])stWrite([[{...stNew({d,s:'라디오',t:ST_RD[k],m:10,k:'radio'}),id:stRdId(k,d),done:Date.now()}]]);}
 function stDay(d){
-  const l=stOn(d), dn=(S.planDay||{}).sj; if(d!==todayStr()||l.some(t=>t.id===stRdId('sj',d))||!(dn||(S.radio&&S.radio.key)))return l;
+  const l=stOn(d), dn=(S.planDay||{}).sj; if(d!==todayStr()||l.some(t=>t.id===stRdId('sj',d))||!(dn||(S.radio&&S.radio.key&&rdKinds().includes('sj'))))return l;
   return[{id:stRdId('sj',d),d,s:'라디오',t:ST_RD.sj,m:10,k:'radio',done:dn?dn.ts||1:0,auto:1},...l];
 }
 const stFind=id=>stAll().find(t=>t.id===id);
@@ -4608,7 +4610,7 @@ const planOn=d=>!!(S.plan&&(S.plan.rows||[]).length&&vacOf(d));
 const planSort=l=>l.slice().sort((a,b)=>a.s.localeCompare(b.s));
 const planRows=dow=>planSort(((S.plan&&S.plan.rows)||[]).filter(r=>(r.days||PLAN_ALL).includes(dow)));
 // 연결된 활동을 끝내면 저절로 체크된다. 손으로 바꾼 값이 있으면 그 값이 먼저다
-const planAuto=r=>{const d=S.planDay||{};return !!(r.go==='radio'?d.sj:r.go&&d[r.go]);};
+const planAuto=r=>{const d=S.planDay||{};return !!(r.go==='radio'?rdDoneToday():r.go&&d[r.go]);};
 const planDone=r=>{const v=((S.planDay||{}).done||{})[r.id];return v==null?planAuto(r):!!v;};
 function planNow(now){
   if(!planOn(todayStr()))return null;
@@ -4639,19 +4641,19 @@ function buildPlanStrip(wall){
   else if(p&&(p.cur||p.next)){
     const r=p.cur||p.next; if(p.cur){ck=planCk(r); if(PLAN_GO[r.go]&&!planDone(r))go=r.go;}
     txt=`<span class="pl-k">${p.cur?'지금':'다음'}</span><b>${esc(r.s)} ${esc(r.text)}</b><span class="pl-sub">${p.cur&&p.next?'다음 '+esc(p.next.s)+' '+esc(p.next.text)+' · ':''}${p.n}/${p.rows.length} 완료</span>`;
-  }else txt=`<span class="pl-k">아침 라디오</span><b>${d.sj?'오늘 사자성어를 다 들었어요':'오늘의 사자성어 '+RD_N+'개'}</b>${p?`<span class="pl-sub">시간표 ${p.n}/${p.rows.length} 완료</span>`:''}`;
+  }else txt=`<span class="pl-k">아침 라디오</span><b>${rdKinds().includes('sj')?(d.sj?'오늘 사자성어를 다 들었어요':'오늘의 사자성어 '+RD_N+'개'):rdDoneToday()?'오늘 라디오를 다 들었어요':'골라 둔 라디오 듣기'}</b>${p?`<span class="pl-sub">시간표 ${p.n}/${p.rows.length} 완료</span>`:''}`;
   const now=wall?`<div class="pl-now">${txt}</div>`:`<button class="pl-now" onclick="${sc&&sc.act||'openPlan()'}" aria-label="${sc&&sc.act?'반 고르기':'시간표 열기'}">${txt}</button>`;
-  return`<div class="${wall?'w-plan':'sec pl-strip'}${sc?' sch':''}"${wall?'':' id="pl-strip"'}>${now}${planGoBtn(go,go!=='radio'||!d.sj)}${ck}</div>`;
+  return`<div class="${wall?'w-plan':'sec pl-strip'}${sc?' sch':''}"${wall?'':' id="pl-strip"'}>${now}${planGoBtn(go,go!=='radio'||!rdDoneToday())}${ck}</div>`;
 }
 function openPlan(){setState({tab:'events',evSub:'plan',overlay:null,activeId:null,form:null,planDow:null,planSeg:null,schDay:null});}
 const planSeg=()=>S.planSeg||(!isVac()&&S.school?'school':'plan');
 const planSegBar=()=>`<div class="pl-days pl-seg">${[['plan','방학'],['school','학교']].map(([k,n])=>`<button class="${planSeg()===k?'sel':''}" onclick="setState({planSeg:'${k}'})" aria-pressed="${planSeg()===k}">${n}</button>`).join('')}</div>`;
 function radioCard(){
   const d=S.planDay||{}, cnt=(S.radio&&S.radio.sj)||0;
-  return`<div class="sec"><div class="sec-h"><div class="sec-t">아침 라디오</div>${d.sj?'<span class="sec-pill ok">오늘 완료</span>':''}</div>
+  return`<div class="sec"><div class="sec-h"><div class="sec-t">아침 라디오</div>${rdDoneToday()?'<span class="sec-pill ok">오늘 완료</span>':''}</div>
 <div class="note">사자성어·어휘·영어 단어·신화 가운데 골라 들어요. ${esc(asName())}에게 “어휘 들려줘”라고 말해도 시작돼요.</div>
 ${d.sj&&d.sj.total?`<div class="note">오늘 ${d.sj.total}문제 중 ${d.sj.first}개를 한 번에 맞혔어요.</div>`:''}<div class="note">지금까지 사자성어 ${cnt}개 · 어휘 ${(S.radio&&S.radio.vc)||0}개 · 영어 단어 ${(S.radio&&S.radio.en)||0}개를 끝냈어요.</div>
-<div class="pl-acts"><button class="pl-go${d.sj?'':' pri'}" onclick="radioOpen({})">${uiIco('speaker',18)} 라디오 열기</button></div></div>`;
+<div class="pl-acts"><button class="pl-go${rdDoneToday()?'':' pri'}" onclick="radioOpen({})">${uiIco('speaker',18)} 라디오 열기</button></div></div>`;
 }
 // 시간 칸 표. 고칠 때 빈 칸을 누르면 그 요일·시각으로 새 칸을 적는다. 한 시간을 다 덮는 일은 다음 줄에 '이어서'로 보인다
 function planGrid(dows,ed){
@@ -5151,8 +5153,8 @@ document.addEventListener('visibilitychange',()=>{if(R.open&&document.visibility
 async function rdSay(t){asStopSpeak(); await asSpeakDevice(t,_speakId);}
 // 순서: 사자성어 → 문제 → 어휘 → 영어 단어 → 신화 → 문제. 어휘·영어 단어는 듣기만 한다
 async function rdRun(o){
-  rdStop(); const tok=R.tok, all=!o.kind||o.kind==='all', kinds=(all?RD_KINDS:[o.kind]).filter(k=>R.data[k]); R.note=''; R.res=[];
-  if(!kinds.length){R.phase='home'; R.note=RD_NM[o.kind]+' 라디오는 아직 열지 않았어요. 받은 링크를 한 번 눌러 주세요.'; rdRender(); return;}
+  rdStop(); const tok=R.tok, all=!o.kind||o.kind==='all', kinds=(all?rdKinds():[o.kind]).filter(k=>R.data[k]); R.note=''; R.res=[];
+  if(!kinds.length){R.phase='home'; R.note=all?'들을 것을 골라 주세요. 왼쪽 칸을 누르면 돼요.':RD_NM[o.kind]+' 라디오는 아직 열지 않았어요. 받은 링크를 한 번 눌러 주세요.'; rdRender(); return;}
   R.phase='play'; R.ran=all?'all':o.kind;
   for(const k of kinds){
     const set=rdSet(k,o.more), asks=k==='my'||(k==='sj'&&(!!o.quiz||!rdNoQ())); R.kind=R.last=k;
@@ -5169,6 +5171,15 @@ async function rdRun(o){
   R.phase='done'; rdRender(); await rdSay('오늘 라디오를 끝냈어요.'); if(tok===R.tok&&R.phase==='done'&&rdMicOn())rdVoice();
 }
 /* 라디오 안에서 말로 고르기: "어휘", "영어 단어 들려줘", "더 들려줘", "그만" */
+/* 이어 듣기에 넣을 종류. 끈 것만 meta/radio.off 에 남는다(바꾸기 전까지 가족 공통). 낱개 '듣기' 단추는 끈 것도 그대로 들린다 */
+const rdKinds=()=>RD_KINDS.filter(k=>!((S.radio||{}).off||[]).includes(k));
+// 오늘 아침 라디오를 마쳤는지: 사자성어가 들어 있으면 사자성어, 뺐으면 고른 것 가운데 하나
+const rdDoneToday=()=>{const d=S.planDay||{}, l=rdKinds(); return l.length&&!l.includes('sj')?l.some(k=>d[k]):!!d.sj;};
+async function rdUse(k){
+  const off=RD_KINDS.filter(x=>x===k?rdKinds().includes(x):!rdKinds().includes(x));
+  S.radio={...S.radio,off}; rdRender();
+  try{await radioRef().set({off},{merge:true});}catch(e){notify('저장하지 못했어요. 인터넷을 확인해 주세요.',{kind:'error'});}
+}
 /* 사자성어를 들은 뒤 문제를 낼지. 바꾸기 전까지 가족 기록(meta/radio.noq)에 남는다. '문제만'·"문제 내 줘"는 따로 시킨 것이라 그대로 낸다 */
 const rdNoQ=()=>!!(S.radio||{}).noq;
 async function rdSetNoQ(noq){
@@ -5332,7 +5343,7 @@ function rdLine(){const e=document.getElementById('rd-l'), it=R.items[R.i]; if(e
 function rdRender(){
   if(!R.open)return;
   let el=document.getElementById('rd-root'); if(!el){el=document.createElement('div');el.id='rd-root';document.body.appendChild(el);}
-  const day=S.planDay||{}, ck=on=>`<span class="pl-ck${on?' on':''}" role="img" aria-label="${on?'오늘 완료':'아직'}"><i>${on?uiIco('check',16):''}</i></span>`, note=`<div class="rd-note" aria-live="polite">${esc(R.note)}</div>`;
+  const day=S.planDay||{}, done='<em class="rd-done">오늘 들음</em> · ', note=`<div class="rd-note" aria-live="polite">${esc(R.note)}</div>`;
   const dots=(n,on)=>`<div class="rd-dots" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${on(i)}"></i>`).join('')}</div>`;
   let ttl='아침 라디오', b='';
   if(R.phase==='load')b='<div class="rd-note">불러오는 중…</div>';
@@ -5341,14 +5352,16 @@ function rdRender(){
   else if(R.phase==='home'){
     const sr=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
     const row=k=>{
-      const nm=RD_NM[k]+' '+rdUnit(k);
-      if(!R.data[k])return`<div class="rd-it">${ck(false)}<div><b>${nm}</b><small>받은 '어휘·영어 라디오' 링크를 한 번 누르면 열려요</small></div></div>`;
+      const nm=RD_NM[k]+' '+rdUnit(k), in_=rdKinds().includes(k);
+      const box=`<button class="pl-ck rd-pick${in_?' on':''}" role="checkbox" aria-checked="${in_}" aria-label="${RD_NM[k]} 이어 듣기에 넣기" onclick="rdUse('${k}')"><i>${in_?uiIco('check',16):''}</i></button>`;
+      if(!R.data[k])return`<div class="rd-it">${box}<div><b>${nm}</b><small>받은 '어휘·영어 라디오' 링크를 한 번 누르면 열려요</small></div></div>`;
       const set=rdSet(k), on=!!day[k];
-      return`<div class="rd-it">${ck(on)}<div><b>${nm}</b><small>${esc(set.items.map(x=>x.e).join(', '))}</small></div>${k==='sj'?rdQSeg():''}<button class="pl-go" onclick="rdRun({kind:'${k}'})">${on?'다시':'듣기'}</button>${on?`<button class="pl-go" onclick="rdRun({kind:'${k}',more:true})">${rdUnit(k)} 더</button>`:''}${k==='sj'?`<button class="pl-go" onclick="rdRun({kind:'sj',quiz:true})">문제만</button>`:''}</div>`;
+      return`<div class="rd-it">${box}<div><b>${nm}</b><small>${on?done:''}${esc(set.items.map(x=>x.e).join(', '))}</small></div>${k==='sj'?rdQSeg():''}<button class="pl-go" onclick="rdRun({kind:'${k}'})">${on?'다시':'듣기'}</button>${on?`<button class="pl-go" onclick="rdRun({kind:'${k}',more:true})">${rdUnit(k)} 더</button>`:''}${k==='sj'?`<button class="pl-go" onclick="rdRun({kind:'sj',quiz:true})">문제만</button>`:''}</div>`;
     };
-    b=`<button class="rd-big" onclick="rdRun({kind:'all'})">${uiIco('speaker',24)} 이어서 모두 듣기</button>
+    const n=rdKinds().length;
+    b=`<button class="rd-big" ${n?'':'disabled'} onclick="rdRun({kind:'all'})">${uiIco('speaker',24)}<span>${n===RD_KINDS.length?'이어서 모두 듣기':n?'고른 것 이어 듣기':'들을 것을 골라 주세요'}<small>왼쪽 칸에 체크한 것을 차례로 들어요</small></span></button>
 <div class="rd-list">${RD_KINDS.map(row).join('')}
-<div class="rd-it">${ck(day.hist)}<div><b>역사 교과서</b><small>문제은행에서 읽어 줘요</small></div><a class="pl-go" style="text-decoration:none" href="${esc(extUrl(examLink('hist')))}" target="_blank" rel="noopener">열기</a>${day.hist?'':'<button class="pl-go" onclick="rdHist()">다 들었어요</button>'}</div></div>
+<div class="rd-it"><span class="pl-ck" aria-hidden="true"></span><div><b>역사 교과서</b><small>${day.hist?done:''}문제은행에서 읽어 줘요</small></div><a class="pl-go" style="text-decoration:none" href="${esc(extUrl(examLink('hist')))}" target="_blank" rel="noopener">열기</a>${day.hist?'':'<button class="pl-go" onclick="rdHist()">다 들었어요</button>'}</div></div>
 ${fpRecLink()}${note}${sr?`<div class="rd-act">${R.mic?`<button class="pl-go" onclick="rdMicOff()">${uiIco('stop',18)} 말로 시키기 끄기</button>`:`<button class="pl-go" onclick="rdVoiceTap()">${uiIco('mic',18)} 말로 고르기</button>`}</div>`:''}`;
   }else if(R.phase==='play'){
     const it=R.items[R.i]; ttl=R.kind==='my'?'오늘의 신화':RD_NM[R.kind]+' '+(R.i+1)+' / '+R.items.length;
@@ -6198,7 +6211,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.64', APP_CACHE='family-plan-v73'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.65', APP_CACHE='family-plan-v74'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

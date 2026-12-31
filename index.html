@@ -4452,8 +4452,8 @@ function stWrite(rows,meta){
   return b.commit().catch(e=>notify('공부 계획을 저장하지 못했어요. 인터넷 연결을 확인해 주세요. ('+(e.code||e.message||e)+')',{kind:'error'}));
 }
 // 아침 라디오: 들을 수 있는 기기에서는 오늘 공부에 한 줄이 저절로 있고, 라디오를 마치면 체크된 기록으로 남는다(날짜로 만든 id라 두 번 들어도 하나)
-const ST_RD={sj:'사자성어 5개 듣기',vc:'어휘 10개 듣기',en:'영어 단어 10개 듣기',my:'신화 1편 듣기'}, stRdId=(k,d)=>'rd-'+k+'-'+d;
-function stRadioDone(k,d){if(ST_RD[k])stWrite([[{...stNew({d,s:'라디오',t:ST_RD[k],m:10,k:'radio'}),id:stRdId(k,d),done:Date.now()}]]);}
+const ST_RD={sj:'사자성어 5개 듣기',vc:'어휘 듣기',en:'영어 단어 듣기',my:'신화 1편 듣기'}, stRdId=(k,d)=>'rd-'+k+'-'+d;
+function stRadioDone(k,d,n){const t=(k==='vc'||k==='en')&&n?RD_NM[k]+' '+n+'개 듣기':ST_RD[k]; if(t)stWrite([[{...stNew({d,s:'라디오',t,m:10,k:'radio'}),id:stRdId(k,d),done:Date.now()}]]);}
 function stDay(d){
   const l=stOn(d), dn=(S.planDay||{}).sj; if(d!==todayStr()||l.some(t=>t.id===stRdId('sj',d))||!(dn||(S.radio&&S.radio.key&&rdKinds().includes('sj'))))return l;
   return[{id:stRdId('sj',d),d,s:'라디오',t:ST_RD.sj,m:10,k:'radio',done:dn?dn.ts||1:0,auto:1},...l];
@@ -4576,7 +4576,7 @@ function stExamSay(t){
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    방학 시간표 · 아침 라디오
-   - 시간표 meta/plan {from,to,rows:[{id,s,e,text,days:[0~6],go}]}, 하루 기록 routine/plan-{날짜} {done,sj,my,hist,exam}, 다음에 들을 자리 meta/radio {sj,vc,en,my}.
+   - 시간표 meta/plan {from,to,rows:[{id,s,e,text,days:[0~6],go}]}, 하루 기록 routine/plan-{날짜} {done,sj,my,hist,exam}, 다음에 들을 자리 meta/radio {sj,vc,en,my, noq, off, cnt}.
      새 컬렉션을 만들지 않으려고 하루 기록을 routine 아래에 둔다(규칙 변경 없음).
    - 시간표를 다 해도 도장은 찍지 않는다(보상 규칙은 부모가 정한다).
    - 라디오: radio/*.bin 은 잠근 글·mp3(dev/make-radio.js, AES-256-GCM). 열쇠는 meta/radio.key(어휘·영어 단어는 key2)에만 두고 코드·문서에 적지 않는다. 음성을 못 받으면 기기 음성으로 읽는다.
@@ -4585,7 +4585,7 @@ function stExamSay(t){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 const PLAN_GO={radio:['아침 라디오','speaker'],sj:['사자성어','speaker'],my:['신화','speaker'],hist:['역사 읽기','book'],exam:['문제은행','book']};
 const PLAN_WD=[1,2,3,4,5], PLAN_ALL=[0,1,2,3,4,5,6], RD_N=5;
-const RD_KINDS=['sj','vc','en','my'], RD_CNT={sj:RD_N,vc:10,en:10,my:1}, RD_NM={sj:'사자성어',vc:'어휘',en:'영어 단어',my:'신화'}, rdUnit=k=>RD_CNT[k]+(k==='my'?'편':'개');
+const RD_KINDS=['sj','vc','en','my'], RD_CNT={sj:RD_N,vc:10,en:10,my:1}, RD_NM={sj:'사자성어',vc:'어휘',en:'영어 단어',my:'신화'}, rdCnt=k=>(k==='vc'||k==='en')&&((S.radio||{}).cnt||{})[k]===20?20:RD_CNT[k], rdUnit=k=>rdCnt(k)+(k==='my'?'편':'개');
 const PLAN_SAMPLE=[['08:00','08:30','일어나서 씻고 이불 정리',PLAN_ALL],['08:30','09:00','아침 먹으며 사자성어 듣기',PLAN_ALL,'radio'],['09:00','10:00','수학 예습 · 문제 풀기',PLAN_WD],['10:10','10:40','역사 교과서 듣기',PLAN_WD,'hist'],['10:40','11:30','영어 단어 · 독해',PLAN_WD],['11:30','12:00','문제은행 풀기',PLAN_WD,'exam'],['12:00','13:00','점심',PLAN_ALL],['13:00','14:30','쉬는 시간 · 휴대폰',PLAN_ALL],['14:30','15:30','방학 숙제',PLAN_WD],['15:30','16:30','책 읽기',PLAN_WD],['16:30','18:00','운동 · 친구 만나기',PLAN_ALL],['18:30','19:30','저녁 · 가족 시간',PLAN_ALL],['20:00','21:00','부족한 과목 복습',PLAN_WD],['21:00','22:30','자유 시간',PLAN_ALL],['22:30','23:00','내일 할 일 확인',PLAN_ALL],['23:00','','잠자기',PLAN_ALL]];
 let unsubPlanDay=null, _plHtml='';
 function planRef(){ return rewardBase().collection('meta').doc('plan'); }
@@ -5121,7 +5121,7 @@ function rdAudio(it){   // 풀어 둔 음성 주소. 다음 것도 미리 불러
 function rdFree(){_rdUrl.forEach(p=>p.then(u=>URL.revokeObjectURL(u),()=>{})); _rdUrl.clear();}
 // 오늘 이미 끝냈으면 같은 것을 다시, 아니면 다음 자리부터
 function rdSet(kind,more){
-  const d=R.data[kind], day=(S.planDay||{})[kind], n=RD_CNT[kind], from=((day&&day.from!=null&&!more?day.from:((S.radio||{})[kind]||0))%d.length+d.length)%d.length;
+  const d=R.data[kind], day=(S.planDay||{})[kind], n=rdCnt(kind), from=((day&&day.from!=null&&!more?day.from:((S.radio||{})[kind]||0))%d.length+d.length)%d.length;
   return{kind,from,items:Array.from({length:Math.min(n,d.length)},(_,i)=>d[(from+i)%d.length])};
 }
 async function radioOpen(o){
@@ -5187,6 +5187,12 @@ async function rdSetNoQ(noq){
   try{await radioRef().set({noq},{merge:true});}catch(e){notify('저장하지 못했어요. 인터넷을 확인해 주세요.',{kind:'error'});}
 }
 const rdQSeg=()=>`<span class="rd-seg" role="group" aria-label="사자성어를 들은 뒤 문제">${[[false,'문제도 풀기'],[true,'이야기만']].map(x=>`<button aria-pressed="${rdNoQ()===x[0]}" onclick="rdSetNoQ(${x[0]})">${x[1]}</button>`).join('')}</span>`;
+/* 어휘·영어 단어는 한 번에 10개 또는 20개. 바꾸기 전까지 meta/radio.cnt 에 남는다 */
+async function rdSetCnt(k,n){
+  const cnt={...((S.radio||{}).cnt||{}),[k]:n}; S.radio={...S.radio,cnt}; rdRender();
+  try{await radioRef().set({cnt},{merge:true});}catch(e){notify('저장하지 못했어요. 인터넷을 확인해 주세요.',{kind:'error'});}
+}
+const rdCntSeg=k=>`<span class="rd-seg rd-cnt" role="group" aria-label="${RD_NM[k]} 한 번에 듣는 수">${[10,20].map(n=>`<button aria-pressed="${rdCnt(k)===n}" onclick="rdSetCnt('${k}',${n})">${n}개</button>`).join('')}</span>`;
 /* 들은 것을 문제은행에 남기기: 문제은행은 바깥 자료를 못 받으므로 링크의 주소 끝(#fp-v30-e20-s10-m2)에 종류마다 지금까지 들은 개수를 담아 연다 */
 function fpRecLink(){
   const r=S.radio||{}, h=[['v','vc'],['e','en'],['s','sj'],['m','my']].filter(x=>r[x[1]]>0).map(x=>'-'+x[0]+r[x[1]]).join('');
@@ -5311,7 +5317,7 @@ async function rdFinish(set,r){
     tx.set(ref,{...day,date,[set.kind]:{from:set.from,n:set.items.length,...(r?{first:r.first,total:r.total}:{}),ts:Date.now()}});
     if(at%len===set.from)tx.set(radioRef(),{...pos,[set.kind]:at+set.items.length});
   });}catch(e){notify('완료를 저장하지 못했어요. 인터넷 연결을 확인하고 문제를 다시 풀어 주세요.',{kind:'error'});return;}
-  stRadioDone(set.kind,date);
+  stRadioDone(set.kind,date,set.items.length);
 }
 async function rdMark(kind){   // 문제은행에서 돌아왔을 때, 또는 직접 "다 들었어요"
   const date=todayStr(), ref=planDayRef(date);
@@ -5356,7 +5362,7 @@ function rdRender(){
       const box=`<button class="pl-ck rd-pick${in_?' on':''}" role="checkbox" aria-checked="${in_}" aria-label="${RD_NM[k]} 이어 듣기에 넣기" onclick="rdUse('${k}')"><i>${in_?uiIco('check',16):''}</i></button>`;
       if(!R.data[k])return`<div class="rd-it">${box}<div><b>${nm}</b><small>받은 '어휘·영어 라디오' 링크를 한 번 누르면 열려요</small></div></div>`;
       const set=rdSet(k), on=!!day[k];
-      return`<div class="rd-it">${box}<div><b>${nm}</b><small>${on?done:''}${esc(set.items.map(x=>x.e).join(', '))}</small></div>${k==='sj'?rdQSeg():''}<button class="pl-go" onclick="rdRun({kind:'${k}'})">${on?'다시':'듣기'}</button>${on?`<button class="pl-go" onclick="rdRun({kind:'${k}',more:true})">${rdUnit(k)} 더</button>`:''}${k==='sj'?`<button class="pl-go" onclick="rdRun({kind:'sj',quiz:true})">문제만</button>`:''}</div>`;
+      return`<div class="rd-it">${box}<div><b>${nm}</b><small>${on?done:''}${esc(set.items.map(x=>x.e).join(', '))}</small></div>${k==='sj'?rdQSeg():k==='vc'||k==='en'?rdCntSeg(k):''}<button class="pl-go" onclick="rdRun({kind:'${k}'})">${on?'다시':'듣기'}</button>${on?`<button class="pl-go" onclick="rdRun({kind:'${k}',more:true})">${rdUnit(k)} 더</button>`:''}${k==='sj'?`<button class="pl-go" onclick="rdRun({kind:'sj',quiz:true})">문제만</button>`:''}</div>`;
     };
     const n=rdKinds().length;
     b=`<button class="rd-big" ${n?'':'disabled'} onclick="rdRun({kind:'all'})">${uiIco('speaker',24)}<span>${n===RD_KINDS.length?'이어서 모두 듣기':n?'고른 것 이어 듣기':'들을 것을 골라 주세요'}<small>왼쪽 칸에 체크한 것을 차례로 들어요</small></span></button>
@@ -6211,7 +6217,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.65', APP_CACHE='family-plan-v74'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.66', APP_CACHE='family-plan-v75'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

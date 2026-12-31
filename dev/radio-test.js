@@ -76,6 +76,9 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   await ev(()=>{window.__n=0;window.__reply=()=>{if(!R.q)return '';window.__n++;return R.q.re||window.__n===1?((R.q.a+1)%4+1)+'번':(R.q.a+1)+'번';};rdRun({kind:'sj',quiz:true});});
   ok(await until(()=>R.phase==='done'),'다시 나온 문제를 또 틀려도 끝남'); d=await day(ev); ok(await ev(()=>window.__n)===6&&d.sj.first===4&&d.sj.total===5,'5문제 + 틀린 1문제 다시, 한 번에 맞힌 것 4개'); ok((await store(ev,'meta/radio')).sj===5,'같은 5개를 다시 풀면 자리는 그대로');
   await ev(right); await ev(()=>{window.__srcs=[];rdRun({kind:'sj',more:true});}); await until(()=>R.phase==='done'); ok((await store(ev,'meta/radio')).sj===10&&/sj006/.test(await ev(()=>window.__srcs[0])),'"5개 더"는 다음 5개, 자리도 옮김');
+  ok(await ev(()=>[...document.querySelectorAll('.rd-act button')].some(b=>b.textContent==='사자성어 5개 더 듣기')),'끝 화면에 "5개 더 듣기" 단추');
+  ok(await ev(()=>!!_rdHush),'라디오가 열려 있는 동안 작은 소리를 계속 냄');
+  await ev(()=>{rdClose();}); ok(await ev(()=>!_rdHush),'닫으면 작은 소리도 끔'); await ev(()=>{radioOpen({});});
   const bad=await ev(()=>{let n=0;for(let i=0;i<300;i++)for(const q of rdMake('sj',R.data.sj.slice(0,5))){const r=q.o[q.a];if(new Set(q.o).size!==4||(r==='일석이조'&&q.o.includes('일거양득'))||(r==='일거양득'&&q.o.includes('일석이조'))||q.t.includes(r))n++;}return n;}); ok(bad===0,'보기 4개가 서로 다르고, 뜻이 겹치는 성어·답이 문제에 안 나옴(1500문제)');
 
   console.log('\n[6] 신화, 소리·마이크가 안 될 때');

@@ -5119,7 +5119,18 @@ async function radioOpen(o){
 function rdStop(){R.tok++; R.playing=false; if(_rdAu){_rdAu.onended=_rdAu.onerror=_rdAu.ontimeupdate=null;try{_rdAu.pause();}catch(e){}} asStopSpeak(); asStopListen(); const f=R.end,g=R.ans; R.end=R.ans=null; if(f)f(null); if(g)g(null);}
 function rdClose(){rdStop(); R.open=false; rdFree(); rdAwake(false); const e=document.getElementById('rd-root'); if(e)e.remove(); render();}
 function rdHome(){rdStop(); R.phase='home'; R.note=''; rdRender();}
+/* 소리 뭉개짐 막기: 조각 사이가 완전한 무음이면 스피커·블루투스가 절전했다가 늦게 깨어 첫 음절이 잘린다. 라디오가 열려 있는 동안 들리지 않을 만큼 작은 소리(-60dB)를 계속 낸다 */
+let _rdHush=null;
+function rdHush(on){
+  try{
+    if(!on){if(_rdHush){_rdHush.stop();_rdHush=null;}return;}
+    if(_rdHush||!_ac)return;
+    const b=_ac.createBuffer(1,_ac.sampleRate,_ac.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.001;
+    _rdHush=_ac.createBufferSource(); _rdHush.buffer=b; _rdHush.loop=true; _rdHush.connect(_ac.destination); _rdHush.start();
+  }catch(e){}
+}
 async function rdAwake(on){
+  rdHush(on);
   try{if(on&&!_rdWl&&'wakeLock' in navigator){const l=await navigator.wakeLock.request('screen'); if(!R.open){l.release();return;} _rdWl=l; if(l.addEventListener)l.addEventListener('release',()=>{if(_rdWl===l)_rdWl=null;});} else if(!on&&_rdWl){const l=_rdWl;_rdWl=null;await l.release();}}catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(R.open&&document.visibilityState==='visible')rdAwake(true);});
@@ -5294,7 +5305,7 @@ ${note}${day.sj?`<div class="rd-act"><button class="pl-go" onclick="rdRun({kind:
 <div class="rd-os">${q.o.map((x,i)=>`<button class="${done&&i===q.a?'ok':done&&i===R.pick?'no':''}" onclick="rdPick(${i})"${done?' disabled':''}><i>${i+1}</i>${esc(x)}</button>`).join('')}</div>${note}
 ${done?'':`<div class="rd-act">${(window.SpeechRecognition||window.webkitSpeechRecognition)?(R.mic?`<button class="pl-go" onclick="rdMicOff()">${uiIco('stop',18)} 말로 답하기 끄기</button>`:`<button class="pl-go" onclick="rdMicTap()">${uiIco('mic',18)} 말로 답하기</button>`):''}<button class="pl-go" onclick="rdPick(-1)">모르겠어요</button></div>`}`;
   }else if(R.phase==='done'){
-    b=`<div class="rd-e">오늘 라디오를 끝냈어요</div><div class="rd-note">${(R.res||[]).map(r=>(r.kind==='sj'?'사자성어':'신화')+' '+r.total+'문제 중 '+r.first+'개를 한 번에 맞혔어요').join('<br>')}</div><div class="rd-act"><button class="pl-go" onclick="rdHome()">처음으로</button><button class="pl-go pri" onclick="rdClose()">닫기</button></div>`;
+    b=`<div class="rd-e">오늘 라디오를 끝냈어요</div><div class="rd-note">${(R.res||[]).map(r=>(r.kind==='sj'?'사자성어':'신화')+' '+r.total+'문제 중 '+r.first+'개를 한 번에 맞혔어요').join('<br>')}</div><div class="rd-act">${(R.res||[]).some(r=>r.kind==='sj')?`<button class="pl-go" onclick="rdRun({kind:'sj',more:true})">사자성어 ${RD_N}개 더 듣기</button>`:''}<button class="pl-go" onclick="rdHome()">처음으로</button><button class="pl-go pri" onclick="rdClose()">닫기</button></div>`;
   }
   el.innerHTML=`<div class="rd-ov" role="dialog" aria-modal="true" aria-label="아침 라디오"><div class="rd-hd"><b>${ttl}</b>${R.phase==='play'||R.phase==='quiz'?`<button class="pl-go" onclick="rdHome()">처음으로</button>`:''}<button class="ask-ib" onclick="rdClose()" aria-label="닫기">${uiIco('x',20)}</button></div><div class="rd-in">${b}</div></div>`;
 }
@@ -6130,7 +6141,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.60', APP_CACHE='family-plan-v69'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.61', APP_CACHE='family-plan-v70'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

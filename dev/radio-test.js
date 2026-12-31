@@ -95,7 +95,7 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   await page.waitForTimeout(200); await ev(()=>{window.__reply=()=>'';rdHome();}); await ev(()=>{let n=0;window.__reply=()=>n++?'':'영어 단어';rdVoiceTap();}); ok(await until(()=>R.phase==='done'&&R.kind==='en')&&(await store(ev,'meta/radio')).en===10,'고르기 화면에서 "영어 단어"라고 말하면 시작');
   ok(await ev(()=>stAll().some(t=>t.t==='영어 단어 10개 듣기'&&t.done)),'공부 기록에 남음');
   await page.waitForTimeout(200); await ev(()=>{window.__reply=()=>'';rdHome();}); ok(await ev(()=>/어휘 10개/.test(document.querySelector('.rd-list').textContent)&&[...document.querySelectorAll('.rd-it button')].some(b=>b.textContent==='10개 더')),'고르기 화면에 "10개 더"');
-  const href=()=>ev(()=>{const a=[...document.querySelectorAll('#rd-root a')].find(x=>/문제은행에 기록/.test(x.textContent));return a?a.getAttribute('href'):'';});
+  const href=()=>ev(()=>{const a=[...document.querySelectorAll('#rd-root a')].find(x=>/들은 것 보기/.test(x.textContent));return a?a.getAttribute('href'):'';});
   ok(/#fp-v30-e10(-s\d+)?(-m\d+)?$/.test(await href()),'고르기 화면에 문제은행 기록 링크 '+await href());
   await ev(()=>{rdRun({kind:'en',more:true});}); await until(()=>R.phase==='done'&&S.radio.en===20); ok(await until(()=>[...document.querySelectorAll('#rd-root a')].some(a=>/#fp-v30-e20/.test(a.getAttribute('href')))),'끝 화면 링크에 방금 들은 개수까지'); await ev(()=>rdHome());
   await ev(()=>{window.__reply=()=>'그만';rdVoiceTap();}); ok(await until(()=>!R.open),'"그만"이라고 하면 닫힘'); await ev(()=>{window.__reply=()=>'';return radioOpen({});}); await ev(right);
@@ -126,6 +126,12 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   await ev(()=>{window.__srcs=[];window.__reply=()=>'';rdRun({kind:'vc',more:true});}); ok(await until(()=>R.phase==='done')&&(await page.waitForTimeout(150),(await store(ev,'meta/radio')).vc===pos+20)&&await ev(()=>window.__srcs.length)===20,'20개를 듣고 다음 자리는 20개 뒤');
   ok(await ev(()=>[...document.querySelectorAll('.rd-act button')].some(b=>b.textContent==='어휘 20개 더 듣기')&&stAll().some(t=>t.t==='어휘 20개 듣기')),'끝 화면 "20개 더", 공부 기록도 20개');
   await page.waitForTimeout(150); await ev(()=>rdHome()); await page.click('.rd-cnt >> nth=0 >> text=10개'); ok(await until(()=>S.radio.cnt.vc===10),'다시 10개'); await ev(right);
+
+  console.log('\n[5f] 문제은행을 열면 들은 것이 함께 간다');
+  const opened=f=>ev(s=>{window.__opened=[];eval(s);return window.__opened[0];},f); const n=await ev(()=>fpRec());
+  ok(/^-v\d+-e\d+/.test(n)&&(await opened("asOpenExam(false)")).endsWith('#fpa'+n),'루미의 문제은행 단추 '+n);
+  ok((await opened("planGo('exam')")).endsWith('#fpa'+n)&&(await opened("planGo('hist')")).endsWith('#fpa'+n+'-hist'),'공부·역사 듣기 단추도 같이 보냄');
+  await ev(()=>rdHome()); ok((await ev(()=>[...document.querySelectorAll('#rd-root a')].map(a=>a.getAttribute('href')))).some(h=>h.endsWith('#fpa'+n+'-hist')),'라디오의 역사 교과서 열기 링크도');
 
   console.log('\n[6] 신화, 소리·마이크가 안 될 때');
   await ev(()=>{window.__noMp3=true;window.__said=[];rdRun({kind:'my'});}); ok(await until(()=>R.phase==='done')&&(await day(ev)).my&&(await ev(()=>window.__said)).includes('옛날 옛날에.'),'mp3 를 못 받으면 기기 음성으로 읽고 완료까지');

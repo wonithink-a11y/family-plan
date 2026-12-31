@@ -3046,7 +3046,7 @@ function extUrl(u){
   const p=EXAM_IN[asCfg().examIn]; if(!p||!/Android/i.test(navigator.userAgent)||!/^https:\/\/(www\.)?claude\.ai\//.test(u))return u;
   return'intent://'+u.slice(8)+'#Intent;scheme=https;package='+p+';S.browser_fallback_url='+encodeURIComponent(u)+';end';
 }
-function asOpenExam(pub){window.open(extUrl(pub?AS_EXAM_PUB:examUrl()),'_blank','noopener');}
+function asOpenExam(pub){window.open(extUrl(pub?AS_EXAM_PUB:examLink('')),'_blank','noopener');}
 
 function asRender(){
   if(!A.open)return;
@@ -4625,7 +4625,10 @@ async function planToggle(id){
   try{await db.runTransaction(async tx=>{const s=await tx.get(ref), day=Object.assign({},s.exists?s.data():{}); tx.set(ref,{...day,date,done:{...day.done,[id]:v}});});}
   catch(e){notify('저장하지 못했어요. 인터넷 연결을 확인해 주세요.',{kind:'error'});}
 }
-const examLink=h=>{const u=examUrl();return h&&/claude\.ai/.test(u)&&!u.includes('#')?u+'#'+h:u;};
+/* 들은 개수(종류마다 지금까지) → -v30-e20-s10-m2 */
+const fpRec=()=>{const r=S.radio||{}; return [['v','vc'],['e','en'],['s','sj'],['m','my']].filter(x=>r[x[1]]>0).map(x=>'-'+x[0]+r[x[1]]).join('');};
+/* 문제은행을 열 때는 들은 개수를 주소 끝에 함께 실어(#fpa-…) 누르지 않아도 기록되게 한다. 'fp…'는 기록을 보여 달라는 링크라 그대로 */
+const examLink=h=>{const u=examUrl(); if(!/claude\.ai/.test(u)||u.includes('#'))return u; const f=fpRec(), t=f&&!h.startsWith('fp')?'fpa'+f+(h==='hist'?'-hist':''):h; return t?u+'#'+t:u;};
 function planGo(go){
   if(go==='hist'||go==='exam')window.open(extUrl(examLink(go==='hist'?'hist':'')),'_blank','noopener');
   else radioOpen(go==='radio'?{}:{kind:go,start:true});   // 라디오는 무엇을 들을지 고르는 화면부터
@@ -5193,10 +5196,10 @@ async function rdSetCnt(k,n){
   try{await radioRef().set({cnt},{merge:true});}catch(e){notify('저장하지 못했어요. 인터넷을 확인해 주세요.',{kind:'error'});}
 }
 const rdCntSeg=k=>`<span class="rd-seg rd-cnt" role="group" aria-label="${RD_NM[k]} 한 번에 듣는 수">${[10,20].map(n=>`<button aria-pressed="${rdCnt(k)===n}" onclick="rdSetCnt('${k}',${n})">${n}개</button>`).join('')}</span>`;
-/* 들은 것을 문제은행에 남기기: 문제은행은 바깥 자료를 못 받으므로 링크의 주소 끝(#fp-v30-e20-s10-m2)에 종류마다 지금까지 들은 개수를 담아 연다 */
+/* 문제은행은 바깥 자료를 못 받으므로 들은 것은 링크의 주소 끝에 담아 보낸다. 이 단추는 문제은행의 들은 기록을 바로 보는 길(#fp-…) */
 function fpRecLink(){
-  const r=S.radio||{}, h=[['v','vc'],['e','en'],['s','sj'],['m','my']].filter(x=>r[x[1]]>0).map(x=>'-'+x[0]+r[x[1]]).join('');
-  return h?`<div class="rd-act"><a class="pl-go" style="text-decoration:none" href="${esc(extUrl(examLink('fp'+h)))}" target="_blank" rel="noopener">${uiIco('book',18)} 들은 것 문제은행에 기록하기</a></div>`:'';
+  const h=fpRec();
+  return h?`<div class="rd-act"><a class="pl-go" style="text-decoration:none" href="${esc(extUrl(examLink('fp'+h)))}" target="_blank" rel="noopener">${uiIco('book',18)} 문제은행에서 들은 것 보기</a></div>`:'';
 }
 const rdKindOf=s=>/영어|영단어/.test(s)?'en':/어휘|낱말|국어/.test(s)?'vc':/사자|고사|성어/.test(s)?'sj':/신화/.test(s)?'my':'';
 function rdWant(t){
@@ -6217,7 +6220,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.66', APP_CACHE='family-plan-v75'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.67', APP_CACHE='family-plan-v76'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

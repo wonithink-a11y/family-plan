@@ -3322,7 +3322,7 @@ const AS_TOOLS=[
   {name:'add_study',description:'공부 플래너에 할 공부를 넣는다. 사용자 확인을 기다린다.',parameters:{type:'OBJECT',properties:{subject:{type:'STRING',description:'과목'},text:{type:'STRING',description:'할 공부 (예: 2단원 문제 풀기)'},date:{type:'STRING',description:'YYYY-MM-DD'},minutes:{type:'NUMBER',description:'걸리는 시간(분, 선택)'}},required:['subject','text','date']}},
   {name:'get_weather',description:'기상청 기준 오늘·내일 날씨, 우산·옷차림 안내를 가져온다.'},
   {name:'get_routine_status',description:'오늘 아침 루틴의 항목별 완료 여부와 오늘 할 일 완료 수를 가져온다.'},
-  {name:'play_radio',description:'사자성어·신화를 들려주고 문제를 내는 아침 라디오 화면을 연다. "사자성어 들려줘", "신화 읽어 줘", "사자성어 문제 내 줘"에 쓴다. 뜻을 묻는 질문에는 쓰지 않는다.',parameters:{type:'OBJECT',properties:{kind:{type:'STRING',description:'sj=사자성어, my=신화, hist=역사 교과서, all=사자성어와 신화'},quiz_only:{type:'BOOLEAN',description:'듣지 않고 문제만 풀 때 true'}},required:['kind']}},
+  {name:'play_radio',description:'사자성어·어휘·영어 단어·신화를 들려주는 아침 라디오 화면을 연다. "사자성어 들려줘", "어휘 들려줘", "영어 단어 더 들려줘", "사자성어 문제 내 줘"에 쓴다. 뜻을 묻는 질문에는 쓰지 않는다.',parameters:{type:'OBJECT',properties:{kind:{type:'STRING',description:'sj=사자성어, vc=어휘, en=영어 단어, my=신화, hist=역사 교과서, all=넷 모두'},quiz_only:{type:'BOOLEAN',description:'듣지 않고 문제만 풀 때 true (사자성어·신화만)'},more:{type:'BOOLEAN',description:'"더", "다음 것"을 들려 달라고 하면 true'}},required:['kind']}},
   {name:'resolve_date',description:'"다음 주 금요일", "모레", "12월 3일" 같은 말을 YYYY-MM-DD 로 바꾼다. 상대적인 날짜는 직접 계산하지 말고 이 도구를 쓴다.',parameters:{type:'OBJECT',properties:{text:{type:'STRING',description:'날짜 표현'}},required:['text']}},
   {name:'confirm_pending_action',description:'확인을 기다리는 등록·변경을 실제로 실행한다. 사용자가 방금 "네/응/맞아"처럼 동의한 경우에만 부른다.'},
   {name:'cancel_pending_action',description:'확인을 기다리는 등록·변경을 취소한다. 사용자가 거절하거나 내용을 바꾸려 할 때 부른다.'}
@@ -3408,7 +3408,7 @@ async function asTool(name,a){
   const fa=x=>({subject:x.subject,date:x.date,daysLeft:x.d,done:x.done,remaining:x.left||undefined});
   switch(name){
     case 'play_radio':{
-      const kind=['all','sj','my','hist'].includes(a.kind)?a.kind:'all'; A.radioGo={kind,quiz:!!a.quiz_only,start:true};
+      const kind=['all','sj','vc','en','my','hist'].includes(a.kind)?a.kind:'all'; A.radioGo={kind,quiz:!!a.quiz_only,more:!!a.more,start:true};
       return{status:'opened',next:'라디오 화면이 열립니다. 내용을 직접 읽지 마세요.'};
     }
     case 'get_today_info':{
@@ -4446,7 +4446,7 @@ function stWrite(rows,meta){
   return b.commit().catch(e=>notify('공부 계획을 저장하지 못했어요. 인터넷 연결을 확인해 주세요. ('+(e.code||e.message||e)+')',{kind:'error'}));
 }
 // 아침 라디오: 들을 수 있는 기기에서는 오늘 공부에 한 줄이 저절로 있고, 라디오를 마치면 체크된 기록으로 남는다(날짜로 만든 id라 두 번 들어도 하나)
-const ST_RD={sj:'사자성어 5개 듣기',my:'신화 1편 듣기'}, stRdId=(k,d)=>'rd-'+k+'-'+d;
+const ST_RD={sj:'사자성어 5개 듣기',vc:'어휘 10개 듣기',en:'영어 단어 10개 듣기',my:'신화 1편 듣기'}, stRdId=(k,d)=>'rd-'+k+'-'+d;
 function stRadioDone(k,d){if(ST_RD[k])stWrite([[{...stNew({d,s:'라디오',t:ST_RD[k],m:10,k:'radio'}),id:stRdId(k,d),done:Date.now()}]]);}
 function stDay(d){
   const l=stOn(d), dn=(S.planDay||{}).sj; if(d!==todayStr()||l.some(t=>t.id===stRdId('sj',d))||!(dn||(S.radio&&S.radio.key)))return l;
@@ -4570,15 +4570,16 @@ function stExamSay(t){
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    방학 시간표 · 아침 라디오
-   - 시간표 meta/plan {from,to,rows:[{id,s,e,text,days:[0~6],go}]}, 하루 기록 routine/plan-{날짜} {done,sj,my,hist,exam}, 다음에 들을 자리 meta/radio {sj,my}.
+   - 시간표 meta/plan {from,to,rows:[{id,s,e,text,days:[0~6],go}]}, 하루 기록 routine/plan-{날짜} {done,sj,my,hist,exam}, 다음에 들을 자리 meta/radio {sj,vc,en,my}.
      새 컬렉션을 만들지 않으려고 하루 기록을 routine 아래에 둔다(규칙 변경 없음).
    - 시간표를 다 해도 도장은 찍지 않는다(보상 규칙은 부모가 정한다).
-   - 라디오: radio/*.bin 은 잠근 글·mp3(dev/make-radio.js, AES-256-GCM). 열쇠는 meta/radio.key 에만 두고 코드·문서에 적지 않는다. 음성을 못 받으면 기기 음성으로 읽는다.
+   - 라디오: radio/*.bin 은 잠근 글·mp3(dev/make-radio.js, AES-256-GCM). 열쇠는 meta/radio.key(어휘·영어 단어는 key2)에만 두고 코드·문서에 적지 않는다. 음성을 못 받으면 기기 음성으로 읽는다.
      사자성어 5개 듣기 → 문제. 끝까지 들었거나 문제를 한 바퀴 풀면 완료(틀려도 됨, 틀린 문제는 한 번만 더). 공부하지 않은 날의 5개는 다음 날 다시 나온다.
    - 문제은행(아티팩트)과는 링크로만 오간다. 갈 때 examUrl()#hist, 돌아올 때 ?done=hist. 교과서 본문은 여기 넣지 않는다(공개 저장소).
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 const PLAN_GO={radio:['아침 라디오','speaker'],sj:['사자성어','speaker'],my:['신화','speaker'],hist:['역사 읽기','book'],exam:['문제은행','book']};
 const PLAN_WD=[1,2,3,4,5], PLAN_ALL=[0,1,2,3,4,5,6], RD_N=5;
+const RD_KINDS=['sj','vc','en','my'], RD_CNT={sj:RD_N,vc:10,en:10,my:1}, RD_NM={sj:'사자성어',vc:'어휘',en:'영어 단어',my:'신화'}, rdUnit=k=>RD_CNT[k]+(k==='my'?'편':'개');
 const PLAN_SAMPLE=[['08:00','08:30','일어나서 씻고 이불 정리',PLAN_ALL],['08:30','09:00','아침 먹으며 사자성어 듣기',PLAN_ALL,'radio'],['09:00','10:00','수학 예습 · 문제 풀기',PLAN_WD],['10:10','10:40','역사 교과서 듣기',PLAN_WD,'hist'],['10:40','11:30','영어 단어 · 독해',PLAN_WD],['11:30','12:00','문제은행 풀기',PLAN_WD,'exam'],['12:00','13:00','점심',PLAN_ALL],['13:00','14:30','쉬는 시간 · 휴대폰',PLAN_ALL],['14:30','15:30','방학 숙제',PLAN_WD],['15:30','16:30','책 읽기',PLAN_WD],['16:30','18:00','운동 · 친구 만나기',PLAN_ALL],['18:30','19:30','저녁 · 가족 시간',PLAN_ALL],['20:00','21:00','부족한 과목 복습',PLAN_WD],['21:00','22:30','자유 시간',PLAN_ALL],['22:30','23:00','내일 할 일 확인',PLAN_ALL],['23:00','','잠자기',PLAN_ALL]];
 let unsubPlanDay=null, _plHtml='';
 function planRef(){ return rewardBase().collection('meta').doc('plan'); }
@@ -4621,7 +4622,7 @@ async function planToggle(id){
 const examLink=h=>{const u=examUrl();return h&&/claude\.ai/.test(u)&&!u.includes('#')?u+'#'+h:u;};
 function planGo(go){
   if(go==='hist'||go==='exam')window.open(extUrl(examLink(go==='hist'?'hist':'')),'_blank','noopener');
-  else radioOpen({kind:go==='radio'?'all':go,start:true});
+  else radioOpen(go==='radio'?{}:{kind:go,start:true});   // 라디오는 무엇을 들을지 고르는 화면부터
 }
 const planGoBtn=(go,pri)=>`<button class="pl-go${pri?' pri':''}" onclick="planGo('${go}')" aria-label="${PLAN_GO[go][0]} 열기">${uiIco(PLAN_GO[go][1],18)}<span>${PLAN_GO[go][0]}</span></button>`;
 const planCk=r=>{const on=planDone(r);return`<button class="pl-ck${on?' on':''}" onclick="planToggle('${esc(r.id)}')" aria-pressed="${on}" aria-label="${esc(r.text)} 완료">${`<i>${on?uiIco('check',16):''}</i>`}</button>`;};
@@ -4644,8 +4645,8 @@ const planSegBar=()=>`<div class="pl-days pl-seg">${[['plan','방학'],['school'
 function radioCard(){
   const d=S.planDay||{}, cnt=(S.radio&&S.radio.sj)||0;
   return`<div class="sec"><div class="sec-h"><div class="sec-t">아침 라디오</div>${d.sj?'<span class="sec-pill ok">오늘 완료</span>':''}</div>
-<div class="note">아침 먹으면서 사자성어 ${RD_N}개를 듣고 문제를 풀어요. ${esc(asName())}에게 “사자성어 들려줘”라고 말해도 시작돼요.</div>
-${d.sj&&d.sj.total?`<div class="note">오늘 ${d.sj.total}문제 중 ${d.sj.first}개를 한 번에 맞혔어요.</div>`:''}<div class="note">지금까지 사자성어 ${cnt}개를 끝냈어요.</div>
+<div class="note">사자성어·어휘·영어 단어·신화 가운데 골라 들어요. ${esc(asName())}에게 “어휘 들려줘”라고 말해도 시작돼요.</div>
+${d.sj&&d.sj.total?`<div class="note">오늘 ${d.sj.total}문제 중 ${d.sj.first}개를 한 번에 맞혔어요.</div>`:''}<div class="note">지금까지 사자성어 ${cnt}개 · 어휘 ${(S.radio&&S.radio.vc)||0}개 · 영어 단어 ${(S.radio&&S.radio.en)||0}개를 끝냈어요.</div>
 <div class="pl-acts"><button class="pl-go${d.sj?'':' pri'}" onclick="radioOpen({})">${uiIco('speaker',18)} 라디오 열기</button></div></div>`;
 }
 // 시간 칸 표. 고칠 때 빈 칸을 누르면 그 요일·시각으로 새 칸을 적는다. 한 시간을 다 덮는 일은 다음 줄에 '이어서'로 보인다
@@ -5066,10 +5067,16 @@ const R={open:false,phase:'home',tok:0,data:null,items:[],i:0,li:0,playing:false
 const rdWait=ms=>new Promise(r=>setTimeout(r,window.__RD_WAIT!==undefined?window.__RD_WAIT:ms));
 let _rdAu=null,_rdWl=null,_rdLinkDone=false;
 async function rdLoad(){
-  if(R.data)return R.data;
   for(let i=0;S.radio===undefined&&i<50;i++)await new Promise(r=>setTimeout(r,100));   // 앱을 막 열었으면 열쇠가 동기화될 때까지 잠깐 기다린다
-  const k=(S.radio||{}).key; if(!k)throw new Error('nokey');
-  return R.data=await rdOpenData(k);
+  if(!R.data){const k=(S.radio||{}).key; if(!k)throw new Error('nokey'); R.data=await rdOpenData(k);}
+  await rdWords(); return R.data;
+}
+// 어휘·영어 단어는 따로 잠근 자료(열쇠 meta/radio.key2). 못 열어도 사자성어·신화는 그대로 듣는다
+async function rdWords(){const k=(S.radio||{}).key2; if(!k||!R.data||R.data.vc)return; try{Object.assign(R.data,await rdOpenWords(k));}catch(e){console.warn('radio words',e);}}
+async function rdOpenWords(k){
+  let key; try{key=await rdKey(k);}catch(e){throw new Error('badkey');}
+  const g=async n=>JSON.parse(new TextDecoder().decode(await rdUnlock(n,key))).d, [vc,en]=await Promise.all([g('vc'),g('en')]);
+  R.key2=key; return{vc,en};
 }
 async function rdKey(k){const b=atob(k.replace(/-/g,'+').replace(/_/g,'/')); return crypto.subtle.importKey('raw',Uint8Array.from(b,c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);}
 async function rdUnlock(name,key){
@@ -5083,29 +5090,32 @@ async function rdOpenData(k){
 }
 // 열쇠를 넣는 화면은 없다(허남원님 결정 2026-12-29). '라디오 열기' 링크(#rk=열쇠)를 가족 기기 한 대에서 한 번 열면
 // 풀어 본 뒤 맞을 때만 가족 기록에 저장하고, 그다음부터는 가족 코드만 연결돼 있으면 된다. 주소의 # 뒤는 서버로 가지 않는다
-let _rk=null;
+let _rk=null,_rk2=null;
 function rdKeyRead(){
-  const m=/^#rk=([\w-]{20,})$/.exec(location.hash); if(!m)return; _rk=m[1];
+  const m=/^#rk(2?)=([\w-]{20,})$/.exec(location.hash); if(!m)return; if(m[1])_rk2=m[2]; else _rk=m[2];
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
   if(S.familyCode&&S.radio!==undefined)rdKeyUse();
 }
 async function rdKeyUse(){
-  const k=_rk; if(!k||!S.familyCode)return; _rk=null;
-  let d; try{d=await rdOpenData(k);}catch(e){notify(e.message==='badkey'?'라디오 링크가 맞지 않아요. 받은 링크를 다시 눌러 주세요.':'라디오 자료를 불러오지 못했어요. 인터넷을 확인하고 링크를 다시 눌러 주세요.',{kind:'error'});return;}
-  if((S.radio||{}).key!==k)try{await radioRef().set({key:k},{merge:true});}catch(e){notify('저장하지 못했어요. 인터넷을 확인하고 링크를 다시 눌러 주세요.',{kind:'error'});return;}
-  R.data=d; R.err=''; notify('라디오를 열었어요. 가족 기기에서 모두 들을 수 있어요.',{kind:'ok'}); radioOpen({});
+  const two=!_rk&&!!_rk2, k=two?_rk2:_rk, field=two?'key2':'key'; if(!k||!S.familyCode)return; if(two)_rk2=null; else _rk=null;
+  let d; try{d=await (two?rdOpenWords:rdOpenData)(k);}catch(e){notify(e.message==='badkey'?'라디오 링크가 맞지 않아요. 받은 링크를 다시 눌러 주세요.':'라디오 자료를 불러오지 못했어요. 인터넷을 확인하고 링크를 다시 눌러 주세요.',{kind:'error'});return;}
+  if((S.radio||{})[field]!==k)try{await radioRef().set({[field]:k},{merge:true});}catch(e){notify('저장하지 못했어요. 인터넷을 확인하고 링크를 다시 눌러 주세요.',{kind:'error'});return;}
+  if(two){if(R.data)Object.assign(R.data,d); notify('어휘·영어 단어 라디오를 열었어요.',{kind:'ok'});}
+  else{R.data=d; notify('라디오를 열었어요. 가족 기기에서 모두 들을 수 있어요.',{kind:'ok'});}
+  R.err=''; radioOpen({});
+  if(!two&&_rk2)rdKeyUse();
 }
 window.addEventListener('hashchange',rdKeyRead);
 const _rdUrl=new Map();
 function rdAudio(it){   // 풀어 둔 음성 주소. 다음 것도 미리 불러 이어지게 한다
   if(!it||!it.t)return null;
-  if(!_rdUrl.has(it.a)){const p=rdUnlock('a/'+it.a,R.key).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))); p.catch(()=>_rdUrl.delete(it.a)); _rdUrl.set(it.a,p);}
+  if(!_rdUrl.has(it.a)){const p=rdUnlock('a/'+it.a,/^(vc|en)/.test(it.a)?R.key2:R.key).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))); p.catch(()=>_rdUrl.delete(it.a)); _rdUrl.set(it.a,p);}
   return _rdUrl.get(it.a);
 }
 function rdFree(){_rdUrl.forEach(p=>p.then(u=>URL.revokeObjectURL(u),()=>{})); _rdUrl.clear();}
 // 오늘 이미 끝냈으면 같은 것을 다시, 아니면 다음 자리부터
 function rdSet(kind,more){
-  const d=R.data[kind], day=(S.planDay||{})[kind], n=kind==='sj'?RD_N:1, from=((day&&day.from!=null&&!more?day.from:((S.radio||{})[kind]||0))%d.length+d.length)%d.length;
+  const d=R.data[kind], day=(S.planDay||{})[kind], n=RD_CNT[kind], from=((day&&day.from!=null&&!more?day.from:((S.radio||{})[kind]||0))%d.length+d.length)%d.length;
   return{kind,from,items:Array.from({length:Math.min(n,d.length)},(_,i)=>d[(from+i)%d.length])};
 }
 async function radioOpen(o){
@@ -5135,22 +5145,45 @@ async function rdAwake(on){
 }
 document.addEventListener('visibilitychange',()=>{if(R.open&&document.visibilityState==='visible')rdAwake(true);});
 async function rdSay(t){asStopSpeak(); await asSpeakDevice(t,_speakId);}
-// 순서: 사자성어 5개 → 문제 → (kind 'all' 이면) 신화 1편 → 문제
+// 순서: 사자성어 → 문제 → 어휘 → 영어 단어 → 신화 → 문제. 어휘·영어 단어는 듣기만 한다
 async function rdRun(o){
-  rdStop(); const tok=R.tok, all=!o.kind||o.kind==='all'; R.phase='play'; R.note=''; R.res=[];
-  for(const k of all?['sj','my']:[o.kind]){
-    const set=rdSet(k,o.more); R.kind=k;
-    if(!o.quiz){
+  rdStop(); const tok=R.tok, all=!o.kind||o.kind==='all', kinds=(all?RD_KINDS:[o.kind]).filter(k=>R.data[k]); R.note=''; R.res=[];
+  if(!kinds.length){R.phase='home'; R.note=RD_NM[o.kind]+' 라디오는 아직 열지 않았어요. 받은 링크를 한 번 눌러 주세요.'; rdRender(); return;}
+  R.phase='play'; R.ran=all?'all':o.kind;
+  for(const k of kinds){
+    const set=rdSet(k,o.more), asks=k==='sj'||k==='my'; R.kind=R.last=k;
+    if(!o.quiz||!asks){
       R.items=set.items; R.i=0; R.phase='play'; R.li=0; R.playing=true; rdRender();
-      await rdSay(k==='sj'?'사자성어 '+set.items.length+'개를 들려드릴게요.':'오늘의 신화예요.'); if(tok!==R.tok)return;
-      while(R.i<set.items.length){const d=await rdPlay(set.items[R.i]); if(tok!==R.tok)return; if(d===9)break; R.i=Math.max(0,R.i+(d||1));}
+      await rdSay(k==='my'?'오늘의 신화예요.':RD_NM[k]+' '+set.items.length+'개를 들려드릴게요.'); if(tok!==R.tok)return;
+      while(R.i<set.items.length){const d=await rdPlay(set.items[R.i]); if(tok!==R.tok)return; if(d===9&&asks)break; R.i=Math.max(0,R.i+(d||1));}
       if(R.i>=set.items.length){await rdFinish(set); if(tok!==R.tok)return;}   // 끝까지 들었으면 문제를 못 맞혀도, 그만둬도 완료
     }
+    if(!asks){R.res.push({kind:k,n:set.items.length}); continue;}
     const r=await rdQuiz(rdMake(k,set.items),tok); if(tok!==R.tok)return;
     R.res.push({kind:k,...r}); await rdFinish(set,r); if(tok!==R.tok)return;
   }
-  R.phase='done'; rdRender(); await rdSay('오늘 라디오를 끝냈어요.');
+  R.phase='done'; rdRender(); await rdSay('오늘 라디오를 끝냈어요.'); if(tok===R.tok&&R.phase==='done'&&rdMicOn())rdVoice();
 }
+/* 라디오 안에서 말로 고르기: "어휘", "영어 단어 들려줘", "더 들려줘", "그만" */
+const rdKindOf=s=>/영어|영단어/.test(s)?'en':/어휘|낱말|국어/.test(s)?'vc':/사자|고사|성어/.test(s)?'sj':/신화/.test(s)?'my':'';
+function rdWant(t){
+  const s=String(t||'').replace(/\s+/g,''); if(!s)return null;
+  if(/그만|닫아|꺼|종료|아니|됐어/.test(s))return{close:true};
+  const k=rdKindOf(s), more=/더|다음|계속/.test(s);
+  if(k)return{kind:k,more};
+  if(/라디오|모두|전부/.test(s))return{kind:'all',more};
+  return more?{kind:R.ran||'all',more}:null;
+}
+async function rdVoice(){
+  const tok=R.tok, ph=R.phase, run=R.hr=(R.hr||0)+1, on=()=>R.open&&tok===R.tok&&R.phase===ph&&R.hr===run;
+  asStopSpeak(); asStopListen(); R.mic=true; R.note=ph==='done'?'듣고 있어요. “더 들려줘”라고 말해 보세요.':'듣고 있어요. “어휘”, “영어 단어”처럼 말해 보세요.'; rdRender();
+  const h=await asHear(); if(!on())return; R.mic=false;
+  const w=rdWant(h.text);
+  if(w&&w.close){rdClose();return;}
+  if(w){rdRun(w);return;}
+  R.note=h.err&&h.err!=='no-speech'?'마이크를 쓸 수 없어요. 단추를 눌러 주세요.':h.text?'“'+h.text+'”은 못 알아들었어요.':''; rdRender();
+}
+function rdVoiceTap(){asUnlock(); asSetCfg({radioMic:true}); rdVoice();}
 /* 듣기 */
 function rdPlay(it){
   return new Promise(res=>{
@@ -5247,9 +5280,9 @@ function rdMicOff(){asSetCfg({radioMic:false}); R.hr=(R.hr||0)+1; asStopListen()
 async function rdFinish(set,r){
   const date=todayStr(), ref=planDayRef(date), len=R.data[set.kind].length;
   try{await db.runTransaction(async tx=>{
-    const s=await tx.get(ref), m=await tx.get(radioRef()), day=Object.assign({done:{}},s.exists?s.data():{}), pos=Object.assign({sj:0,my:0},m.exists?m.data():{});
+    const s=await tx.get(ref), m=await tx.get(radioRef()), day=Object.assign({done:{}},s.exists?s.data():{}), pos=Object.assign({sj:0,my:0},m.exists?m.data():{}), at=pos[set.kind]||0;
     tx.set(ref,{...day,date,[set.kind]:{from:set.from,n:set.items.length,...(r?{first:r.first,total:r.total}:{}),ts:Date.now()}});
-    if((pos[set.kind]||0)%len===set.from)tx.set(radioRef(),{...pos,[set.kind]:pos[set.kind]+set.items.length});
+    if(at%len===set.from)tx.set(radioRef(),{...pos,[set.kind]:at+set.items.length});
   });}catch(e){notify('완료를 저장하지 못했어요. 인터넷 연결을 확인하고 문제를 다시 풀어 주세요.',{kind:'error'});return;}
   stRadioDone(set.kind,date);
 }
@@ -5265,16 +5298,18 @@ async function rdLink(){
   const u=new URL(location.href), d=u.searchParams.get('done'), r=u.searchParams.get('radio'), l=u.searchParams.get('lumi'); if(!d&&!r){if(l||asCfg().openTalk)setTimeout(asTalk,600);} if(!d&&!r&&!l)return;
   u.searchParams.delete('done'); u.searchParams.delete('radio'); u.searchParams.delete('lumi'); try{history.replaceState(null,'',u.href);}catch(e){}
   if((d==='hist'||d==='exam')&&await rdMark(d))notify((d==='hist'?'역사 교과서 듣기':'문제은행 풀기')+'를 완료로 표시했어요.',{kind:'ok'});
-  if(['all','sj','my'].includes(r))radioOpen({kind:r,start:true});
+  if(r==='all'||RD_KINDS.includes(r))radioOpen({kind:r,start:true});
 }
 /* 말로 시키기. 등록·질문 문장은 건드리지 않는다 */
 function radioCmd(t){
   const s=(t||'').replace(/\s+/g,''); if(!s||s.length>40||/등록|추가|수행평가|일정|준비물|무슨|뭐야|뭔지|알려/.test(s))return null;
   if(!/들려|들을|듣|틀어|읽어|시작|켜|문제|퀴즈/.test(s))return null;
-  const sj=/사자성어|고사성어/.test(s), my=/신화/.test(s), quiz=/문제|퀴즈/.test(s)&&!/들려|듣|들을|틀어|읽어/.test(s);
-  if(/라디오/.test(s)||(sj&&my))return{kind:'all',quiz};
-  if(sj)return{kind:'sj',quiz}; if(my)return{kind:'my',quiz};
-  return /역사/.test(s)&&/읽어|들려|듣|들을|틀어/.test(s)?{kind:'hist'}:null;
+  const en=/영단어|영어(단어|어휘|낱말)/.test(s), found=[[/사자성어|고사성어/.test(s),'sj'],[/어휘/.test(s.replace(/영어(단어|어휘|낱말)|영단어/g,'')),'vc'],[en,'en'],[/신화/.test(s),'my']].filter(x=>x[0]).map(x=>x[1]);
+  const quiz=/문제|퀴즈/.test(s)&&!/들려|듣|들을|틀어|읽어/.test(s), more=/더(들|틀|읽)|다음/.test(s)?{more:true}:{};
+  if(/라디오/.test(s)||found.length>1)return{kind:'all',quiz,...more};
+  if(found.length)return quiz&&(found[0]==='vc'||found[0]==='en')?null:{kind:found[0],quiz,...more};
+  if(/역사/.test(s)&&/읽어|들려|듣|들을|틀어/.test(s))return{kind:'hist'};
+  return R.last&&/^(\d+개|조금)?더(들려|틀어|읽어)(줘|주세요)?$/.test(s)?{kind:R.last,quiz:false,more:true}:null;
 }
 /* 화면 */
 function rdLine(){const e=document.getElementById('rd-l'), it=R.items[R.i]; if(e&&it)e.textContent=it.L[R.li]||'';}
@@ -5288,24 +5323,30 @@ function rdRender(){
   else if(R.phase==='lock')b=`<div class="rd-e">라디오를 아직 열지 않았어요</div><div class="rd-note">받은 '라디오 열기' 링크를 가족 기기 한 대에서 한 번만 누르면 돼요. 그다음부터는 가족 코드로 연결된 기기에서 모두 들을 수 있어요.</div>`;
   else if(R.phase==='err')b='<div class="rd-note">라디오 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div><button class="rd-big" onclick="radioOpen({})">다시 불러오기</button>';
   else if(R.phase==='home'){
-    const s=rdSet('sj'), m=rdSet('my');
+    const sr=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+    const row=k=>{
+      const nm=RD_NM[k]+' '+rdUnit(k);
+      if(!R.data[k])return`<div class="rd-it">${ck(false)}<div><b>${nm}</b><small>받은 '어휘·영어 라디오' 링크를 한 번 누르면 열려요</small></div></div>`;
+      const set=rdSet(k), on=!!day[k];
+      return`<div class="rd-it">${ck(on)}<div><b>${nm}</b><small>${esc(set.items.map(x=>x.e).join(', '))}</small></div><button class="pl-go" onclick="rdRun({kind:'${k}'})">${on?'다시':'듣기'}</button>${on?`<button class="pl-go" onclick="rdRun({kind:'${k}',more:true})">${rdUnit(k)} 더</button>`:''}${k==='sj'?`<button class="pl-go" onclick="rdRun({kind:'sj',quiz:true})">문제만</button>`:''}</div>`;
+    };
     b=`<button class="rd-big" onclick="rdRun({kind:'all'})">${uiIco('speaker',24)} 이어서 모두 듣기</button>
-<div class="rd-list"><div class="rd-it">${ck(day.sj)}<div><b>사자성어 ${s.items.length}개</b><small>${s.items.map(x=>esc(x.e)).join(', ')}</small></div><button class="pl-go" onclick="rdRun({kind:'sj'})">듣기</button><button class="pl-go" onclick="rdRun({kind:'sj',quiz:true})">문제만</button></div>
-<div class="rd-it">${ck(day.my)}<div><b>신화 1편</b><small>${esc(m.items[0].e)}</small></div><button class="pl-go" onclick="rdRun({kind:'my'})">듣기</button></div>
+<div class="rd-list">${RD_KINDS.map(row).join('')}
 <div class="rd-it">${ck(day.hist)}<div><b>역사 교과서</b><small>문제은행에서 읽어 줘요</small></div><a class="pl-go" style="text-decoration:none" href="${esc(extUrl(examLink('hist')))}" target="_blank" rel="noopener">열기</a>${day.hist?'':'<button class="pl-go" onclick="rdHist()">다 들었어요</button>'}</div></div>
-${note}${day.sj?`<div class="rd-act"><button class="pl-go" onclick="rdRun({kind:'sj',more:true})">다음 사자성어 ${RD_N}개 더 듣기</button></div>`:''}`;
+${note}${sr?`<div class="rd-act">${R.mic?`<button class="pl-go" onclick="rdMicOff()">${uiIco('stop',18)} 말로 시키기 끄기</button>`:`<button class="pl-go" onclick="rdVoiceTap()">${uiIco('mic',18)} 말로 고르기</button>`}</div>`:''}`;
   }else if(R.phase==='play'){
-    const it=R.items[R.i]; ttl=R.kind==='sj'?'사자성어 '+(R.i+1)+' / '+R.items.length:'오늘의 신화';
-    b=`${R.items.length>1?dots(R.items.length,i=>i<=R.i?'on':''):''}<div>${it.c?`<div class="rd-c" lang="zh-Hant">${esc(it.c)}</div>`:''}<div class="rd-e">${esc(it.e)}</div></div><div class="rd-l" id="rd-l">${esc(it.L[R.li]||'')}</div>
+    const it=R.items[R.i]; ttl=R.kind==='my'?'오늘의 신화':RD_NM[R.kind]+' '+(R.i+1)+' / '+R.items.length;
+    b=`${R.items.length>1?dots(R.items.length,i=>i<=R.i?'on':''):''}<div>${it.c?`<div class="rd-c" lang="zh-Hant">${esc(it.c)}</div>`:''}<div class="rd-e">${esc(it.e)}</div>${R.kind==='en'?`<div class="rd-note">${esc(it.m)}</div>`:''}</div><div class="rd-l" id="rd-l">${esc(it.L[R.li]||'')}</div>
 <div class="rd-ctl"><button onclick="rdMove(-1)" aria-label="이전">${uiIco('prev',26)}</button><button class="pp" onclick="rdToggle()" aria-label="${R.playing?'잠시 멈춤':'재생'}">${uiIco(R.playing?'pause':'play',34)}</button><button onclick="rdMove(1)" aria-label="다음">${uiIco('next',26)}</button></div>${note}
-<div class="rd-act"><button class="pl-go" onclick="rdMove(9)">바로 문제 풀기</button></div>`;
+${R.kind==='sj'||R.kind==='my'?'<div class="rd-act"><button class="pl-go" onclick="rdMove(9)">바로 문제 풀기</button></div>':''}`;
   }else if(R.phase==='quiz'){
     const q=R.q, done=R.pick!==null; ttl='문제 풀기';
     b=`${dots(R.total,i=>i<R.got?'ok':'')}<div class="rd-q">${esc(q.t).replace(/\n/g,'<br>')}</div>
 <div class="rd-os">${q.o.map((x,i)=>`<button class="${done&&i===q.a?'ok':done&&i===R.pick?'no':''}" onclick="rdPick(${i})"${done?' disabled':''}><i>${i+1}</i>${esc(x)}</button>`).join('')}</div>${note}
 ${done?'':`<div class="rd-act">${(window.SpeechRecognition||window.webkitSpeechRecognition)?(R.mic?`<button class="pl-go" onclick="rdMicOff()">${uiIco('stop',18)} 말로 답하기 끄기</button>`:`<button class="pl-go" onclick="rdMicTap()">${uiIco('mic',18)} 말로 답하기</button>`):''}<button class="pl-go" onclick="rdPick(-1)">모르겠어요</button></div>`}`;
   }else if(R.phase==='done'){
-    b=`<div class="rd-e">오늘 라디오를 끝냈어요</div><div class="rd-note">${(R.res||[]).map(r=>(r.kind==='sj'?'사자성어':'신화')+' '+r.total+'문제 중 '+r.first+'개를 한 번에 맞혔어요').join('<br>')}</div><div class="rd-act">${(R.res||[]).some(r=>r.kind==='sj')?`<button class="pl-go" onclick="rdRun({kind:'sj',more:true})">사자성어 ${RD_N}개 더 듣기</button>`:''}<button class="pl-go" onclick="rdHome()">처음으로</button><button class="pl-go pri" onclick="rdClose()">닫기</button></div>`;
+    const res=R.res||[];
+    b=`<div class="rd-e">오늘 라디오를 끝냈어요</div><div class="rd-note">${res.map(r=>RD_NM[r.kind]+' '+(r.total?r.total+'문제 중 '+r.first+'개를 한 번에 맞혔어요':rdUnit(r.kind)+'를 들었어요')).join('<br>')}</div><div class="rd-act">${res.map(r=>`<button class="pl-go" onclick="rdRun({kind:'${r.kind}',more:true})">${RD_NM[r.kind]} ${rdUnit(r.kind)} 더 듣기</button>`).join('')}</div>${note}<div class="rd-act">${(window.SpeechRecognition||window.webkitSpeechRecognition)?(R.mic?`<button class="pl-go" onclick="rdMicOff()">${uiIco('stop',18)} 말로 시키기 끄기</button>`:`<button class="pl-go" onclick="rdVoiceTap()">${uiIco('mic',18)} 말로 시키기</button>`):''}<button class="pl-go" onclick="rdHome()">처음으로</button><button class="pl-go pri" onclick="rdClose()">닫기</button></div>`;
   }
   el.innerHTML=`<div class="rd-ov" role="dialog" aria-modal="true" aria-label="아침 라디오"><div class="rd-hd"><b>${ttl}</b>${R.phase==='play'||R.phase==='quiz'?`<button class="pl-go" onclick="rdHome()">처음으로</button>`:''}<button class="ask-ib" onclick="rdClose()" aria-label="닫기">${uiIco('x',20)}</button></div><div class="rd-in">${b}</div></div>`;
 }
@@ -6141,7 +6182,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.61', APP_CACHE='family-plan-v70'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.62', APP_CACHE='family-plan-v71'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};
@@ -7606,7 +7647,7 @@ function shareText(){shareOut('패밀리 플랜',fmtAll());}
 function copyText(){Promise.resolve().then(()=>navigator.clipboard.writeText(fmtAll())).then(()=>notify('복사됐어요.',{kind:'ok'})).catch(()=>askInfo({title:'복사하지 못했어요',desc:fmtAll()}))}
 /* 전체 백업·되살리기: 가족 기록을 서버에서 직접 읽어 파일 하나로 만든다(화면에 일부만 올라와 있거나 오프라인일 때 반쪽 파일이 생기지 않게).
    라디오 열쇠·부모 PIN·기기 알림 주소는 파일에 넣지 않고, 되살릴 때도 지금 값을 건드리지 않는다. API 키와 기기 설정은 원래 이 기기에만 있다 */
-const BK_COLS=['items','events','preps','stamps','coupons','routine','images'], BK_DOCS={meta:['reward','routine','members','plan','radio','school','study'],config:['members','templates','goals']}, BK_SKIP={'meta/reward':['pinHash'],'meta/radio':['key']};
+const BK_COLS=['items','events','preps','stamps','coupons','routine','images'], BK_DOCS={meta:['reward','routine','members','plan','radio','school','study'],config:['members','templates','goals']}, BK_SKIP={'meta/reward':['pinHash'],'meta/radio':['key','key2']};
 const BK_SAY=[['items','수행평가'],['events','일정'],['preps','준비물'],['stamps','도장 기록'],['coupons','보상'],['images','사진']], isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const bkNest=(k,id)=>k==='routine'&&id.startsWith('study-')?'items':k==='meta'&&id==='study'?'exams':'';   // 한 문서에 여러 기록이 든 공부 플래너는 기록 단위로 되살린다
 const bkSay=c=>BK_SAY.map(([k,n])=>[n,Object.keys(c[k]||{}).length]).filter(x=>x[1]).map(x=>x[0]+' '+x[1]+'개').join(' · ')||'설정만 있어요';

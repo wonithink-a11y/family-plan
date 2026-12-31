@@ -11,13 +11,17 @@ const my=[1,2].map(i=>({a:'my00'+i,e:'시험 신화 '+i,t:[0,30],L:['시험 신�
 const crypto=require('crypto'), KEY=crypto.randomBytes(32), K=KEY.toString('base64url');
 const lock=(n,b)=>{const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',KEY,iv);c.setAAD(Buffer.from(n));return Buffer.concat([iv,c.update(b),c.final(),c.getAuthTag()]).toString('base64');};
 const bins={sj:lock('sj',JSON.stringify({d:sj})),my:lock('my',JSON.stringify({d:my}))}; [...sj,...my].forEach(x=>{bins['a/'+x.a]=lock('a/'+x.a,'mp3');});
+// 어휘·영어 단어는 다른 열쇠(key2)로 잠근다
+const KEY2=crypto.randomBytes(32), K2=KEY2.toString('base64url');
+const lock2=(n,b)=>{const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',KEY2,iv);c.setAAD(Buffer.from(n));return Buffer.concat([iv,c.update(b),c.final(),c.getAuthTag()]).toString('base64');};
+for(const k of ['vc','en']){const d=Array.from({length:23},(_,i)=>({a:k+String(i+1).padStart(4,'0'),e:(k==='vc'?'낱말':'word')+(i+1),c:'',m:'뜻 '+(i+1),t:[0,20,40],L:['낱말'+(i+1),'뜻 '+(i+1),'예문']})); bins[k]=lock2(k,JSON.stringify({d})); d.forEach(x=>{bins['a/'+x.a]=lock2('a/'+x.a,'mp3');});}
 let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox','--allow-file-access-from-files']});
   async function open(q,vp,nokey){
     const ctx=await browser.newContext({viewport:vp||{width:1138,height:712}});
     await ctx.addInitScript(d=>{
-      localStorage.setItem('fc','TEST'); window.__RD_WAIT=0; window.__AS_SILENCE=30; window.__AS_IDLE=60; window.__said=[]; window.__srcs=[]; window.__heard=[]; window.__opened=[]; if(d.K)window.__seed={'families/TEST/meta/radio':{key:d.K}};
+      localStorage.setItem('fc','TEST'); window.__RD_WAIT=0; window.__AS_SILENCE=30; window.__AS_IDLE=60; window.__said=[]; window.__srcs=[]; window.__heard=[]; window.__opened=[]; if(d.K)window.__seed={'families/TEST/meta/radio':{key:d.K,key2:d.K2}};
       if(/radio=/.test(location.search))window.__reply=()=>R.q?(R.q.a+1)+'번':'';
       window.open=u=>{window.__opened.push(u);return null;};
       window.fetch=u=>{u=String(u);const m=u.match(/radio\/(.+)\.bin/);if(m&&m[1][0]==='a')window.__srcs.push(m[1]);return Promise.resolve(m&&!window.__noRadio?new Response(Uint8Array.from(atob(d.bins[m[1]]),c=>c.charCodeAt(0))):new Response('{}',{status:500}));};
@@ -27,7 +31,7 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
       Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[],cancel(){},speak(u){window.__said.push(u.text);setTimeout(()=>u.onend&&u.onend(),1);}}});
       window.SpeechSynthesisUtterance=class{constructor(t){this.text=t;}};
       window.SpeechRecognition=window.webkitSpeechRecognition=class{start(){const say=window.__reply?window.__reply():window.__heard.shift();setTimeout(()=>{this.onstart&&this.onstart();if(say)this.onresult&&this.onresult({resultIndex:0,results:[Object.assign([{transcript:say}],{isFinal:true})]});},3);}stop(){setTimeout(()=>this.onend&&this.onend(),1);}abort(){this.stop();}};
-    },{bins,K:nokey?'':K});
+    },{bins,K:nokey?'':K,K2});
     const page=await ctx.newPage(); page.on('pageerror',e=>errs.push(e.message)); page.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
     await page.goto('file://'+file+(q||'')); await page.waitForTimeout(600);
     const ev=(f,a)=>page.evaluate(f,a); return{ctx,page,ev,until:(f,a)=>page.waitForFunction(f,a,{timeout:12000}).then(()=>true,()=>false)};
@@ -73,13 +77,25 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   ok(await ev(()=>planDone(S.plan.rows.find(r=>r.go==='radio'))),'시간표의 아침 라디오 칸이 저절로 완료'); ok(await ev(()=>S.reward.stampCount)===st0,'도장 수는 그대로');
 
   console.log('\n[5] 틀리면 다시 나옴, 다시 듣기는 자리를 안 옮김');
-  await ev(()=>{window.__n=0;window.__reply=()=>{if(!R.q)return '';window.__n++;return R.q.re||window.__n===1?((R.q.a+1)%4+1)+'번':(R.q.a+1)+'번';};rdRun({kind:'sj',quiz:true});});
+  await ev(()=>{window.__n=0;window.__reply=()=>{if(!R.q||R.phase!=='quiz')return '';window.__n++;return R.q.re||window.__n===1?((R.q.a+1)%4+1)+'번':(R.q.a+1)+'번';};rdRun({kind:'sj',quiz:true});});
   ok(await until(()=>R.phase==='done'),'다시 나온 문제를 또 틀려도 끝남'); d=await day(ev); ok(await ev(()=>window.__n)===6&&d.sj.first===4&&d.sj.total===5,'5문제 + 틀린 1문제 다시, 한 번에 맞힌 것 4개'); ok((await store(ev,'meta/radio')).sj===5,'같은 5개를 다시 풀면 자리는 그대로');
   await ev(right); await ev(()=>{window.__srcs=[];rdRun({kind:'sj',more:true});}); await until(()=>R.phase==='done'); ok((await store(ev,'meta/radio')).sj===10&&/sj006/.test(await ev(()=>window.__srcs[0])),'"5개 더"는 다음 5개, 자리도 옮김');
   ok(await ev(()=>[...document.querySelectorAll('.rd-act button')].some(b=>b.textContent==='사자성어 5개 더 듣기')),'끝 화면에 "5개 더 듣기" 단추');
   ok(await ev(()=>!!_rdHush),'라디오가 열려 있는 동안 작은 소리를 계속 냄');
   await ev(()=>{rdClose();}); ok(await ev(()=>!_rdHush),'닫으면 작은 소리도 끔'); await ev(()=>{radioOpen({});});
   const bad=await ev(()=>{let n=0;for(let i=0;i<300;i++)for(const q of rdMake('sj',R.data.sj.slice(0,5))){const r=q.o[q.a];if(new Set(q.o).size!==4||(r==='일석이조'&&q.o.includes('일거양득'))||(r==='일거양득'&&q.o.includes('일석이조'))||q.t.includes(r))n++;}return n;}); ok(bad===0,'보기 4개가 서로 다르고, 뜻이 겹치는 성어·답이 문제에 안 나옴(1500문제)');
+
+  console.log('\n[5b] 어휘·영어 단어: 10개씩, 더 듣기, 말로 시키기');
+  for(const [t,w] of [['어휘 들려줘','vc'],['영어 단어 들려줘','en'],['영단어 틀어 줘','en'],['영어 어휘 읽어 줘','en'],['어휘 더 들려줘','vc+'],['어휘랑 영어 단어 들려줘','all'],['영어 단어 문제 내 줘',''],['영어 수행평가 알려줘','']])ok(await ev(t=>{const c=radioCmd(t);return c?c.kind+(c.more?'+':''):'';},t)===w,`"${t}" → ${w||'라디오 아님'}`);
+  await ev(()=>{window.__reply=()=>'';window.__srcs=[];window.__said=[];rdRun({kind:'vc'});}); ok(await until(()=>R.phase==='done'),'어휘는 문제 없이 듣기만');
+  d=await day(ev); ok(d.vc.n===10&&(await store(ev,'meta/radio')).vc===10&&(await ev(()=>window.__srcs.length))===10,'10개 듣고 다음 자리는 11번째');
+  ok(await ev(()=>[...document.querySelectorAll('.rd-act button')].some(b=>b.textContent==='어휘 10개 더 듣기')),'끝 화면에 "어휘 10개 더 듣기"');
+  await ev(()=>{window.__srcs=[];[...document.querySelectorAll('.rd-act button')].find(b=>b.textContent==='어휘 10개 더 듣기').click();}); await until(()=>R.phase==='done'); ok((await store(ev,'meta/radio')).vc===20&&await ev(()=>window.__srcs[0])==='a/vc0011','누르면 다음 10개');
+  await page.waitForTimeout(200); await ev(()=>{let n=0;window.__srcs=[];window.__reply=()=>n++?'':'더 들려줘';rdVoiceTap();}); ok(await until(()=>R.phase==='done'&&S.radio.vc===30),'말로 "더 들려줘" → 같은 수만큼 다음');
+  await page.waitForTimeout(200); await ev(()=>{window.__reply=()=>'';rdHome();}); await ev(()=>{let n=0;window.__reply=()=>n++?'':'영어 단어';rdVoiceTap();}); ok(await until(()=>R.phase==='done'&&R.kind==='en')&&(await store(ev,'meta/radio')).en===10,'고르기 화면에서 "영어 단어"라고 말하면 시작');
+  ok(await ev(()=>stAll().some(t=>t.t==='영어 단어 10개 듣기'&&t.done)),'공부 기록에 남음');
+  await page.waitForTimeout(200); await ev(()=>{window.__reply=()=>'';rdHome();}); ok(await ev(()=>/어휘 10개/.test(document.querySelector('.rd-list').textContent)&&[...document.querySelectorAll('.rd-it button')].some(b=>b.textContent==='10개 더')),'고르기 화면에 "10개 더"');
+  await ev(()=>{window.__reply=()=>'그만';rdVoiceTap();}); ok(await until(()=>!R.open),'"그만"이라고 하면 닫힘'); await ev(()=>{window.__reply=()=>'';return radioOpen({});}); await ev(right);
 
   console.log('\n[6] 신화, 소리·마이크가 안 될 때');
   await ev(()=>{window.__noMp3=true;window.__said=[];rdRun({kind:'my'});}); ok(await until(()=>R.phase==='done')&&(await day(ev)).my&&(await ev(()=>window.__said)).includes('옛날 옛날에.'),'mp3 를 못 받으면 기기 음성으로 읽고 완료까지');
@@ -102,6 +118,8 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   ok(await ev(()=>!/열쇠/.test(document.getElementById('rd-root').textContent)&&typeof rdSetKey==='undefined'),'열쇠 넣는 화면이 없음');
   await ev(()=>{location.hash='rk=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';}); await page.waitForTimeout(300); ok(!(await store(ev,'meta/radio')||{}).key&&await ev(()=>R.phase==='lock'&&!location.hash),'틀린 링크는 저장하지 않음');
   await ev(k=>{location.hash='rk='+k;},K); ok(await until(()=>R.phase==='home')&&(await store(ev,'meta/radio')).key===K&&await ev(()=>!location.hash),'열기 링크: 저장하고 바로 열림, 주소에서 지움');
+  ok(await ev(()=>/링크를 한 번 누르면/.test(document.querySelector('.rd-list').textContent)),'어휘·영어는 링크 전에는 안내만');
+  await ev(k=>{location.hash='rk2='+k;},K2); ok(await until(()=>!!(R.data&&R.data.vc)&&[...document.querySelectorAll('.rd-it b')].some(b=>b.textContent==='어휘 10개')&&!document.querySelector('.rd-list').textContent.includes('링크를 한 번'))&&(await store(ev,'meta/radio')).key2===K2,'어휘·영어 링크: key2 저장, 바로 열림');
   const x2=await open('#rk='+K,null,true); ok(await x2.until(()=>R.open&&R.phase==='home')&&(await store(x2.ev,'meta/radio')).key===K,'앱이 꺼져 있을 때 링크로 열어도 됨'); await x2.ctx.close();
   await ev(right); await ev(()=>{rdRun({kind:'sj'});}); await until(()=>R.phase==='done'); ok((await store(ev,'meta/radio')).key===K&&(await store(ev,'meta/radio')).sj===5,'완료를 저장해도 열쇠가 남음'); await ctx.close();
 
@@ -130,13 +148,17 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
 
   if(fs.existsSync(path.join(root,'radio'))){
     console.log('\n[10] 실제 라디오 자료(잠긴 파일)');
-    const all=['sj','my',...fs.readdirSync(path.join(root,'radio/a')).map(f=>'a/'+f.replace('.bin',''))], rd=n=>fs.readFileSync(path.join(root,'radio',n+'.bin'));
+    const all=['sj','my',...['vc','en'].filter(n=>fs.existsSync(path.join(root,'radio',n+'.bin'))),...fs.readdirSync(path.join(root,'radio/a')).map(f=>'a/'+f.replace('.bin',''))], rd=n=>fs.readFileSync(path.join(root,'radio',n+'.bin'));
     ok(!fs.readdirSync(path.join(root,'radio')).concat(fs.readdirSync(path.join(root,'radio/a'))).some(f=>!/^a$|\.bin$/.test(f)),'잠그지 않은 파일이 없음');
     ok(all.every(n=>{const b=rd(n);return new Set(b.subarray(0,4096)).size>200&&!b.includes('ID3\x04')&&!b.includes('사자성어');}),'파일 '+all.length+'개가 모두 암호문으로 보임');
     if(process.env.RADIO_KEY){   // 열쇠가 있을 때만 내용까지 확인
       const un=n=>{const b=rd(n),d=crypto.createDecipheriv('aes-256-gcm',Buffer.from(process.env.RADIO_KEY,'base64url'),b.subarray(0,12));d.setAAD(Buffer.from(n));d.setAuthTag(b.subarray(-16));return Buffer.concat([d.update(b.subarray(12,-16)),d.final()]);};
       const S=JSON.parse(un('sj')).d,M=JSON.parse(un('my')).d; ok(S.every(x=>x.e&&x.m&&x.t.length===x.L.length&&Array.isArray(x.g))&&M.every(x=>x.q.every(q=>q[2].length===3)&&x.t.length===x.L.length),`사자성어 ${S.length}개·신화 ${M.length}편 모양이 맞음`);
       ok([...S,...M].every(x=>un('a/'+x.a).subarray(0,3).toString()==='ID3'),'음성이 모두 풀림');
+    }
+    if(process.env.RADIO_KEY2){
+      const un=n=>{const b=rd(n),d=crypto.createDecipheriv('aes-256-gcm',Buffer.from(process.env.RADIO_KEY2,'base64url'),b.subarray(0,12));d.setAAD(Buffer.from(n));d.setAuthTag(b.subarray(-16));return Buffer.concat([d.update(b.subarray(12,-16)),d.final()]);};
+      for(const n of ['vc','en']){const L=JSON.parse(un(n)).d; ok(L.length>100&&L.every(x=>x.e&&x.m&&x.t.length===x.L.length)&&L.every(x=>un('a/'+x.a).subarray(0,3).toString()==='ID3'),n+' '+L.length+'개 모양·음성');}
     }
   }
   console.log(errs.length?'\n페이지 오류:\n  '+errs.join('\n  '):'\n페이지 오류: 없음'); await browser.close();

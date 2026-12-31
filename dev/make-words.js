@@ -4,6 +4,7 @@
    2) (exam-src 에서) python3 tools/gen_audio_ko.py gen --tts <supertonic> --asr <sense-voice> --texts <texts.json> --out <뜻 음성 폴더>
    3) RADIO_KEY2=<열쇠> node dev/make-words.js lock <exam-src> <뜻 음성 폴더>
    어휘: 문제은행이 만들어 둔 낱말 음성(낱말·훈음 → 뜻 → 예문)을 그대로 옮긴다. 영어: 발음(낱말·예문) 사이에 우리말 뜻을 넣어 낱말마다 mp3 하나.
+   4) node dev/make-words.js list <exam-src>                   문제은행의 '들은 것 기록'용 목록(data-app-fplist.js)
    뜻·예문은 직접 쓴 글이다. 교과서 본문·기출은 다루지 않는다.
    잠그기 전 내용: radio/vc.bin · en.bin {d:[{a,e,c,m,t,L}]}, radio/a/<a>.bin(mp3). t 문장 시작 시각(0.1초), L 화면에 보이는 문장 */
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),cp=require('child_process');
@@ -38,6 +39,15 @@ function words(){
 if(cmd==='texts'){
   const T=english().map(x=>{const t=koSay(x.ko); return{k:'en:'+x.a,f:fnv(t),t:[t],p:['m']};});
   fs.writeFileSync(arg,JSON.stringify(T)); console.log('영어 뜻',T.length,'개'); process.exit(0);
+}
+/* 문제은행이 '들은 것'을 받을 때 쓰는 이름 목록(라디오 순서 그대로). 사자성어·신화 순서는 make-radio.js 와 같게 */
+if(cmd==='list'){
+  global.window={}; eval(rd('hjx.js'));
+  const lv=s=>s.l<3?0:s.l<4?1:2, sj=window.HJX.sj.map((s,k)=>[s,k]).sort((x,y)=>lv(x[0])-lv(y[0])||x[1]-y[1]).map(x=>x[0].e);
+  const my=rd('data-myth.js'),i=my.indexOf('const S=['),j=my.indexOf('].map(([id,ch',i), m=eval(my.slice(i+8,j+1)).map(x=>x[2]);
+  const F={v:words().map(x=>x.e),e:english().map(x=>x.w),s:sj,m};
+  fs.writeFileSync(path.join(src,'data-app-fplist.js'),'/* 패밀리 플랜 라디오가 들려주는 순서(어휘 v · 영어 e · 사자성어 s · 신화 m). family-plan 의 `node dev/make-words.js list` 로 만든다. 손으로 고치지 않는다 */\nwindow.FPL='+JSON.stringify(F)+';\n');
+  console.log(Object.entries(F).map(([k,v])=>k+' '+v.length).join(', ')); process.exit(0);
 }
 if(cmd!=='lock'){console.error('쓰는 법은 파일 머리말');process.exit(1);}
 const KEY=Buffer.from(process.env.RADIO_KEY2||'','base64url'); if(KEY.length!==32){console.error('RADIO_KEY2(32바이트 base64url)가 필요해요');process.exit(1);}

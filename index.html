@@ -1763,7 +1763,7 @@ function startRewardSync(code){
   },onRewardErr));
   unsubReward.push(base.collection('meta').doc('plan').onSnapshot(s=>{S.plan=s.exists?planClean(s.data()):null; rewardRefresh();},onRewardErr));
   unsubReward.push(base.collection('meta').doc('school').onSnapshot(s=>{const d=s.exists?s.data():null; S.school=d&&d.code?d:null; rewardRefresh(); schLinkUse();},onRewardErr));
-  unsubReward.push(base.collection('meta').doc('radio').onSnapshot(s=>{S.radio=s.exists?s.data():null; rewardRefresh(); wdLoad(); rdKeyUse(); if(R.open&&R.phase==='lock'&&S.radio&&S.radio.key)radioOpen({});},onRewardErr));
+  unsubReward.push(base.collection('meta').doc('radio').onSnapshot(s=>{S.radio=s.exists?s.data():null; rewardRefresh(); wdLoad(); rdKeyUse(); if(R.open&&R.phase==='lock'&&S.radio&&S.radio.key)radioOpen({});else if(R.open&&(R.phase==='home'||R.phase==='done'))rdRender();},onRewardErr));
   unsubReward.push(base.collection('stamps').orderBy('ts','desc').limit(30).onSnapshot(s=>{
     S.stamps=s.docs.map(d=>d.data()); rewardRefresh();
   },onRewardErr));
@@ -5165,6 +5165,11 @@ async function rdRun(o){
   R.phase='done'; rdRender(); await rdSay('오늘 라디오를 끝냈어요.'); if(tok===R.tok&&R.phase==='done'&&rdMicOn())rdVoice();
 }
 /* 라디오 안에서 말로 고르기: "어휘", "영어 단어 들려줘", "더 들려줘", "그만" */
+/* 들은 것을 문제은행에 남기기: 문제은행은 바깥 자료를 못 받으므로 링크의 주소 끝(#fp-v30-e20-s10-m2)에 종류마다 지금까지 들은 개수를 담아 연다 */
+function fpRecLink(){
+  const r=S.radio||{}, h=[['v','vc'],['e','en'],['s','sj'],['m','my']].filter(x=>r[x[1]]>0).map(x=>'-'+x[0]+r[x[1]]).join('');
+  return h?`<div class="rd-act"><a class="pl-go" style="text-decoration:none" href="${esc(extUrl(examLink('fp'+h)))}" target="_blank" rel="noopener">${uiIco('book',18)} 들은 것 문제은행에 기록하기</a></div>`:'';
+}
 const rdKindOf=s=>/영어|영단어/.test(s)?'en':/어휘|낱말|국어/.test(s)?'vc':/사자|고사|성어/.test(s)?'sj':/신화/.test(s)?'my':'';
 function rdWant(t){
   const s=String(t||'').replace(/\s+/g,''); if(!s)return null;
@@ -5333,7 +5338,7 @@ function rdRender(){
     b=`<button class="rd-big" onclick="rdRun({kind:'all'})">${uiIco('speaker',24)} 이어서 모두 듣기</button>
 <div class="rd-list">${RD_KINDS.map(row).join('')}
 <div class="rd-it">${ck(day.hist)}<div><b>역사 교과서</b><small>문제은행에서 읽어 줘요</small></div><a class="pl-go" style="text-decoration:none" href="${esc(extUrl(examLink('hist')))}" target="_blank" rel="noopener">열기</a>${day.hist?'':'<button class="pl-go" onclick="rdHist()">다 들었어요</button>'}</div></div>
-${note}${sr?`<div class="rd-act">${R.mic?`<button class="pl-go" onclick="rdMicOff()">${uiIco('stop',18)} 말로 시키기 끄기</button>`:`<button class="pl-go" onclick="rdVoiceTap()">${uiIco('mic',18)} 말로 고르기</button>`}</div>`:''}`;
+${fpRecLink()}${note}${sr?`<div class="rd-act">${R.mic?`<button class="pl-go" onclick="rdMicOff()">${uiIco('stop',18)} 말로 시키기 끄기</button>`:`<button class="pl-go" onclick="rdVoiceTap()">${uiIco('mic',18)} 말로 고르기</button>`}</div>`:''}`;
   }else if(R.phase==='play'){
     const it=R.items[R.i]; ttl=R.kind==='my'?'오늘의 신화':RD_NM[R.kind]+' '+(R.i+1)+' / '+R.items.length;
     b=`${R.items.length>1?dots(R.items.length,i=>i<=R.i?'on':''):''}<div>${it.c?`<div class="rd-c" lang="zh-Hant">${esc(it.c)}</div>`:''}<div class="rd-e">${esc(it.e)}</div>${R.kind==='en'?`<div class="rd-note">${esc(it.m)}</div>`:''}</div><div class="rd-l" id="rd-l">${esc(it.L[R.li]||'')}</div>
@@ -5346,7 +5351,7 @@ ${R.kind==='sj'||R.kind==='my'?'<div class="rd-act"><button class="pl-go" onclic
 ${done?'':`<div class="rd-act">${(window.SpeechRecognition||window.webkitSpeechRecognition)?(R.mic?`<button class="pl-go" onclick="rdMicOff()">${uiIco('stop',18)} 말로 답하기 끄기</button>`:`<button class="pl-go" onclick="rdMicTap()">${uiIco('mic',18)} 말로 답하기</button>`):''}<button class="pl-go" onclick="rdPick(-1)">모르겠어요</button></div>`}`;
   }else if(R.phase==='done'){
     const res=R.res||[];
-    b=`<div class="rd-e">오늘 라디오를 끝냈어요</div><div class="rd-note">${res.map(r=>RD_NM[r.kind]+' '+(r.total?r.total+'문제 중 '+r.first+'개를 한 번에 맞혔어요':rdUnit(r.kind)+'를 들었어요')).join('<br>')}</div><div class="rd-act">${res.map(r=>`<button class="pl-go" onclick="rdRun({kind:'${r.kind}',more:true})">${RD_NM[r.kind]} ${rdUnit(r.kind)} 더 듣기</button>`).join('')}</div>${note}<div class="rd-act">${(window.SpeechRecognition||window.webkitSpeechRecognition)?(R.mic?`<button class="pl-go" onclick="rdMicOff()">${uiIco('stop',18)} 말로 시키기 끄기</button>`:`<button class="pl-go" onclick="rdVoiceTap()">${uiIco('mic',18)} 말로 시키기</button>`):''}<button class="pl-go" onclick="rdHome()">처음으로</button><button class="pl-go pri" onclick="rdClose()">닫기</button></div>`;
+    b=`<div class="rd-e">오늘 라디오를 끝냈어요</div><div class="rd-note">${res.map(r=>RD_NM[r.kind]+' '+(r.total?r.total+'문제 중 '+r.first+'개를 한 번에 맞혔어요':rdUnit(r.kind)+'를 들었어요')).join('<br>')}</div><div class="rd-act">${res.map(r=>`<button class="pl-go" onclick="rdRun({kind:'${r.kind}',more:true})">${RD_NM[r.kind]} ${rdUnit(r.kind)} 더 듣기</button>`).join('')}</div>${fpRecLink()}${note}<div class="rd-act">${(window.SpeechRecognition||window.webkitSpeechRecognition)?(R.mic?`<button class="pl-go" onclick="rdMicOff()">${uiIco('stop',18)} 말로 시키기 끄기</button>`:`<button class="pl-go" onclick="rdVoiceTap()">${uiIco('mic',18)} 말로 시키기</button>`):''}<button class="pl-go" onclick="rdHome()">처음으로</button><button class="pl-go pri" onclick="rdClose()">닫기</button></div>`;
   }
   el.innerHTML=`<div class="rd-ov" role="dialog" aria-modal="true" aria-label="아침 라디오"><div class="rd-hd"><b>${ttl}</b>${R.phase==='play'||R.phase==='quiz'?`<button class="pl-go" onclick="rdHome()">처음으로</button>`:''}<button class="ask-ib" onclick="rdClose()" aria-label="닫기">${uiIco('x',20)}</button></div><div class="rd-in">${b}</div></div>`;
 }
@@ -6182,7 +6187,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.62', APP_CACHE='family-plan-v71'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.63', APP_CACHE='family-plan-v72'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

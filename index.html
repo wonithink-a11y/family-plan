@@ -1317,6 +1317,7 @@ button.td-t{text-align:left;min-height:44px}
 .rd-dots i.on{background:var(--ask-pri)}
 .rd-dots i.ok{background:#22A36B}
 .rd-c{text-align:center;font-size:clamp(44px,9vw,96px);font-weight:300;line-height:1.15;letter-spacing:.06em}
+.rd-hun{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px}.rd-hun span{white-space:nowrap}   /* 사자성어는 글자마다 훈음 */
 .rd-e{text-align:center;font-size:clamp(24px,3.4vw,38px);font-weight:700;line-height:1.35;word-break:keep-all}
 .rd-l{text-align:center;font-size:clamp(20px,2.7vw,30px);line-height:1.6;min-height:4.8em;color:var(--ask-t);word-break:keep-all;display:flex;align-items:center;justify-content:center}
 .rd-ctl{display:flex;gap:16px;justify-content:center;align-items:center}
@@ -5386,7 +5387,7 @@ function rdRender(){
 ${fpRecLink()}${note}${sr?`<div class="rd-act">${R.mic?`<button class="pl-go" onclick="rdMicOff()">${uiIco('stop',18)} 말로 시키기 끄기</button>`:`<button class="pl-go" onclick="rdVoiceTap()">${uiIco('mic',18)} 말로 고르기</button>`}</div>`:''}`;
   }else if(R.phase==='play'){
     const it=R.items[R.i]; ttl=R.kind==='my'?'오늘의 신화':RD_NM[R.kind]+' '+(R.i+1)+' / '+R.items.length;
-    b=`${R.items.length>1?dots(R.items.length,i=>i<=R.i?'on':''):''}<div>${it.c?`<div class="rd-c" lang="zh-Hant">${esc(it.c)}</div>`:''}<div class="rd-e">${esc(it.e)}</div>${R.kind==='en'?`<div class="rd-note">${esc(it.m)}</div>`:''}</div><div class="rd-l" id="rd-l">${esc(it.L[R.li]||'')}</div>
+    b=`${R.items.length>1?dots(R.items.length,i=>i<=R.i?'on':''):''}<div>${it.c?`<div class="rd-c" lang="zh-Hant">${esc(it.c)}</div>`:''}${it.h?`<div class="rd-e rd-hun">${it.h.map((h,i)=>`<span>${esc(h+' '+[...it.e][i])}</span>`).join('')}</div>`:`<div class="rd-e">${esc(it.e)}</div>`}${R.kind==='en'?`<div class="rd-note">${esc(it.m)}</div>`:''}</div><div class="rd-l" id="rd-l">${esc(it.L[R.li]||'')}</div>
 <div class="rd-ctl"><button onclick="rdMove(-1)" aria-label="이전">${uiIco('prev',26)}</button><button class="pp" onclick="rdToggle()" aria-label="${R.playing?'잠시 멈춤':'재생'}">${uiIco(R.playing?'pause':'play',34)}</button><button onclick="rdMove(1)" aria-label="다음">${uiIco('next',26)}</button></div>${note}
 ${(R.kind==='sj'&&!rdNoQ())||R.kind==='my'?'<div class="rd-act"><button class="pl-go" onclick="rdMove(9)">바로 문제 풀기</button></div>':''}`;
   }else if(R.phase==='quiz'){
@@ -6232,7 +6233,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.68', APP_CACHE='family-plan-v77'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.69', APP_CACHE='family-plan-v78'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

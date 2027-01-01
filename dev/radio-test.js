@@ -6,7 +6,7 @@ let html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/<script s
 html=html.replace('<style>','<script>'+fs.readFileSync(path.join(__dirname,'firestore-stub.js'),'utf8')+'</script>\n<style>');
 const file=path.join(tmp,'index_radio.html'); fs.writeFileSync(file,html);
 const W=['작심삼일','십중팔구','일석이조','일거양득','동문서답','이심전심','죽마고우','역지사지','자업자득','고진감래','유비무환','다다익선'];
-const sj=W.map((e,i)=>({a:'sj'+String(i+1).padStart(3,'0'),c:'作心三日',e,l:0,m:'시험용 뜻 '+(i+1),x:'시험 예문 '+(i+1)+'에 '+e+'이 들어간다.',g:e==='일석이조'?['일거양득']:[],t:[0,20,40],L:[e,'글자 풀이','시험 문장이에요.']}));
+const sj=W.map((e,i)=>({a:'sj'+String(i+1).padStart(3,'0'),c:'作心三日',e,h:['지을','마음','석','날'],l:0,m:'시험용 뜻 '+(i+1),x:'시험 예문 '+(i+1)+'에 '+e+'이 들어간다.',g:e==='일석이조'?['일거양득']:[],t:[0,20,40],L:[e,'글자 풀이','시험 문장이에요.']}));
 const my=[1,2].map(i=>({a:'my00'+i,e:'시험 신화 '+i,t:[0,30],L:['시험 신화 '+i,'옛날 옛날에.'],q:[['무엇을 주었나요?','낫',['번개','활','창'],'낫이에요.'],['어디인가요?','크레타섬',['델포이','트로이','이타카섬'],'크레타섬이에요.']]}));
 const crypto=require('crypto'), KEY=crypto.randomBytes(32), K=KEY.toString('base64url');
 const lock=(n,b)=>{const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',KEY,iv);c.setAAD(Buffer.from(n));return Buffer.concat([iv,c.update(b),c.final(),c.getAuthTag()]).toString('base64');};
@@ -148,6 +148,10 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   console.log('\n[8] 주소로 들어오기');
   ({ctx,page,ev,until}=await open('?done=hist')); ok((await day(ev)||{}).hist&&!/done=/.test(await ev(()=>location.search)),'?done=hist → 완료로 표시하고 주소에서 지움'); await ctx.close();
   ({ctx,page,ev,until}=await open('?view=wall&radio=all')); ok(await until(()=>R.phase==='done'),'?radio=all → 사자성어와 신화를 이어서'); d=await day(ev); ok(d.sj&&d.my&&/view=wall/.test(await ev(()=>location.search)),'둘 다 완료, 벽걸이 주소는 유지'); await ctx.close();
+
+  console.log('\n[8a] 사자성어 훈음');
+  ({ctx,page,ev,until}=await open('')); await ev(()=>{window.__hold=true;_pinUntil=Date.now()+1e7;radioOpen({kind:'sj',start:true});}); await until(()=>R.phase==='play'&&!!R.end);
+  ok(await ev(()=>{const it=R.items[R.i],s=[...document.querySelectorAll('.rd-hun span')].map(x=>x.textContent);return s.length===4&&s.join('|')===['지을','마음','석','날'].map((h,i)=>h+' '+it.e[i]).join('|');}),'한자 아래에 글자마다 훈음'); await ctx.close();
 
   console.log('\n[8b] 열쇠');
   ({ctx,page,ev,until}=await open('',null,true)); await ev(()=>{_pinUntil=Date.now()+1e7;return radioOpen({});}); ok(await ev(()=>R.phase==='lock'&&/아직 열지 않았어요/.test(document.getElementById('rd-root').textContent)),'열기 전 안내'); await page.screenshot({path:path.join(tmp,'radio_lock.png')});

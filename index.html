@@ -1769,7 +1769,7 @@ function startRewardSync(code){
   },onRewardErr));
   unsubReward.push(base.collection('meta').doc('plan').onSnapshot(s=>{S.plan=s.exists?planClean(s.data()):null; rewardRefresh();},onRewardErr));
   unsubReward.push(base.collection('meta').doc('school').onSnapshot(s=>{const d=s.exists?s.data():null; S.school=d&&d.code?d:null; rewardRefresh(); schLinkUse();},onRewardErr));
-  unsubReward.push(base.collection('meta').doc('radio').onSnapshot(s=>{S.radio=s.exists?s.data():null; rewardRefresh(); wdLoad(); rdKeyUse(); if(R.open&&R.phase==='lock'&&S.radio&&S.radio.key)radioOpen({});else if(R.open&&(R.phase==='home'||R.phase==='done'))rdRender();},onRewardErr));
+  unsubReward.push(base.collection('meta').doc('radio').onSnapshot(s=>{S.radio=s.exists?s.data():null; rewardRefresh(); wdLoad(); rdKeyUse(); if(R.open&&R.phase==='lock'&&S.radio&&S.radio.key)radioOpen({});else if(R.open&&(R.phase==='home'||R.phase==='done'||R.phase==='lock'))rdRender();},onRewardErr));
   unsubReward.push(base.collection('stamps').orderBy('ts','desc').limit(30).onSnapshot(s=>{
     S.stamps=s.docs.map(d=>d.data()); rewardRefresh();
   },onRewardErr));
@@ -4628,7 +4628,7 @@ async function planToggle(id){
 /* 들은 개수(종류마다 지금까지) → -v30-e20-s10-m2 */
 const fpRec=()=>{const r=S.radio||{}; return [['v','vc'],['e','en'],['s','sj'],['m','my']].filter(x=>r[x[1]]>0).map(x=>'-'+x[0]+r[x[1]]).join('');};
 /* 문제은행을 열 때는 들은 개수를 주소 끝에 함께 실어(#fpa-…) 누르지 않아도 기록되게 한다. 'fp…'는 기록을 보여 달라는 링크라 그대로 */
-const examLink=h=>{const u=examUrl(); if(!/claude\.ai/.test(u)||u.includes('#'))return u; const f=fpRec(), t=f&&!h.startsWith('fp')?'fpa'+f+(h==='hist'?'-hist':''):h; return t?u+'#'+t:u;};
+const examLink=h=>{const u=examUrl(); if(!/claude\.ai/.test(u)||u.includes('#'))return u; const f=fpRec(), t=f&&!h.startsWith('fp')&&h!=='radio'?'fpa'+f+(h==='hist'?'-hist':''):h; return t?u+'#'+t:u;};
 function planGo(go){
   if(go==='hist'||go==='exam')window.open(extUrl(examLink(go==='hist'?'hist':'')),'_blank','noopener');
   else radioOpen(go==='radio'?{}:{kind:go,start:true});   // 라디오는 무엇을 들을지 고르는 화면부터
@@ -5075,13 +5075,19 @@ async function schSave(){
 const R={open:false,phase:'home',tok:0,data:null,items:[],i:0,li:0,playing:false,note:'',q:null,pick:null,mic:false,heard:''};
 const rdWait=ms=>new Promise(r=>setTimeout(r,window.__RD_WAIT!==undefined?window.__RD_WAIT:ms));
 let _rdAu=null,_rdWl=null,_rdLinkDone=false;
+/* 열어 본 값은 이 기기에도 둔다: 가족 기록을 못 받았거나 비어 있어도 그대로 연다(기기 저장이 지워져도 가족 기록에 남아 있다) */
+const rdSaved=()=>{try{return JSON.parse(localStorage.getItem('fp_rk'))||{};}catch(e){return{};}};
+const rdKeyOf=f=>(S.radio||{})[f]||rdSaved()[f];
+const rdKeep=(f,k)=>{try{localStorage.setItem('fp_rk',JSON.stringify({...rdSaved(),[f]:k}));}catch(e){}};
+/* 문제은행(소유자만 보는 아티팩트)에 여는 단추가 있다. 태블릿·폰에서 눌러 다시 연다 */
+const rdLinkBtn=cls=>{const h=examLink('radio'); return h.endsWith('#radio')?`<a class="${cls}" style="text-decoration:none" href="${esc(extUrl(h))}" target="_blank" rel="noopener">라디오 열기</a>`:'';};
 async function rdLoad(){
-  for(let i=0;S.radio===undefined&&i<50;i++)await new Promise(r=>setTimeout(r,100));   // 앱을 막 열었으면 열쇠가 동기화될 때까지 잠깐 기다린다
-  if(!R.data){const k=(S.radio||{}).key; if(!k)throw new Error('nokey'); R.data=await rdOpenData(k);}
+  for(let i=0;S.radio===undefined&&!rdSaved().key&&i<50;i++)await new Promise(r=>setTimeout(r,100));   // 앱을 막 열었으면 열쇠가 동기화될 때까지 잠깐 기다린다
+  if(!R.data){const k=rdKeyOf('key'); if(!k)throw new Error('nokey'); R.data=await rdOpenData(k); rdKeep('key',k);}
   await rdWords(); return R.data;
 }
 // 어휘·영어 단어는 따로 잠근 자료(열쇠 meta/radio.key2). 못 열어도 사자성어·신화는 그대로 듣는다
-async function rdWords(){const k=(S.radio||{}).key2; if(!k||!R.data||R.data.vc)return; try{Object.assign(R.data,await rdOpenWords(k));}catch(e){console.warn('radio words',e);}}
+async function rdWords(){const k=rdKeyOf('key2'); if(!k||!R.data||R.data.vc)return; try{Object.assign(R.data,await rdOpenWords(k)); rdKeep('key2',k);}catch(e){console.warn('radio words',e);}}
 async function rdOpenWords(k){
   let key; try{key=await rdKey(k);}catch(e){throw new Error('badkey');}
   const g=async n=>JSON.parse(new TextDecoder().decode(await rdUnlock(n,key))).d, [vc,en]=await Promise.all([g('vc'),g('en')]);
@@ -5108,6 +5114,7 @@ function rdKeyRead(){
 async function rdKeyUse(){
   const two=!_rk&&!!_rk2, k=two?_rk2:_rk, field=two?'key2':'key'; if(!k||!S.familyCode)return; if(two)_rk2=null; else _rk=null;
   let d; try{d=await (two?rdOpenWords:rdOpenData)(k);}catch(e){notify(e.message==='badkey'?'라디오 링크가 맞지 않아요. 받은 링크를 다시 눌러 주세요.':'라디오 자료를 불러오지 못했어요. 인터넷을 확인하고 링크를 다시 눌러 주세요.',{kind:'error'});return;}
+  rdKeep(field,k);
   if((S.radio||{})[field]!==k)try{await radioRef().set({[field]:k},{merge:true});}catch(e){notify('저장하지 못했어요. 인터넷을 확인하고 링크를 다시 눌러 주세요.',{kind:'error'});return;}
   if(two){if(R.data)Object.assign(R.data,d); notify('어휘·영어 단어 라디오를 열었어요.',{kind:'ok'});}
   else{R.data=d; notify('라디오를 열었어요. 가족 기기에서 모두 들을 수 있어요.',{kind:'ok'});}
@@ -5356,14 +5363,19 @@ function rdRender(){
   const dots=(n,on)=>`<div class="rd-dots" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${on(i)}"></i>`).join('')}</div>`;
   let ttl='아침 라디오', b='';
   if(R.phase==='load')b='<div class="rd-note">불러오는 중…</div>';
-  else if(R.phase==='lock')b=`<div class="rd-e">라디오를 아직 열지 않았어요</div><div class="rd-note">받은 '라디오 열기' 링크를 가족 기기 한 대에서 한 번만 누르면 돼요. 그다음부터는 가족 코드로 연결된 기기에서 모두 들을 수 있어요.</div>`;
+  else if(R.phase==='lock'){   // 못 여는 까닭 셋(기록을 못 받음·열쇠 없음·열쇠 안 맞음)을 나눠 알린다
+    const [h,t]=S.radio===undefined?['가족 기록을 아직 받지 못했어요','인터넷 연결을 확인하고, 앱을 완전히 닫았다가 다시 열어 주세요. 링크는 누르지 않아도 돼요.']
+      :!(S.radio||{}).key?['라디오를 아직 열지 않았어요',"이 가족 기록에는 라디오가 아직 안 열려 있어요. 아래 '라디오 열기'를 누르면 문제은행에 여는 단추가 나와요. 다른 기기에서는 들린다면 설정의 가족 코드가 같은지 먼저 봐 주세요."]
+      :['저장된 링크로 열리지 않아요',"아래 '라디오 열기'를 눌러 한 번 더 열어 주세요."];
+    b=`<div class="rd-e">${h}</div><div class="rd-note">${t}</div>${S.radio===undefined?'':rdLinkBtn('rd-big')}<button class="${S.radio===undefined?'rd-big':'pl-go'}" onclick="radioOpen({})">다시 불러오기</button>`;
+  }
   else if(R.phase==='err')b='<div class="rd-note">라디오 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div><button class="rd-big" onclick="radioOpen({})">다시 불러오기</button>';
   else if(R.phase==='home'){
     const sr=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
     const row=k=>{
       const nm=RD_NM[k]+' '+rdUnit(k), in_=rdKinds().includes(k);
       const box=`<button class="pl-ck rd-pick${in_?' on':''}" role="checkbox" aria-checked="${in_}" aria-label="${RD_NM[k]} 이어 듣기에 넣기" onclick="rdUse('${k}')"><i>${in_?uiIco('check',16):''}</i></button>`;
-      if(!R.data[k])return`<div class="rd-it">${box}<div><b>${nm}</b><small>받은 '어휘·영어 라디오' 링크를 한 번 누르면 열려요</small></div></div>`;
+      if(!R.data[k])return`<div class="rd-it">${box}<div><b>${nm}</b><small>'라디오 열기'를 한 번 누르면 열려요</small></div>${rdLinkBtn('pl-go')}</div>`;
       const set=rdSet(k), on=!!day[k];
       return`<div class="rd-it">${box}<div><b>${nm}</b><small>${on?done:''}${esc(set.items.map(x=>x.e).join(', '))}</small></div>${k==='sj'?rdQSeg():k==='vc'||k==='en'?rdCntSeg(k):''}<button class="pl-go" onclick="rdRun({kind:'${k}'})">${on?'다시':'듣기'}</button>${on?`<button class="pl-go" onclick="rdRun({kind:'${k}',more:true})">${rdUnit(k)} 더</button>`:''}${k==='sj'?`<button class="pl-go" onclick="rdRun({kind:'sj',quiz:true})">문제만</button>`:''}</div>`;
     };
@@ -6220,7 +6232,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.67', APP_CACHE='family-plan-v76'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.68', APP_CACHE='family-plan-v77'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

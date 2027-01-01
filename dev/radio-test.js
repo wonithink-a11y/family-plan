@@ -151,11 +151,15 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
 
   console.log('\n[8b] 열쇠');
   ({ctx,page,ev,until}=await open('',null,true)); await ev(()=>{_pinUntil=Date.now()+1e7;return radioOpen({});}); ok(await ev(()=>R.phase==='lock'&&/아직 열지 않았어요/.test(document.getElementById('rd-root').textContent)),'열기 전 안내'); await page.screenshot({path:path.join(tmp,'radio_lock.png')});
+  const msg=f=>ev(s=>{const keep=S.radio; eval(s); rdRender(); const t=document.getElementById('rd-root').textContent; S.radio=keep; rdRender(); return t;},f);
+  ok(/아직 받지 못했어요/.test(await msg('S.radio=undefined'))&&/링크로 열리지 않아요/.test(await msg("S.radio={key:'x'}")),'기록을 못 받음·링크가 안 맞음을 나눠 알림');
   ok(await ev(()=>!/열쇠/.test(document.getElementById('rd-root').textContent)&&typeof rdSetKey==='undefined'),'열쇠 넣는 화면이 없음');
+  ok(await ev(()=>{const a=document.querySelector('#rd-root a.rd-big');return!!a&&a.textContent==='라디오 열기'&&a.getAttribute('href').endsWith('#radio');}),'잠긴 화면의 라디오 열기 단추 → 문제은행 #radio');
   await ev(()=>{location.hash='rk=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';}); await page.waitForTimeout(300); ok(!(await store(ev,'meta/radio')||{}).key&&await ev(()=>R.phase==='lock'&&!location.hash),'틀린 링크는 저장하지 않음');
   await ev(k=>{location.hash='rk='+k;},K); ok(await until(()=>R.phase==='home')&&(await store(ev,'meta/radio')).key===K&&await ev(()=>!location.hash),'열기 링크: 저장하고 바로 열림, 주소에서 지움');
-  ok(await ev(()=>/링크를 한 번 누르면/.test(document.querySelector('.rd-list').textContent)),'어휘·영어는 링크 전에는 안내만');
-  await ev(k=>{location.hash='rk2='+k;},K2); ok(await until(()=>!!(R.data&&R.data.vc)&&[...document.querySelectorAll('.rd-it b')].some(b=>b.textContent==='어휘 10개')&&!document.querySelector('.rd-list').textContent.includes('링크를 한 번'))&&(await store(ev,'meta/radio')).key2===K2,'어휘·영어 링크: key2 저장, 바로 열림');
+  ok(await ev(()=>/한 번 누르면 열려요/.test(document.querySelector('.rd-list').textContent)&&[...document.querySelectorAll('.rd-it a.pl-go')].filter(a=>a.getAttribute('href').endsWith('#radio')).length===2),'어휘·영어는 열기 전에는 안내와 열기 단추');
+  await ev(k=>{location.hash='rk2='+k;},K2); ok(await until(()=>!!(R.data&&R.data.vc)&&[...document.querySelectorAll('.rd-it b')].some(b=>b.textContent==='어휘 10개')&&!document.querySelector('.rd-list').textContent.includes('한 번 누르면'))&&(await store(ev,'meta/radio')).key2===K2,'어휘·영어 링크: key2 저장, 바로 열림');
+  ok(await ev(async k=>{const keep=S.radio; S.radio={}; R.data=null; await radioOpen({}); const r=R.phase==='home'&&!!R.data.vc&&JSON.parse(localStorage.getItem('fp_rk')).key===k; S.radio=keep; rdRender(); return r;},K),'가족 기록에 없어도 이 기기에 둔 것으로 열림');
   const x2=await open('#rk='+K,null,true); ok(await x2.until(()=>R.open&&R.phase==='home')&&(await store(x2.ev,'meta/radio')).key===K,'앱이 꺼져 있을 때 링크로 열어도 됨'); await x2.ctx.close();
   await ev(right); await ev(()=>{rdRun({kind:'sj'});}); await until(()=>R.phase==='done'); ok((await store(ev,'meta/radio')).key===K&&(await store(ev,'meta/radio')).sj===5,'완료를 저장해도 열쇠가 남음'); await ctx.close();
 

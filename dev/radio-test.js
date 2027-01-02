@@ -153,6 +153,23 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   ({ctx,page,ev,until}=await open('')); await ev(()=>{window.__hold=true;_pinUntil=Date.now()+1e7;radioOpen({kind:'sj',start:true});}); await until(()=>R.phase==='play'&&!!R.end);
   ok(await ev(()=>{const it=R.items[R.i],s=[...document.querySelectorAll('.rd-hun span')].map(x=>x.textContent);return s.length===4&&s.join('|')===['지을','마음','석','날'].map((h,i)=>h+' '+it.e[i]).join('|');}),'한자 아래에 글자마다 훈음'); await ctx.close();
 
+  console.log('\n[8a-2] 건너뛰기(실제 누르기)');
+  ({ctx,page,ev,until}=await open('')); await ev(()=>{delete window.__askAuto;return radioOpen({});}); await until(()=>R.phase==='home');
+  const row=()=>ev(()=>document.querySelector('.rd-it b+small').textContent), was=await row();
+  await page.click('.rd-it >> nth=0 >> text=건너뛰기'); await page.click('.ask-ov button:has-text("건너뛰기")');
+  ok(await until(()=>(S.radio||{}).sj===5)&&(await store(ev,'meta/radio')).sj===5&&await row()!==was&&!((await day(ev))||{}).sj,'다음 묶음으로 넘어가고 오늘 완료로는 치지 않음'); await ctx.close();
+
+  console.log('\n[8a-3] 오래된 기록을 들고 있어도 같은 것이 또 나오지 않음(네 가지)');
+  ({ctx,page,ev,until}=await open('')); await ev(()=>radioOpen({})); await until(()=>R.phase==='home'&&R.data.vc);
+  for(const k of ['sj','vc','en','my']){
+    const r=await ev(async k=>{const n=rdCnt(k); await radioRef().set({[k]:n},{merge:true});
+      S.radio={...S.radio,[k]:0}; S.planDay={done:{},[k]:{from:0}}; S.routineDate='2000-01-01';   // 어제부터 켜 둔 화면
+      const run=rdRun({kind:k}); await new Promise(r=>setTimeout(r,300)); const e=R.items[0]&&R.items[0].e, want=R.data[k][n%R.data[k].length].e, day=S.routineDate===todayStr(); rdStop(); return{e,want,day};},k);
+    ok(r.e===r.want&&r.day,k+': 서버의 다음 자리부터 틀고 오늘 날짜로 바꿈');
+  }
+  const no=await ev(async()=>{const old=radioRef; radioRef=()=>({get:async()=>{throw new Error('offline');}}); S.radio=undefined; await rdRun({kind:'sj'}); radioRef=old; return{p:R.phase,n:R.note===RD_NOPOS};});
+  ok(no.p==='home'&&no.n,'가족 기록을 못 받았으면 처음 것부터 틀지 않고 알림'); await ctx.close();
+
   console.log('\n[8b] 열쇠');
   ({ctx,page,ev,until}=await open('',null,true)); await ev(()=>{_pinUntil=Date.now()+1e7;return radioOpen({});}); ok(await ev(()=>R.phase==='lock'&&/아직 열지 않았어요/.test(document.getElementById('rd-root').textContent)),'열기 전 안내'); await page.screenshot({path:path.join(tmp,'radio_lock.png')});
   const msg=f=>ev(s=>{const keep=S.radio; eval(s); rdRender(); const t=document.getElementById('rd-root').textContent; S.radio=keep; rdRender(); return t;},f);

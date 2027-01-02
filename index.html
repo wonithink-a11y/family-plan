@@ -5130,6 +5130,19 @@ function rdAudio(it){   // 풀어 둔 음성 주소. 다음 것도 미리 불러
   return _rdUrl.get(it.a);
 }
 function rdFree(){_rdUrl.forEach(p=>p.then(u=>URL.revokeObjectURL(u),()=>{})); _rdUrl.clear();}
+/* 날짜가 바뀌었으면 오늘 기록으로 갈아탄다(켜 둔 태블릿이 깨어난 직후에 어제 기록을 쓰지 않게) */
+function dayRoll(){if(S.familyCode&&S.routineDate&&S.routineDate!==todayStr()){watchRoutineDay(); rewardRefresh();}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayRoll();});
+/* 틀거나 고르기 직전에 들은 자리를 새로 읽는다. 가족 기록을 한 번도 못 받았으면 false(처음 것부터 틀지 않게) */
+async function rdSync(){
+  if(!S.familyCode)return true;
+  dayRoll();
+  try{const got=await Promise.race([Promise.all([radioRef().get(),planDayRef(todayStr()).get()]),rdWait(5000)]);
+    if(got){const[m,d]=got; S.radio=m.exists?m.data():null; S.planDay=Object.assign({done:{}},d.exists?d.data():{});}
+  }catch(e){console.warn('radio sync',e);}
+  return S.radio!==undefined;
+}
+const RD_NOPOS='가족 기록을 아직 받지 못해서 어디까지 들었는지 몰라요. 동기화 표시를 확인하고 다시 눌러 주세요.';
 // 오늘 이미 끝냈으면 같은 것을 다시, 아니면 다음 자리부터
 function rdSet(kind,more){
   const d=R.data[kind], day=(S.planDay||{})[kind], n=rdCnt(kind), from=((day&&day.from!=null&&!more?day.from:((S.radio||{})[kind]||0))%d.length+d.length)%d.length;
@@ -5141,7 +5154,8 @@ async function radioOpen(o){
   try{await rdLoad();}catch(e){if(tok!==R.tok)return; R.phase=/key/.test(e.message)?'lock':'err'; R.err=e.message; rdRender(); return;}
   if(tok!==R.tok)return;
   if(o.start&&o.kind!=='hist')return rdRun(o);
-  R.phase='home'; if(o.kind==='hist')R.note='역사 교과서는 문제은행에서 읽어 줘요. 아래 “역사 교과서”의 열기를 눌러 주세요.'; rdRender();
+  const known=await rdSync(); if(tok!==R.tok)return;
+  R.phase='home'; if(!known)R.note=RD_NOPOS; if(o.kind==='hist')R.note='역사 교과서는 문제은행에서 읽어 줘요. 아래 “역사 교과서”의 열기를 눌러 주세요.'; rdRender();
 }
 function rdStop(){R.tok++; R.playing=false; if(_rdAu){_rdAu.onended=_rdAu.onerror=_rdAu.ontimeupdate=null;try{_rdAu.pause();}catch(e){}} asStopSpeak(); asStopListen(); const f=R.end,g=R.ans; R.end=R.ans=null; if(f)f(null); if(g)g(null);}
 function rdClose(){rdStop(); R.open=false; rdFree(); rdAwake(false); const e=document.getElementById('rd-root'); if(e)e.remove(); render();}
@@ -5164,7 +5178,9 @@ document.addEventListener('visibilitychange',()=>{if(R.open&&document.visibility
 async function rdSay(t){asStopSpeak(); await asSpeakDevice(t,_speakId);}
 // 순서: 사자성어 → 문제 → 어휘 → 영어 단어 → 신화 → 문제. 어휘·영어 단어는 듣기만 한다
 async function rdRun(o){
-  rdStop(); const tok=R.tok, all=!o.kind||o.kind==='all', kinds=(all?rdKinds():[o.kind]).filter(k=>R.data[k]); R.note=''; R.res=[];
+  rdStop(); const tok=R.tok, known=await rdSync(); if(tok!==R.tok)return;
+  const all=!o.kind||o.kind==='all', kinds=(all?rdKinds():[o.kind]).filter(k=>R.data[k]); R.note=''; R.res=[];
+  if(!known){R.phase='home'; R.note=RD_NOPOS; rdRender(); return;}
   if(!kinds.length){R.phase='home'; R.note=all?'들을 것을 골라 주세요. 왼쪽 칸을 누르면 돼요.':RD_NM[o.kind]+' 라디오는 아직 열지 않았어요. 받은 링크를 한 번 눌러 주세요.'; rdRender(); return;}
   R.phase='play'; R.ran=all?'all':o.kind;
   for(const k of kinds){
@@ -5198,6 +5214,14 @@ async function rdSetNoQ(noq){
   try{await radioRef().set({noq},{merge:true});}catch(e){notify('저장하지 못했어요. 인터넷을 확인해 주세요.',{kind:'error'});}
 }
 const rdQSeg=()=>`<span class="rd-seg" role="group" aria-label="사자성어를 들은 뒤 문제">${[[false,'문제도 풀기'],[true,'이야기만']].map(x=>`<button aria-pressed="${rdNoQ()===x[0]}" onclick="rdSetNoQ(${x[0]})">${x[1]}</button>`).join('')}</span>`;
+/* 이미 들은 것이 또 나올 때: 이번 묶음을 건너뛰고 다음 자리부터 */
+async function rdSkip(k){
+  if(!await rdSync()){notify(RD_NOPOS,{kind:'error'});return;}
+  const set=rdSet(k), len=R.data[k].length;
+  if(!await askConfirm({title:'이번 것을 건너뛸까요?',desc:set.items.map(x=>x.e).join(', ')+' 대신 다음 것이 나와요.',ok:'건너뛰기'}))return;
+  try{await db.runTransaction(async tx=>{const m=await tx.get(radioRef()), pos=m.exists?m.data():{}, at=pos[k]||0; if(at%len===set.from)tx.set(radioRef(),{...pos,[k]:at+set.items.length});});}
+  catch(e){notify('저장하지 못했어요. 인터넷 연결을 확인해 주세요.',{kind:'error'});}
+}
 /* 어휘·영어 단어는 한 번에 10개 또는 20개. 바꾸기 전까지 meta/radio.cnt 에 남는다 */
 async function rdSetCnt(k,n){
   const cnt={...((S.radio||{}).cnt||{}),[k]:n}; S.radio={...S.radio,cnt}; rdRender();
@@ -5378,7 +5402,7 @@ function rdRender(){
       const box=`<button class="pl-ck rd-pick${in_?' on':''}" role="checkbox" aria-checked="${in_}" aria-label="${RD_NM[k]} 이어 듣기에 넣기" onclick="rdUse('${k}')"><i>${in_?uiIco('check',16):''}</i></button>`;
       if(!R.data[k])return`<div class="rd-it">${box}<div><b>${nm}</b><small>'라디오 열기'를 한 번 누르면 열려요</small></div>${rdLinkBtn('pl-go')}</div>`;
       const set=rdSet(k), on=!!day[k];
-      return`<div class="rd-it">${box}<div><b>${nm}</b><small>${on?done:''}${esc(set.items.map(x=>x.e).join(', '))}</small></div>${k==='sj'?rdQSeg():k==='vc'||k==='en'?rdCntSeg(k):''}<button class="pl-go" onclick="rdRun({kind:'${k}'})">${on?'다시':'듣기'}</button>${on?`<button class="pl-go" onclick="rdRun({kind:'${k}',more:true})">${rdUnit(k)} 더</button>`:''}${k==='sj'?`<button class="pl-go" onclick="rdRun({kind:'sj',quiz:true})">문제만</button>`:''}</div>`;
+      return`<div class="rd-it">${box}<div><b>${nm}</b><small>${on?done:''}${esc(set.items.map(x=>x.e).join(', '))}</small></div>${k==='sj'?rdQSeg():k==='vc'||k==='en'?rdCntSeg(k):''}<button class="pl-go" onclick="rdRun({kind:'${k}'})">${on?'다시':'듣기'}</button>${on?`<button class="pl-go" onclick="rdRun({kind:'${k}',more:true})">${rdUnit(k)} 더</button>`:`<button class="pl-go" onclick="rdSkip('${k}')">건너뛰기</button>`}${k==='sj'?`<button class="pl-go" onclick="rdRun({kind:'sj',quiz:true})">문제만</button>`:''}</div>`;
     };
     const n=rdKinds().length;
     b=`<button class="rd-big" ${n?'':'disabled'} onclick="rdRun({kind:'all'})">${uiIco('speaker',24)}<span>${n===RD_KINDS.length?'이어서 모두 듣기':n?'고른 것 이어 듣기':'들을 것을 골라 주세요'}<small>왼쪽 칸에 체크한 것을 차례로 들어요</small></span></button>
@@ -6233,7 +6257,7 @@ function dBadge(days,allDone,sc){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 // 인라인 핸들러에 문자열을 넣지 않고 함수로 호출 (따옴표 주입 방지)
 function showSyncError(){askInfo({title:'동기화 오류',desc:S.syncError||'오류가 발생했습니다.',copy:S.syncError||''});}
-const APP_VER='v4.69', APP_CACHE='family-plan-v78'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
+const APP_VER='v4.70', APP_CACHE='family-plan-v79'   /* sw.js 의 CACHE_NAME 과 같아야 한다 */;
 function syncBadge(){
   const m={synced:['sync-ok',(sdot('ok')+' 동기화')],connecting:['sync-conn',(uiIco('refresh',16)+' 연결중')],
     offline:['sync-off',(uiIco('wifiOff',16)+' 오프라인')],error:['sync-err',(sdot('err')+' 오류')]};

@@ -170,6 +170,15 @@ let fails=0; const errs=[]; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m
   const no=await ev(async()=>{const old=radioRef; radioRef=()=>({get:async()=>{throw new Error('offline');}}); S.radio=undefined; await rdRun({kind:'sj'}); radioRef=old; return{p:R.phase,n:R.note===RD_NOPOS};});
   ok(no.p==='home'&&no.n,'가족 기록을 못 받았으면 처음 것부터 틀지 않고 알림'); await ctx.close();
 
+  console.log('\n[8a-4] 오늘 들은 것으로 남은 옛 묶음');
+  ({ctx,page,ev,until}=await open('')); await ev(()=>{delete window.__askAuto;return radioOpen({});}); await until(()=>R.phase==='home');
+  const stale=await ev(async()=>{await radioRef().set({sj:10},{merge:true}); await planDayRef(todayStr()).set({done:{},sj:{from:0,n:5}}); await radioOpen({}); return{from:rdSet('sj').from,seen:rdSeen('sj'),want:R.data.sj.length>10?10:10%R.data.sj.length};});
+  ok(stale.from===stale.want&&!stale.seen,'들은 자리와 안 맞는 오늘 기록은 버리고 다음 것을 보여 줌');
+  await ev(async()=>{await radioRef().set({sj:5},{merge:true}); await radioOpen({});});
+  ok(await ev(()=>rdSet('sj').from===0&&rdSeen('sj')),'방금 들은 것은 그대로 ‘다시’');
+  await page.click('.rd-it >> nth=0 >> text=건너뛰기'); await page.click('.ask-ov button:has-text("건너뛰기")');
+  ok(await until(()=>!S.planDay.sj&&rdSet('sj').from===5)&&(await store(ev,'meta/radio')).sj===5,'오늘 들은 것도 건너뛰면 다음 묶음, 자리는 두 번 넘기지 않음'); await ctx.close();
+
   console.log('\n[8b] 열쇠');
   ({ctx,page,ev,until}=await open('',null,true)); await ev(()=>{_pinUntil=Date.now()+1e7;return radioOpen({});}); ok(await ev(()=>R.phase==='lock'&&/아직 열지 않았어요/.test(document.getElementById('rd-root').textContent)),'열기 전 안내'); await page.screenshot({path:path.join(tmp,'radio_lock.png')});
   const msg=f=>ev(s=>{const keep=S.radio; eval(s); rdRender(); const t=document.getElementById('rd-root').textContent; S.radio=keep; rdRender(); return t;},f);
